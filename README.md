@@ -18,11 +18,11 @@ mistake that taught it.
 | film 1 | "Arch, by the Way" | a code-drawn graphics pass over a finished picture, tracked marks, an upscale, vertical promos | https://youtu.be/bft6GLKJH40 |
 | film 2 | "Please Approve" | rebuilding a cut over five regeneration rounds; lip sync from the real vocal; reviewers and a cross-checker | https://youtu.be/kqX1u7MDRsU |
 | film 3 | "Five Percent (Still Mine)" | a treatment reviewed before any picture; real news footage on the screens of a generated world; fixing in the edit first; a 1080p master and a launch kit | https://youtu.be/rnPHds4tPw8 |
-| film 4 | (title when released) | a continuity bible, one reference sheet per prop, hands and props checked strictly, a regeneration list that drives what is generated next, a 4K upload file, a Shorts calendar | not yet published on 30 Nov 2026 |
-| film 5 | "A Pint or Two" | a film made entirely in code (Three.js), built by Codex from a written brief; determinism checks by frame hash; a native 3840x2160 master | scheduled public on 29 Nov 2026; link not recorded here |
-| film 6 | (title when released) | mixed media: about 82% code with generated band takes on screens; takes matched to stills by measurement; lip fit by measured speed | not yet published on 30 Nov 2026 |
-| film 7 | (title when released) | the template film: the whole pre-production package (treatment, research, shot list, character, location and prop bibles, a model book, a take plan with a budget) written and reviewed before any take | in production on 30 Nov 2026 |
-| film 8 | "Post-Quantum Now" | a song that did not hook, measured against film 2, rethought by a panel and given a cheap test (`film-hook`, added 4 Dec 2026) | in production on 4 Dec 2026 |
+| film 4 | "Stop Slop (Never)" | a continuity bible, one reference sheet per prop, hands and props checked strictly, a regeneration list that drives what is generated next, a 4K upload file, a Shorts calendar | https://youtu.be/WPT4pFGKBc8 |
+| film 5 | "A Pint or Two (Dating Models)" | a film made entirely in code (Three.js), built by Codex from a written brief; determinism checks by frame hash; a native 3840x2160 master | https://youtu.be/mTrRoJYQk4Y |
+| film 6 | "Six Inches (Software Factory)" | mixed media: about 82% code with generated band takes on screens; takes matched to stills by measurement; lip fit by measured speed | https://youtu.be/lxLgcX9W9b8 |
+| film 7 | (title when released) | the template film: the whole pre-production package (treatment, research, shot list, character, location and prop bibles, a model book, a take plan with a budget) written and reviewed before any take | in production |
+| film 8 | "We Need to Get Post-Quantum Now" | a song that did not hook, measured against film 2, rethought by a panel and given a cheap test (`film-hook`, added 4 Dec 2026) | https://youtu.be/k-sHJXL3m1k |
 
 Prices, model names, quotas and platform rules in the skills are dated November 2026. Re-check them before
 spending or publishing.
