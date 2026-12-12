@@ -78,6 +78,13 @@ its source on screen; nobody real is generated or imitated. The news cards are a
 channel, and the anchor's two short lines are generated voices, modelled on no one. Every other picture is
 generated."
 
+Then the skills credit, alone on its own line, on every new film (director, 12 Dec 2026), word for word and required
+by the checker (`--require`):
+
+```text
+Made with our open film skills: https://github.com/realler13/film-skills
+```
+
 **5. The song's link.**
 
 **6. Character and fan-work credits.** The open character's credit as its terms ask. Then the fan-work line. It

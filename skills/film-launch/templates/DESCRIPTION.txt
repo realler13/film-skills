@@ -8,6 +8,7 @@
 
 <Creative direction by ... Graphics by ...>
 <Song made in ..., with ... lyrics. Stills: ... Video: ... ; <a second video tool and what it made, only where one was used, e.g. "Seedance 2.5 on Higgsfield for the sung shots";> upscaled with ... The edit is ...> <One sentence on what is real: the people in the real clips appear only in their own footage, each with its source on screen; nobody real is generated or imitated.> <One sentence on what is generated.>
+Made with our open film skills: https://github.com/realler13/film-skills
 
 <The song's title on its service> → <link>
 

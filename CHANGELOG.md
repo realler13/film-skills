@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12: film-launch, the skills credit in every description
+
+- `film-launch`: the YouTube description's credits block ends with one line on its own, on every new film:
+  "Made with our open film skills: https://github.com/realler13/film-skills" (director, 12 Dec 2026). In the
+  description order, the template and `references/youtube-pack.md`; the check command requires it word for word.
+
 ## 2026-12-12: ready for a public copy
 
 - Titles of films not yet released are written as their film numbers (film 4, film 6, film 7) everywhere they

@@ -101,7 +101,8 @@ Four text files (`templates/`), kept in `13-final/launch/youtube/`:
    starts in the caption track uploaded with the film; the first is `0:00`; each lasts at least 10 seconds.
 4. **The credits block**: `film-text`'s wording, word for word (`film-text/references/credits-and-labels.md`): each
    model as its tool's picker showed it, "Omni 1.2", never "Veo". Then one plain sentence on what is real and what
-   is generated.
+   is generated. Then, alone on its own line, the skills credit (director, 12 Dec 2026), on every new film:
+   `Made with our open film skills: https://github.com/realler13/film-skills`
 5. **The song's link**, if it has one.
 6. **Character and fan-work credits**: an open character's credit line as its terms ask; "Fan work. Not affiliated
    with or endorsed by ..." naming every company, person and artist shown, heard or named.
@@ -114,7 +115,7 @@ Check it before anyone reads it:
 ```bash
 python3 scripts/check_youtube_pack.py 13-final/launch/youtube --vtt 13-final/master/out/<slug>.en.vtt \
     --film-seconds <from check_upload> --urls 04-archive/sources.csv --require-file 13-final/launch/wording.txt \
-    --forbid Veo --forbid "[YOUTUBE LINK]"
+    --require "Made with our open film skills: https://github.com/realler13/film-skills" --forbid Veo --forbid "[YOUTUBE LINK]"
 ```
 
 It fails when: a title is 100 characters or more; the description is over 5,000 characters or contains an angle
