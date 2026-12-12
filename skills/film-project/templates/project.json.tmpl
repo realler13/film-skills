@@ -1,0 +1,40 @@
+{
+  "_about": "Project state read by check_gates.py. layout and paths come from film-project templates/layout.json: scripts find every file through paths, and a film may override a key here. Written by film-project; budget yeses are copied here from DECISIONS.md with their date (DECISIONS.md stays the record). Hashes listed under hashes are checked on every run. Prices and units are dated: re-check before spending.",
+  "title": "{{TITLE}}",
+  "slug": "{{SLUG}}",
+  "kind": "{{KIND_KEY}}",
+  "variant": "{{VARIANT}}",
+  "created": "{{DATE}}",
+  "layout": "numbered-v1",
+  "storyFile": "{{STORY_FILE}}",
+  "fps": {{FPS}},
+  "frames": null,
+  "song": {
+    "file": null,
+    "sha256": null,
+    "seconds": null,
+    "sampleRate": null,
+    "samples": null
+  },
+  "resolution": {
+    "stills": "{{STILL_W}}x{{STILL_H}}",
+    "cut": "{{CUT_W}}x{{CUT_H}}",
+    "master": "{{MASTER_W}}x{{MASTER_H}}",
+    "plan": "Everything is first made at the cut size. After the director approves the final cut: generated picture upscaled (Topaz), code-made picture rendered natively at the master size (film-finish)."
+  },
+  "budget": {
+    "suno": {"unit": "not recorded (subscription or credits)", "cap": null, "approved": null},
+    "codex": {"unit": "the director's subscription, no cost limit", "scope": null, "approved": null},
+    "flow": {"unit": "credits", "cap": null, "approved": null},
+    "seedance": {"unit": "credits", "cap": null, "approved": null},
+    "topaz": {"unit": "credits", "cap": null, "approved": null},
+    "voice": {"unit": "credits", "cap": null, "approved": null}
+  },
+  "generatedShots": true,
+  "codePieces": [],
+  "hashes": {},
+  "finish": {"master": null, "masterSha256": null},
+  "gates": {},
+  "paths": {},
+  "external": {}
+}

@@ -1,0 +1,112 @@
+// render-frame.mjs: a minimal deterministic Three.js frame renderer (skeleton; adapt per film).
+//
+// Loaded by a headless render page (render.html) and by the live preview. The render tool calls
+//   await window.renderFrame(n)    -> draws frame n into window.renderCanvas, sets window.frameInfo = {frame, id}
+// then reads the canvas as PNG. Frame n shows master time t = n / FPS. Nothing here reads the wall clock or calls
+// Math.random(); every random choice comes from a seeded generator, so frame n is the same bytes from any entry
+// path, in any order, in a fresh browser.
+//
+// Fill: FPS, BASE_W/BASE_H, the timeline (data/timeline.json: [{id, inFrame, outFrame, ...}]), the beat grid
+// (data/beats.json: {bpm, beats: [seconds]}), and buildSet()/poseSet() per set. In film-project's layout this file
+// and render.html live in the build folder src/pieces/<piece>/, so data/ is src/pieces/<piece>/data/ (generated
+// from 06-production/SHOT-LIST.md and 03-review/analysis/); frames go to 10-code/out/<piece>-vNN/frames/.
+
+import * as THREE from 'three';
+
+export const FPS = 30;
+export const BASE_W = 1920;          // design size; 1280x720 designs use pixelScale 3 for 3840x2160
+export const BASE_H = 1080;
+export const SEED = 1337;            // fixed; change it only as a deliberate new version
+
+// --- seeded randomness ------------------------------------------------------------------------------------
+export function seeded(seed) {        // linear congruential generator, 32-bit
+  let v = seed >>> 0;
+  return () => { v = (Math.imul(1664525, v) + 1013904223) >>> 0; return v / 4294967296; };
+}
+export function hash(i, seed = SEED) { // stable value in [0, 1) for an index: no state, any order
+  let h = Math.imul(i ^ seed, 2654435761) >>> 0;
+  h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+// --- clocks -----------------------------------------------------------------------------------------------
+export const frameToTime = n => n / FPS;
+export function shotAt(timeline, n) {
+  const s = timeline.find(s => s.inFrame <= n && n < s.outFrame);   // IN inclusive, OUT exclusive
+  if (!s) throw new Error('No shot at frame ' + n);
+  return s;
+}
+export function beatAt(beats, t) {     // float beat index from the measured grid (never detected at render time)
+  let i = 0;
+  while (i + 1 < beats.length && beats[i + 1] <= t) i++;
+  const next = beats[i + 1] ?? beats[i] + (beats[i] - (beats[i - 1] ?? beats[i] - 0.5));
+  return i + Math.min(1, Math.max(0, (t - beats[i]) / (next - beats[i])));
+}
+
+// --- the film ---------------------------------------------------------------------------------------------
+export async function createFilm(canvas, { timeline, beats, pixelScale = 1 }) {
+  if (![1, 2, 3].includes(pixelScale)) throw new RangeError('pixelScale must be 1, 2 or 3');
+  const width = BASE_W * pixelScale, height = BASE_H * pixelScale;
+  await document.fonts.ready;          // fonts before frame 0, or the first frame paints in a fallback font
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas, alpha: false, antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power',
+  });
+  renderer.setPixelRatio(1);           // the canvas is the output size; never the device's ratio
+  renderer.setSize(width, height, false);
+
+  // Draw-order ties broken by an authored rule (layer, then depth, then id), never by material ids that
+  // depend on which set was built first.
+  renderer.setOpaqueSort((a, b) =>
+    (a.object.userData.layer ?? 0) - (b.object.userData.layer ?? 0) || a.z - b.z || a.object.id - b.object.id);
+
+  const sets = new Map();              // built once per set, reposed every frame
+  function setFor(shot) {
+    if (!sets.has(shot.setting)) sets.set(shot.setting, buildSet(shot.setting, { pixelScale }));
+    return sets.get(shot.setting);
+  }
+
+  function renderAt(n) {
+    const t = frameToTime(n);
+    const shot = shotAt(timeline, n);
+    const p = (n - shot.inFrame) / (shot.outFrame - shot.inFrame);      // shot-local progress
+    const set = setFor(shot);
+    poseSet(set, { t, p, beat: beatAt(beats.beats, t), shot });           // sets EVERYTHING that can move
+    renderer.render(set.scene, set.camera);
+    return { frame: n, id: shot.id };
+  }
+  return { renderAt, width, height };
+}
+
+// --- per film: build and pose -----------------------------------------------------------------------------
+function buildSet(setting, { pixelScale }) {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, BASE_W / BASE_H, 0.05, 200);
+  const rand = seeded(SEED + setting.length);                           // per-set seed: placement is stable
+  // ... geometry, materials, lights. Anything sized in pixels (line widths, canvas textures, scan lines)
+  // is multiplied by pixelScale so the 4K frame is the same picture with more detail.
+  // Scatter with rand() here, once, at build time (e.g. crowd marks); per-frame variation uses hash(i).
+  void rand;
+  return { scene, camera, setting };
+}
+
+function poseSet(set, { t, p, beat, shot }) {
+  // Pure function of (t, p, beat, shot): camera from the shot's preset (position IN -> OUT, target, fov, ease),
+  // rigs posed by clip(t, beat), props from one shared state function each (e.g. propState(t) names its
+  // owner and the prop is parented to that owner), screens painted from shot-local time.
+  // Never: clock reads, deltas, accumulated physics, state left over from the previous frame.
+  set.camera.position.set(0, 1.6, 6 - 2 * p);
+  set.camera.lookAt(0, 1.2, 0);
+}
+
+// --- render page wiring (render.html) ----------------------------------------------------------------------
+// <canvas id="output"></canvas>
+// <script type="module">
+//   import {createFilm} from './render-frame.mjs';
+//   const params = new URLSearchParams(location.search);
+//   const [timeline, beats] = await Promise.all(['data/timeline.json', 'data/beats.json'].map(u => fetch(u).then(r => r.json())));
+//   window.renderCanvas = document.getElementById('output');
+//   const film = await createFilm(window.renderCanvas, {timeline, beats, pixelScale: Number(params.get('pixelScale') || 1)});
+//   window.renderFrame = async n => { window.frameInfo = film.renderAt(n); };
+// </script>

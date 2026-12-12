@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Take review (one reviewer's result)",
+  "description": "Frame numbers count from 0; windows and segments are [in, out) with out exclusive. Checked by scripts/check_verdicts.py.",
+  "type": "object",
+  "required": ["shots"],
+  "properties": {
+    "reviewer": {"type": "string"},
+    "round": {"type": "string"},
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "takes"],
+        "properties": {
+          "id": {"type": "string"},
+          "film": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2,
+                   "description": "The shot's film frames [in, out)."},
+          "sung": {"type": "boolean", "description": "True when a mouth forms words in this shot (sung or spoken)."},
+          "takes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["take", "verdict"],
+              "properties": {
+                "take": {"type": "string", "description": "The take's file name."},
+                "verdict": {"enum": ["USE", "PART", "ALT", "FAIL"],
+                            "description": "USE usable; PART usable only inside its window; ALT a usable alternate; FAIL no usable window."},
+                "provenance": {"enum": ["generated", "reconstructed", "archive", "shot"],
+                               "description": "Where the take comes from, so the on-screen or credits label can be made from data. Optional in a film with only generated takes of a fictional character; required when real people or archive material are involved."},
+                "window": {"type": "array", "description": "Usable windows in source frames; required for USE, PART and ALT.",
+                           "items": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2}},
+                "after": {"type": "string", "description": "What goes wrong outside the window, and at which frame."},
+                "issues": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["what", "frames"],
+                    "properties": {
+                      "what": {"type": "string"},
+                      "frames": {"type": "string", "description": "Where: 'src 50-56', 'film 141-147'. Must contain a frame number."},
+                      "kind": {"enum": ["story", "continuity", "character", "people", "artifact", "edit", "sync"]},
+                      "severity": {"enum": ["blocker", "noticeable", "minor"]}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "chosen": {"type": ["string", "null"], "description": "The take to cut in, or null."},
+          "segment": {
+            "type": ["object", "null"],
+            "required": ["inFrame", "outFrame", "frames"],
+            "properties": {
+              "inFrame": {"type": "integer"},
+              "outFrame": {"type": "integer"},
+              "frames": {"type": "integer", "description": "Length on the timeline: the shot's film length."},
+              "speed": {"type": "number", "description": "(outFrame - inFrame) / frames."},
+              "crop": {"type": "array", "items": {"type": "integer"}, "minItems": 4, "maxItems": 4, "description": "[x, y, w, h] in source pixels."},
+              "map": {"type": "string", "description": "For a take placed by a sync map: how film frames map to take frames, and how far a plain copy strays from the map."}
+            }
+          },
+          "alternates": {"type": "array", "items": {"type": "object", "required": ["take", "note"]}},
+          "reroll": {
+            "type": ["object", "null"],
+            "required": ["why"],
+            "properties": {
+              "why": {"type": "string"},
+              "promptChange": {"type": "string", "description": "Quote the text to replace in the video prompt and give the replacement."},
+              "stillChange": {"type": "string", "description": "Quote the text to replace in the still prompt, or say what the new still must show."}
+            }
+          },
+          "notes": {"type": "string"}
+        }
+      }
+    },
+    "continuity": {
+      "type": "array",
+      "items": {"type": "object", "required": ["between", "note"],
+                "properties": {"between": {"type": "string"}, "note": {"type": "string"}}}
+    }
+  }
+}

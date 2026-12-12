@@ -1,0 +1,39 @@
+# {{PROJECT}}: Shorts formats
+
+<!-- Written by film-shorts; one file per project at 14-shorts/FORMATS.md (project.json paths.shortsFormats), committed
+     with the project's docs. The format-capture rule is
+     film-workflows' (section 13): when the director likes a result, the correction that produced it goes in here the
+     same day, as numbers, with the file that shows it, and a proposal for the skill follows (film-workflows/templates/format-entry.md). The habit of keeping a liked format is Claire Vo's (How I AI, 30 Nov 2026), credited.
+     check_shorts_plan.py reads lengthRange from the plan's "formats" key, so copy each range there too. -->
+
+Formats in use: {{list of format names}}. Last change: {{DATE}}.
+
+## {{format-name}} (for example talking-head-punch-in)
+
+- **Source**: film | generated | real
+- **Agreed with the director on**: {{DATE}}, in his words: "{{quote}}"
+- **Aspects**: 9:16 1080x1920{{, and 16:9 1920x1080}}
+- **Length range**: {{20}} to {{60}} s. A cut is never shortened just to hit a runtime.
+- **Recording size** (real footage): {{3840x2160}}. Headroom for 9:16: zoom {{1.125}} before upscaling.
+- **punchInMax**: {{1.12}} ({{"no tighter than the shoulders"}})
+- **Punch-in rhythm**: {{on the key word or the laugh line; at most one every N s}}
+- **View rule**: {{speaker full frame for intro, punch line, reaction; screen crop only while readable; split held through one explanation}}
+- **Captions**: {{none | speech-timed, kept off faces and off the screen content; face, size, position}}
+- **Cuts**: on silences from cut_on_silence.py, pad out {{0.12}} s, pad in {{0.08}} s, fade {{0.01}} s
+- **Loudness**: {{target LUFS and true peak, agreed}}
+- **Opening**: {{what is on screen at frame 0}}
+- **Ending**: {{the shared sting, a card, or a hard out}}
+- **Texts**: {{title shape, description lines, X thread}}
+- **The Short that set it**: `{{path}}` (SHA-256 `{{hash}}`)
+
+### Corrections kept
+
+| Date | His words | Before | After | Where it is written |
+|---|---|---|---|---|
+| {{DATE}} | "{{zoom out by 20%}}" | {{zoom 1.25}} | {{zoom 1.04}} | {{edit file key, this entry}} |
+
+### Proposed for the skill
+
+| Date | Skill and section | Text proposed | His answer |
+|---|---|---|---|
+| {{DATE}} | film-shorts, section {{N}} | {{one to three sentences with the numbers}} | {{yes / no / changed, date}} |

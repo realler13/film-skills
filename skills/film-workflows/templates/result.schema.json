@@ -1,0 +1,216 @@
+{
+  "$comment": "Example result shapes for workflow agents, as JSON Schema. Copy the one you need into the script as a plain JavaScript object and pass it as the schema of that agent call. Each needs type 'object' at its root, and required must list only names under properties. Adapt field names to the project; keep an evidence field and forDirector. Shapes follow those used on film 2 (November 2026).",
+
+  "review": {
+    "$comment": "Pattern A, one reviewer of takes. One entry per shot, including shots with no finding.",
+    "type": "object",
+    "properties": {
+      "shots": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string" },
+            "film": { "type": "array", "items": { "type": "number" } },
+            "takes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "take": { "type": "string" },
+                  "verdict": { "type": "string", "enum": ["usable", "flawed", "fails"] },
+                  "issues": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": { "what": { "type": "string" }, "frames": { "type": "string" } },
+                      "required": ["what", "frames"]
+                    }
+                  }
+                },
+                "required": ["take", "verdict", "issues"]
+              }
+            },
+            "chosen": { "type": ["string", "null"] },
+            "segment": {
+              "type": ["object", "null"],
+              "properties": {
+                "inFrame": { "type": "number" }, "outFrame": { "type": "number" },
+                "frames": { "type": "number" }, "speed": { "type": "number" }
+              }
+            },
+            "reroll": {
+              "type": ["object", "null"],
+              "properties": { "why": { "type": "string" }, "promptChange": { "type": "string" } }
+            },
+            "notes": { "type": "string" }
+          },
+          "required": ["id", "film", "takes", "chosen"]
+        }
+      },
+      "forDirector": { "type": "array", "items": { "type": "string" } }
+    },
+    "required": ["shots"]
+  },
+
+  "auditReport": {
+    "$comment": "Pattern A, one auditor of a finished cut. shotsChecked lists every shot looked at, also those with no finding.",
+    "type": "object",
+    "properties": {
+      "shotsChecked": { "type": "array", "items": { "type": "string" } },
+      "findings": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "shot": { "type": "string" },
+            "film": { "type": "array", "items": { "type": "number" } },
+            "kind": { "type": "string" },
+            "defect": { "type": "boolean" },
+            "severity": { "type": "string", "enum": ["obvious", "noticeable", "minor", "none"] },
+            "what": { "type": "string" },
+            "evidence": { "type": "string" },
+            "fix": {
+              "type": "object",
+              "properties": {
+                "route": { "type": "string", "enum": ["retrim", "retime", "other-take", "code-push", "new-take", "none"] },
+                "detail": { "type": "string" },
+                "segments": { "type": "array" },
+                "prompt": { "type": "string" },
+                "firstFrame": { "type": "string" }
+              },
+              "required": ["route", "detail"]
+            }
+          },
+          "required": ["shot", "film", "kind", "defect", "severity", "what", "evidence", "fix"]
+        }
+      },
+      "notes": { "type": "string" },
+      "forDirector": { "type": "array", "items": { "type": "string" } }
+    },
+    "required": ["shotsChecked", "findings"]
+  },
+
+  "crossCheck": {
+    "$comment": "Pattern A, the cross-checker's final list.",
+    "type": "object",
+    "properties": {
+      "use": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string" }, "take": { "type": "string" },
+            "inFrame": { "type": "number" }, "outFrame": { "type": "number" },
+            "frames": { "type": "number" }, "speed": { "type": "number" },
+            "note": { "type": "string" }
+          },
+          "required": ["id", "take", "inFrame", "outFrame", "frames", "speed"]
+        }
+      },
+      "reroll": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": { "id": { "type": "string" }, "why": { "type": "string" }, "promptChange": { "type": "string" } },
+          "required": ["id", "why"]
+        }
+      },
+      "warnings": { "type": "array", "items": { "type": "string" } },
+      "overturned": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string" }, "reviewerSaid": { "type": "string" },
+            "found": { "type": "string" }, "evidence": { "type": "string" }
+          },
+          "required": ["id", "found", "evidence"]
+        }
+      },
+      "forDirector": { "type": "array", "items": { "type": "string" } }
+    },
+    "required": ["use", "reroll"]
+  },
+
+  "critique": {
+    "$comment": "Pattern C, the critic. fix quotes the text to replace and gives the replacement.",
+    "type": "object",
+    "properties": {
+      "problems": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string" }, "field": { "type": "string" },
+            "problem": { "type": "string" }, "fix": { "type": "string" }
+          },
+          "required": ["id", "problem", "fix"]
+        }
+      },
+      "verdict": { "type": "string" }
+    },
+    "required": ["problems", "verdict"]
+  },
+
+  "build": {
+    "$comment": "Pattern D, a builder, an integrator or the fixer. In problems, the fixer prefixes 'rejected:' and 'open:'.",
+    "type": "object",
+    "properties": {
+      "ok": { "type": "boolean" },
+      "summary": { "type": "string" },
+      "files": { "type": "array", "items": { "type": "string" } },
+      "evidence": { "type": "array", "items": { "type": "string" } },
+      "problems": { "type": "array", "items": { "type": "string" } },
+      "integration_todo": { "type": "array", "items": { "type": "string" } },
+      "forDirector": { "type": "array", "items": { "type": "string" } }
+    },
+    "required": ["ok", "summary", "files", "evidence", "problems"]
+  },
+
+  "verify": {
+    "$comment": "Pattern D, one verifier with one lens. passed lists what was checked and found right.",
+    "type": "object",
+    "properties": {
+      "lens": { "type": "string" },
+      "issues": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "severity": { "type": "string", "enum": ["blocker", "major", "minor"] },
+            "where": { "type": "string" },
+            "what": { "type": "string" },
+            "evidence": { "type": "string" },
+            "fix": { "type": "string" }
+          },
+          "required": ["severity", "where", "what", "evidence", "fix"]
+        }
+      },
+      "passed": { "type": "array", "items": { "type": "string" } }
+    },
+    "required": ["lens", "issues", "passed"]
+  },
+
+  "research": {
+    "$comment": "Pattern E, one researcher for one source. A suggested shape: film 2's researchers returned text. Every figure carries its page and the date it was read.",
+    "type": "object",
+    "properties": {
+      "source": { "type": "string" },
+      "facts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "claim": { "type": "string" }, "value": { "type": "string" },
+            "page": { "type": "string" }, "readOn": { "type": "string" },
+            "confidence": { "type": "string", "enum": ["quoted", "inferred", "unclear"] }
+          },
+          "required": ["claim", "page", "readOn", "confidence"]
+        }
+      },
+      "notFound": { "type": "array", "items": { "type": "string" } }
+    },
+    "required": ["source", "facts"]
+  }
+}

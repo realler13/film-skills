@@ -1,0 +1,18 @@
+{
+ "note": "Kept in the film as src/vfx/data/text-cards.json (film-project layout). Text the viewer reads that is not sung: lower thirds, slugs, quotes, source tags, labels, titles, credits. Film frames, zero-based, out exclusive. Hand-edited; checked by scripts/check_text_cards.mjs (its --help lists the kinds and their fields). Every fact names its source; every label repeats the shot data's own label text. This example is invented and matches the film-director skill's shots.json template (06-production/shots.json in the film).",
+ "fps": 24,
+ "filmFrames": 480,
+ "cards": [
+  {"id": "title", "kind": "title", "in": 0, "out": 72, "text": "The House on the Hill", "slot": "centre"},
+  {"id": "slug-01", "kind": "slug", "in": 12, "out": 84, "text": "North coast · March 1994", "fact": true,
+   "source": "the sources-log id of the document that gives the place and the month", "slot": "top-left"},
+  {"id": "label-02", "kind": "label", "in": 96, "out": 216, "shot": "02", "text": "Reconstruction · AI-generated", "slot": "top-right",
+   "note": "Up from the shot's first frame to its last. The text is the shot data's label, copied, not retyped."},
+  {"id": "src-01", "kind": "source-tag", "in": 0, "out": 60, "shot": "01", "text": "Regional archive · reel 12 · 1994", "tier": "B",
+   "source": "the archive file's source id", "slot": "bottom-left"},
+  {"id": "lt-01", "kind": "lower-third", "in": 336, "out": 432, "name": "Name as agreed", "role": "neighbour, 1990 to 1998", "slot": "bottom-left", "arrive": 8,
+   "note": "The name and the role as the person approved them, spelled from their own message, not from a transcript."},
+  {"id": "q-01", "kind": "quote", "in": 216, "out": 336, "shot": "03", "text": "“The door was already open.”", "attribution": "The subject, interview, 2026",
+   "source": "the interview's source id and timecode, 00:12:37", "verbatim": true, "slot": "centre"}
+ ]
+}

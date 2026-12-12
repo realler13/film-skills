@@ -1,0 +1,47 @@
+<AGENT>: <ROUND NAME> · <WHAT THIS ROUND IS, IN ONE LINE>
+
+Written <date> for the director, after <what happened: a review, a rejection, a new sheet>. <N> stills of <M> clips,
+in film order. Paste everything between the scissors.
+-----8<-----
+Read AGENTS.md and CLAUDE.md, then <the task file in 08-frames/tasks/ or 07-sheets/tasks/> (its rules still hold),
+then <the review file in that stage's reviews/> (the row of each still below says what is wrong). Work only inside
+the project layout (LAYOUT.md): write to <08-frames | 07-sheets>/out/ and its log.md, never a new top-level folder;
+run check_layout.py before you report.
+Tries in 08-frames/out/bNN/tries/<ID>-start-rNN.png (sheets: 07-sheets/out/tries/<id>-rNN.png), numbered on from the
+last try on disk; the pick recorded in the stage's picks.json, its hard link 08-frames/out/current/<ID>-start.png
+(sheets: 07-sheets/out/<group>/<id>.png); every try logged in the stage's log.md with what you counted; a
+"Repair rNN" section in the prompt file (08-frames/prompts/<ID>-start.md) for any wording you change.
+
+WHY THIS ROUND EXISTS. <Two or three sentences in plain words: what the director or the review found, and the
+standard that follows. Example: "It will be fine in video" is not a reason to accept anything: a fault in the first
+frame is in every frame of the take.>
+
+TWO KINDS OF WORK. "Edit": attach the current pick first and the named image second, paste the wording as written,
+one change per edit; up to three tries. "Regenerate": make a new picture from the prompt file with the clause added,
+attaching what the file lists; up to three tries. If three tries fail, log it as FAILED with what is wrong, leave the
+old pick in place, and go on. Never save a try as the pick if it fails any line of the check below, even if it is
+better than the old one.
+
+YOUR OWN CHECK, ON EVERY TRY, AT FULL SIZE, BEFORE YOU ACCEPT IT. Write each answer in the log.
+1. COUNT. <hands and fingers; hands per person>
+2. NAME THE HAND. <which hand holds or wears what in this film>
+3. FOLLOW THE ARM.
+4. THE GESTURE. <the gestures this film uses, each said as a person does it>
+5. THE RING / THE MARK. <count, digit, place, shape>
+6. THE PROP AGAINST ITS SHEET. <each sheet's id and the two or three things that define the prop>
+7. THE CHARACTER, where they show. <face, marks with sides, mouth>
+8. NOTHING ELSE MOVED.
+
+END FRAMES. Make an end frame again only after its new start is accepted, as a one-change edit of the NEW start.
+Never keep an end made from the old start.
+
+THE STILLS, IN FILM ORDER
+
+<id> · EDIT | REGENERATE
+Wrong now: <what the review saw>.
+Attach: <first image>; second, <sheet>.
+"<the wording, one change, ending: Keep everything else exactly as it is. No text, no letters, no logos.>"
+Before you accept: <the two or three things to verify on this still>.
+
+STOP when the list is done: rebuild the book, write the log, and tell the director. Do not start anything else.
+-----8<-----

@@ -1,0 +1,8 @@
+{
+  "name": "film-blockout-scripts",
+  "private": true,
+  "description": "Headless renders and the acceptance run of the film-blockout skill. npm install here once (or install playwright-core in the film).",
+  "dependencies": {
+    "playwright-core": "1.65.1"
+  }
+}

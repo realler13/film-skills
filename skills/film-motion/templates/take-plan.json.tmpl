@@ -1,0 +1,150 @@
+[
+  {
+    "_note": "Example rows of 06-production/shot-inputs.json, showing only the fields the take plan reads. film-project owns the rows (id, start, end), film-stills the still fields, film-motion the `take` object. This is not a second source: copy the `take` objects into the real rows. Delete every _note key. Paths are relative to the project root. One row per approach; see film-motion/references/take-plan.md for every field.",
+    "id": "S010",
+    "start": 0,
+    "end": 106,
+    "take": {
+      "supplier": "local",
+      "approach": "local-edit",
+      "outputs": 0,
+      "retries": 0,
+      "post": "Slow 3 % push on the still in code; the phone screen is drawn in post.",
+      "_note": "Local edit. Zero paid tries. A prompt may be kept as a contingency outside the budget."
+    }
+  },
+  {
+    "id": "S020",
+    "start": 106,
+    "end": 148,
+    "take": {
+      "supplier": "flow",
+      "model": "Omni Flash 1.2 (the name the picker shows on the day)",
+      "approach": "start-frame",
+      "batch": 1,
+      "inputs": {"still": "08-frames/out/current/S020-start.png"},
+      "stillSha256": "sha256 of 08-frames/out/current/S020-start.png when the prompt was written",
+      "promptFile": "09-takes/flow/prompts/S020.md",
+      "outputs": 1,
+      "retries": 1,
+      "secondsPerOutput": 4,
+      "rate": {"amount": 3, "per": "second", "unit": "credits", "read": "YYYY-MM-DD, from the picker"},
+      "ceiling": 24,
+      "handleSeconds": 1.0,
+      "post": "Use the captured action."
+    }
+  },
+  {
+    "id": "S030",
+    "start": 148,
+    "end": 242,
+    "take": {
+      "supplier": "flow",
+      "model": "Omni Flash 1.2",
+      "approach": "start-end",
+      "batch": 1,
+      "inputs": {"still": "08-frames/out/current/S030-start.png", "endStill": "08-frames/out/current/S030-end.png"},
+      "stillSha256": "sha256 of the start still",
+      "promptFile": "09-takes/flow/prompts/S030.md",
+      "outputs": 1,
+      "retries": 1,
+      "secondsPerOutput": 6,
+      "rate": {"amount": 3, "per": "second", "unit": "credits", "read": "YYYY-MM-DD, from the picker"},
+      "ceiling": 36,
+      "handleSeconds": 1.5,
+      "post": "End-frame takes park: cut before the tail.",
+      "_note": "Only when the end still is a one-change edit of the start still (film-stills)."
+    }
+  },
+  {
+    "id": "S040",
+    "start": 242,
+    "end": 337,
+    "take": {
+      "supplier": "seedance",
+      "model": "Seedance 2.5, reference mode",
+      "approach": "seedance-reference",
+      "batch": 1,
+      "inputs": {
+        "still": "08-frames/out/current/S040-start.png",
+        "references": ["07-sheets/out/cast/C01.png"],
+        "stem": "09-takes/seedance/media/S040-vocal-window.wav"
+      },
+      "stillSha256": "sha256 of the still",
+      "promptFile": "09-takes/seedance/prompts/S040.md",
+      "outputs": 1,
+      "retries": 1,
+      "secondsPerOutput": 5,
+      "rate": {"amount": 0, "per": "second", "unit": "credits", "read": "fill from the provider's own quote on the day"},
+      "ceiling": 0,
+      "handleSeconds": 1.0,
+      "post": "Placed by the lips (film-takes).",
+      "_note": "Sung or spoken shot: Seedance with the vocal stem window (film-seedance). Fill the rate and ceiling before C7."
+    }
+  },
+  {
+    "id": "S050",
+    "start": 337,
+    "end": 481,
+    "take": {
+      "supplier": "code",
+      "approach": "code",
+      "outputs": 0,
+      "retries": 0,
+      "render": {"engine": "three.js", "frames": "337-480 at 30 fps", "machine": "this machine, under the render lock"},
+      "post": "Full-frame code piece (film-code); renders natively at 4K from the same edit data."
+    }
+  },
+  {
+    "id": "S060",
+    "start": 481,
+    "end": 560,
+    "take": {
+      "supplier": "code",
+      "approach": "still-code-move",
+      "outputs": 0,
+      "retries": 0,
+      "inputs": {"still": "08-frames/out/current/S060-start.png"},
+      "render": {"engine": "film-motion/scripts/photo_move.sh push --frames 79", "frames": "79", "machine": "this machine"},
+      "post": "Push on the approved still; nothing is invented."
+    }
+  },
+  {
+    "id": "S070",
+    "start": 560,
+    "end": 620,
+    "take": {
+      "supplier": "reuse",
+      "approach": "reuse",
+      "outputs": 0,
+      "retries": 0,
+      "reuse": {"from": "S020-take01", "window": "source seconds 2.0 to 4.0"},
+      "post": "The same picture twice: reuse the downloaded clip, never a second generation from one still."
+    }
+  },
+  {
+    "id": "S080",
+    "start": 620,
+    "end": 671,
+    "take": {
+      "supplier": "flow",
+      "model": "Omni 1.2",
+      "approach": "elements",
+      "batch": 2,
+      "inputs": {
+        "still": "08-frames/out/current/S080-start.png",
+        "references": ["07-sheets/out/props/P03.png"]
+      },
+      "stillSha256": "sha256 of the still",
+      "promptFile": "09-takes/flow/prompts/S080.md",
+      "outputs": 1,
+      "retries": 0,
+      "secondsPerOutput": 4,
+      "rate": {"amount": 3, "per": "second", "unit": "credits", "read": "YYYY-MM-DD, from the picker"},
+      "ceiling": 12,
+      "handleSeconds": 1.0,
+      "post": "Use the captured action.",
+      "_note": "Untested (Nov 2026): no project used Omni elements. One clip first; record the result in the take log."
+    }
+  }
+]

@@ -1,0 +1,149 @@
+{
+  "_about": "A worked example for build_book.py, with invented content. In a film it would be 09-takes/book-r2.json, built from the film root with --root . so every path is a film path in the folder standard of film-project (references/layout.md); the page goes to 09-takes/pages/book-r2.html. Shape: card.schema.json.",
+  "title": "The Ferry Year · round 2",
+  "label": "Example documentary · working book",
+  "lead": "Four shots to make or remake in this round. Stills come first; a card turns to 'ready to run' when its still is on disk and to 'take in' when its take is.",
+  "question": "1. Which of the two takes of shot 03 do we keep? Default: the first.",
+  "fps": 24,
+  "takesDir": "09-takes/flow/out",
+  "budget": {
+    "total": 20,
+    "unit": "s",
+    "label": "Free seconds on the video site"
+  },
+  "howto": [
+    "Filter 'Ready to run'. Work in film order.",
+    "Open the first frame from the card, upload it, paste the video prompt, set the settings on the card.",
+    "Generate, check the take against the card's checks, download it into the takes folder under the name on the card.",
+    "Tick 'done'. The tick is remembered in this browser only; the status pill changes when the page is built again."
+  ],
+  "sheets": [
+    {
+      "id": "face",
+      "name": "Face-on reference sheet",
+      "file": "07-sheets/out/cast/face.png",
+      "use": "Second attachment of every still of the character."
+    }
+  ],
+  "places": [
+    {
+      "id": "quay",
+      "name": "The quay at dawn",
+      "file": "07-sheets/out/sets/quay.png",
+      "use": "First attachment of shots 02 and 03.",
+      "prompt": "An empty ferry quay at dawn, wet concrete, sodium light, no people, no lettering."
+    }
+  ],
+  "shots": [
+    {
+      "id": "01",
+      "title": "Harbour photograph, slow push",
+      "film": [
+        0,
+        120
+      ],
+      "action": "edit only",
+      "provenance": "photo-move",
+      "why": "A real photograph: moved in code, never by a model.",
+      "frame": "04-archive/harbour-1962/media/harbour-1962.jpg",
+      "edit": "Push from 100% to 108% over 5 s, centred on the gangway."
+    },
+    {
+      "id": "02",
+      "title": "Boots on the gangway",
+      "film": [
+        120,
+        216
+      ],
+      "action": "regenerate",
+      "round": 2,
+      "provenance": "generated-broll",
+      "label": "AI-generated images",
+      "why": "The first take changed the boots halfway through.",
+      "still": {
+        "file": "08-frames/out/current/02-start.png",
+        "images": [
+          "07-sheets/out/sets/quay.png"
+        ],
+        "prompt": "A cinematic film still: worn leather boots stepping onto a steel gangway, low angle, dawn light."
+      },
+      "video": {
+        "tool": "Flow",
+        "mode": "Frames to Video",
+        "model": "Veo 3.1",
+        "aspect": "16:9",
+        "seconds": 8,
+        "first": "08-frames/out/current/02-start.png",
+        "saveAs": "R2-02-boots.mp4",
+        "useFrom": "The second step, about 2 to 6 s.",
+        "prompt": "Low on a steel gangway at dawn. Worn leather boots take two slow steps toward the camera and stop. The camera holds still."
+      },
+      "checks": [
+        "The same boots in the last frame as in the first.",
+        "Two steps, then still: no third step."
+      ]
+    },
+    {
+      "id": "03",
+      "title": "She says the line at the rail",
+      "film": [
+        216,
+        312
+      ],
+      "action": "regenerate",
+      "round": 2,
+      "sung": false,
+      "provenance": "reconstruction",
+      "label": "Reconstruction · AI-generated",
+      "line": "We left on the first boat.",
+      "note": "A reconstruction of a real person: made only with her written consent, which also covers the use of her recorded voice, and labelled on screen.",
+      "still": {
+        "file": "08-frames/out/current/03-start.png",
+        "images": [
+          "07-sheets/out/sets/quay.png",
+          "07-sheets/out/cast/face.png"
+        ],
+        "prompt": "A cinematic film still: a woman at a ferry rail at dawn, face toward the camera, hands on the rail."
+      },
+      "alternatives": [
+        {
+          "name": "Reference mode with the real voice",
+          "route": true,
+          "seconds": 4,
+          "note": "Run by hand on the site; costs free seconds.",
+          "prompt": "The soundtrack is the attached audio, copied exactly. She speaks the line once, lips closed before and after."
+        }
+      ],
+      "checks": [
+        "Lips move on the words and nowhere else.",
+        "Five fingers on each hand on the rail."
+      ],
+      "cost": 4,
+      "uploads": [
+        {
+          "label": "@Image1 · first frame",
+          "file": "08-frames/out/current/03-start.png"
+        },
+        {
+          "label": "@Image2 · face sheet",
+          "file": "07-sheets/out/cast/face.png"
+        },
+        {
+          "label": "@Audio1 · her voice, exactly 4 s",
+          "file": "09-takes/seedance/media/03-line.wav",
+          "note": "If the site names its uploads differently, keep the order and use its names in the prompt."
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "title": "Title card",
+      "film": [
+        312,
+        384
+      ],
+      "action": "keep",
+      "edit": "Hold 3 s; the words come from the graphics pass."
+    }
+  ]
+}

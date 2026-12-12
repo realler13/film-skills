@@ -1,0 +1,71 @@
+# {{TITLE}} · production shot list
+
+<!-- template: replace every angle-bracket part, then delete this line. -->
+
+Writer: Claude, <date>, from `03-review/treatment-v<NN>.md`, `01-song/SONG.md` draft <NN>,
+`03-review/analysis/CUES.md` and the master. Hand-written; checked by `check_shot_list.py` (section 4 holds its
+report). `06-production/pages/shot-list.html` is generated from this file: never edit the page.
+
+Master: `01-song/media/{{SLUG}}-<round>-<take>.wav`, <seconds> s, SHA-256 `<first 8>…<last 6>` (matches CUES.md).
+Picture plan: {{STILL_W}}x{{STILL_H}}, {{FPS}} fps constant, frames 0 to <frames - 1>, exclusive OUT <frames>,
+frame 0 = sample 0.
+
+<N> shots, <N> setups, <N> marked repeats of an earlier camera setup. <N> cuts sit on a measured landmark, <N> are
+editorial.
+
+**Sources of timing.** `[S]` Suno estimate; `[W]` measured on the WAV (say how). Nothing was auditioned by ear
+unless a line says so; see the listening checks.
+
+## 1. Sequence map
+
+| What the audience understands | Frame | Master TC | Shots |
+|---|---:|---|---|
+| **<Story beat>.** <What we see that makes it clear.> | <frame> | <00:00:00:00> | <S010, S020> |
+
+| Section | Frames | Picture |
+|---|---|---|
+| <Intro> | <0 to N> | <one line> |
+
+### Measured landmarks the cut is built on
+
+<The landmarks from CUES.md the cuts use, each with its source tag.>
+
+### Listening checks I could not make
+
+<Each with its time, what to listen for, and what changes if the answer differs.>
+
+### Timing departures from the treatment
+
+<Where the shot list moves a beat away from the treatment's guess, and why.>
+
+## 2. Shot list
+
+IDs go in steps of ten (S010, S020 ...). A shot added later takes a free number between (S015); no ID is ever
+renumbered. IN is inclusive, OUT exclusive, Dur = OUT - IN in frames. M/E: M is a cut on a measured landmark (with
+its source tag), E is editorial. A repeat of a camera setup is written `SU04 (repeat of S070)`.
+
+| ID | IN | OUT | TC IN | Dur | M/E | Cue | Location · medium | Framing · camera | Action, first to last frame | Cut | Setup |
+|---|---:|---:|---|---:|---|---|---|---|---|---|---|
+| S010 | 0 | <N> | 00:00:00:00 | <N> | <M [W]> | <cue> | <place · medium> | <framing, camera move> | <first frame to last frame> | <why the cut is here> | SU01 |
+
+## 3. Assets and setups
+
+| Setup | Name | Medium | Shots | Characters | Continuity | Plates, mattes, elements | Safe handles | Reuse |
+|---|---|---|---|---|---|---|---|---|
+| SU01 | <name> | <generated photographic, drawn, code, footage> | <S010> | <C01> | <what must match> | <plates, mattes> | <frames> | <which later shots reuse it> |
+
+A retired setup keeps its row, marked "Retired (was ...)".
+
+### Asset groups
+
+<Generated plates, composites, screens (blank in generation, filled in post), text props, code pieces.>
+
+### Early tests, before any sequence is made
+
+| Test | What it proves | Shots it unblocks |
+|---|---|---|
+| TEST-01 | <the riskiest crossing or effect> | <ids> |
+
+## 4. Verification
+
+<Paste the report of `check_shot_list.py` here after each change.>

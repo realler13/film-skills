@@ -1,0 +1,123 @@
+# {{FILM}}: graphics pass, build spec
+
+<!-- This file lives at 11-cut/motion/SPEC.md (film-project's numbered layout). -->
+
+Code-drawn graphics for {{FILM}}, rendered as a separate transparent overlay over the finished picture.
+Everything is hand-written React and SVG; Remotion only supplies the frame clock and the renderer.
+Where this file and an earlier treatment disagree, this file wins. Addenda are separate files that say the same
+of themselves.
+
+<!-- Fill every {{...}}. Delete a section only by writing "none" under it, so a reader knows it was considered. -->
+
+## 1. What the cut is
+
+{{One paragraph: what the pass adds, in the viewer's terms. What it must never do. The reference it takes its
+grammar from, if any: take the grammar, never the content, wording, typeface or jokes.}}
+
+Exported over: `{{BASE FILM PATH, 11-cut/out/<slug>-base-vNN.mp4}}` ({{W}}x{{H}}, {{FPS}} fps, {{FRAMES}} frames), props `{{PROPS}}`.
+Which tool owns which pixels: {{what is baked into the picture by the picture pipeline; what the overlay draws}}.
+
+## 2. Ground rules
+
+- **Frozen.** Never write to: {{folders of plates, sound, earlier exports, checkpoints, the picture pipeline}}.
+  New code and data go only in `src/vfx/` and `src/vfx/data/`, scripts in `tools/vfx/`, renders in `11-cut/out/`,
+  stills in `11-cut/motion/out/`, check reports in `11-cut/motion/reviews/`; `public/vfx/` holds only hard links.
+  Never export over an existing name; never create a new top-level folder.
+- **Clock.** Zero-based film frames at {{FPS}} fps; out points are exclusive. The film is {{FRAMES}} frames.
+  Composition frame N is film frame N. Seconds convert with `ceil`. Shot ranges come from `{{SHOT DATA, e.g. src/vfx/data/shot-map.json}}`
+  (generated from the edit; never typed by hand).
+- **Space.** Draw in {{PLATE_W}}x{{PLATE_H}} plate pixels inside `PlateSpace`; the canvas is
+  {{CANVAS_W}}x{{CANVAS_H}}. A layer is `React.FC<{clock: number}>` and places itself with `FilmSpan` or
+  `ShotSpan`.
+- **Deterministic.** Every pixel is a pure function of the frame: no `Math.random()` (use `random(seed)`), no
+  `Date`, no state, no effects that measure the DOM, no `backdrop-filter`.
+- **Type and colour** only from `theme.ts`; fonts only through `fonts.ts`.
+- **Cuts.** Nothing crosses a cut unless its data row says so. The overlay fades exactly as the picture does.
+- **Restraint.** These stay legible on every frame: {{faces, hands at work, screens, the prop the story needs}}.
+- **Facts.** Every factual line on screen has its source in the data and was checked against it on a recorded date.
+- **People.** No likeness of a real person without consent on file. Every generated or reconstructed shot carries
+  its label, drawn from the provenance column of the shot data. No generated material is styled as archive.
+- **Owners.** One owner per layer folder (section 9). Shared files are read-only for layer authors: ask for a
+  change in your result, never make it.
+
+## 3. Zones (plate pixels; constants in `film.ts`)
+
+| Zone | Where | Holds |
+| --- | --- | --- |
+| {{Top strip}} | y {{a}} to {{b}} | {{...}} |
+| {{Foot band}} | y {{c}} to {{d}} | {{...}} |
+| Safe area | `SAFE`: x {{l}} to {{r}}, y {{t}} to {{b}} | words, marks, panels |
+
+The graphics run over film [{{VFX_IN}}, {{VFX_OUT}}). Outside it: {{what, if anything}}.
+For a 9:16 version the safe area is {{x 64 to 940, y 240 to 1420 of 1080x1920, or your platforms' own}}.
+
+## 4. Type voices (at most three)
+
+| Voice | Face (file, licence) | Weight, case, tracking | Used for |
+| --- | --- | --- | --- |
+| {{...}} | {{...}} | {{...}} | {{...}} |
+
+Smallest type that must be read at normal speed: {{N}} px cap height at delivery size.
+
+## 5. Colour
+
+Tokens in `theme.ts`: {{name: value, ...}}. One accent: {{...}}. Colours that carry meaning, and nothing else may
+use them: {{...}}. On type: {{no glows, shadows, blur or gradients; a plain dark under-stroke on bright picture}}.
+
+## 6. Motion, in frames at {{FPS}} fps
+
+One line per motion, each a pure function in `motion.ts` or the layer:
+
+- **{{An element}} arrives** {{how, over N frames, with which easing}}.
+- **{{It leaves}}** {{by fading over N frames, or on the cut}}.
+- {{...}}
+
+Music-locked events (frames fixed by a beat, a hit or a word; they never move): {{where they are listed}}.
+Gesture-locked events (frames read off the picture; stored in the track's `events`): {{which, with the music
+target and window each must fall in}}.
+
+## 7. Layers
+
+| Layer | Folder | Draws | Film range | Data |
+| --- | --- | --- | --- | --- |
+| {{...}} | `{{folder}}/` | {{...}} | [{{in}}, {{out}}) | `{{file}}` |
+| Provenance labels | `labels/` | the label of every generated or reconstructed shot | from the shot data | `{{SHOT DATA}}` |
+
+Paint order, bottom to top: {{...}}. Switches (props, all on by default): {{...}}. The lighter cut is: {{props}}.
+
+## 8. Tracked inserts, and what a take must leave clean
+
+| Shot, film range | Surface or object | Track (kind, tool) | Minimum size on screen | Corners / angle | Hands | Calm area | Face | If the take misses |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| {{...}} | {{...}} | {{...}} | {{...}} | {{...}} | {{...}} | {{...}} | {{...}} | {{...}} |
+
+This table goes to whoever makes the stills and reviews the takes. A row waiting for a new take is drawn by an
+interim layer until the take lands.
+
+## 9. Data files and their shapes
+
+For each file: who writes it (hand, a generator, a tracker), one JSON example, the clock and space it is in.
+
+- `src/vfx/data/tracks/ID.json`: written only by the tracker. Shape: `track.schema.json`.
+- `{{...}}`
+
+Generated files are never edited by hand. Owners: {{layer: owner, ...}}; shared read-only files: {{list}}.
+
+## 10. Checking
+
+```bash
+export BASE_FRAMES={{folder of fNNNNN.jpg frames of the base film, 11-cut/out/base-vNN-frames}}
+{{preview.sh line for a bench}}
+{{the data checks}}
+npm run check
+```
+
+Judge every frame over the delivered picture, never in Studio. Look at the first and last frame of every element,
+every phase of its motion, a bright frame and a dark one; tile strips to read motion. Each layer has its own dev
+entry (`src/vfx/dev/<layer>.entry.tsx`, one composition `Dev`, film-clock, transparent).
+
+Export: {{the export-cut.sh line}}, under the next unused name.
+
+## 11. Out of scope
+
+{{What this pass will not do.}}

@@ -1,0 +1,1288 @@
+{
+  "_about": "Machine-readable form of film-project/references/layout.md (the film folder standard). Copied into project.json as layout and paths by init_project.py; scripts resolve paths through paths, never through literals. Paths are relative to the film root; '*' stands for one folder name (a source id or a supplier).",
+  "layout": "numbered-v1",
+  "decided": "2026-11-30",
+  "rules": [
+    "Numbers are stages, plain words are machinery, capitals at the root are the files everyone reads.",
+    "From stage 4 on, folder number = stage number + 2; stages 1 to 3 use 02-treatment, 01-song and 03-review; 04-archive and 05-research are libraries.",
+    "Every stage folder uses the same names: README.md, log.md, picks.json, prompts/, tasks/, reviews/, pages/, out/, media/.",
+    "Media lives only in out/ (made for the film) or media/ (received as is); both are git-ignored at any depth.",
+    "Nothing in out/ or media/ is overwritten, renamed or deleted; write beside, then rename into place (hard links).",
+    "Read the folder README before writing; if it does not name you or the kind of file, stop and ask.",
+    "Every .html outside src/ is generated, lives in pages/ (or is the root hub) and names its builder on its first line."
+  ],
+  "readOrder": [
+    "AGENTS.md",
+    "HANDOFF.md",
+    "project.json",
+    "LAYOUT.md (before a new kind of file)",
+    "DECISIONS.md (before canon changes or spending)"
+  ],
+  "stageFolders": {
+    "before-1": "00-brief",
+    "1": "02-treatment",
+    "2": "01-song",
+    "3": "03-review",
+    "4": "06-production",
+    "5": "07-sheets",
+    "6": "08-frames",
+    "7": "09-takes",
+    "8": "10-code",
+    "9": "11-cut",
+    "10": "12-notes",
+    "11": "13-final",
+    "12": "14-shorts",
+    "13": "15-buffer"
+  },
+  "libraries": [
+    "04-archive",
+    "05-research"
+  ],
+  "machinery": [
+    "src",
+    "public",
+    "tools",
+    "checkpoints",
+    "node_modules"
+  ],
+  "stageVocabulary": {
+    "README.md": "holds, written by, never, ignored media, names, done when",
+    "log.md": "the round log of whoever runs the round",
+    "picks.json": "the only record of a pick",
+    "prompts/": "one prompt or card per id",
+    "tasks/": "paste-ready briefs, frozen once handed over",
+    "reviews/": "Claude's and reviewers' reports, by round",
+    "pages/": "generated pages",
+    "out/": "media made for this film (ignored)",
+    "media/": "media received as is (ignored)"
+  },
+  "roles": {
+    "director": "the director",
+    "claude": "Claude, the production lead",
+    "codex-stills": "Codex, stills",
+    "codex-build": "Codex, coded builds (one exclusive folder per build)",
+    "reviewer": "review subagents (one report per round in the judged stage's reviews/)",
+    "post-writer": "post writers (drafts only)",
+    "gemini": "Gemini, optional (Shorts help, research notes when asked)",
+    "generator": "builders in tools/ (only the [gen] files their header names, and new files in out/)",
+    "tools": "package manager"
+  },
+  "rootFiles": [
+    {
+      "file": "AGENTS.md",
+      "purpose": "the rules every agent obeys; read first",
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "file": "CLAUDE.md",
+      "purpose": "@AGENTS.md import plus Claude's manual: commands, clocks, traps",
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "file": "LAYOUT.md",
+      "purpose": "short form of this standard; Deviations section filled per film",
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "file": "README.md",
+      "purpose": "start page for people",
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "file": "HANDOFF.md",
+      "purpose": "where work stands, what is running, next step; read second",
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "file": "DECISIONS.md",
+      "purpose": "the director's decisions, dated, verbatim, append only",
+      "writers": [
+        "claude"
+      ],
+      "note": "Claude records the director's words"
+    },
+    {
+      "file": "project.json",
+      "purpose": "slug, kind, stage, gates, budget, resolution, hashes, layout, paths, external; read third",
+      "writers": [
+        "claude",
+        "generator"
+      ]
+    },
+    {
+      "file": "MEDIA.md",
+      "purpose": "every out/ and media/ group, size, manifest, other copies",
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "file": "PROJECT-STORY.md",
+      "purpose": "the project story file, any name the director chooses; ignored in a public repo",
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "file": "index.html",
+      "purpose": "optional hub of stage pages",
+      "writers": [
+        "generator"
+      ],
+      "generated": true
+    },
+    {
+      "file": ".env",
+      "purpose": "keys, mode 600, never committed or copied",
+      "writers": [
+        "director"
+      ],
+      "ignored": true
+    },
+    {
+      "file": "package.json, package-lock.json, tsconfig.json, remotion.config.ts",
+      "purpose": "Remotion machine files",
+      "writers": [
+        "claude"
+      ]
+    }
+  ],
+  "folders": [
+    {
+      "path": "00-brief",
+      "purpose": "the director's ask as received; never edited, new versions beside",
+      "stage": 0,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "director"
+      ]
+    },
+    {
+      "path": "01-song",
+      "purpose": "stage 2: the song, fixed once picked (SONG.md, lyrics.md, master.json, auditions/, history/)",
+      "stage": 2,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "path": "01-song/media",
+      "purpose": "master WAV and MP3 as downloaded, audition takes; never re-encoded or replaced",
+      "stage": 2,
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "director"
+      ],
+      "neverWrites": [
+        "claude",
+        "codex-stills",
+        "codex-build"
+      ]
+    },
+    {
+      "path": "01-song/out/stems",
+      "purpose": "stems split from the master",
+      "stage": 2,
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "generator"
+      ]
+    },
+    {
+      "path": "02-treatment",
+      "purpose": "stage 1: the treatment signed off at C1, words/ drafts, history/",
+      "stage": 1,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "director",
+        "claude"
+      ]
+    },
+    {
+      "path": "03-review",
+      "purpose": "stage 3: review memo, working treatment passes treatment-vNN.md",
+      "stage": 3,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "path": "03-review/analysis",
+      "purpose": "the song measured: CUES.md, bars, beats, words, sections, song map, aligner export, shot-list rules",
+      "stage": 3,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "generator"
+      ]
+    },
+    {
+      "path": "03-review/pages",
+      "purpose": "treatment page and C3 decision page",
+      "stage": 3,
+      "ignored": false,
+      "generated": true,
+      "writers": [
+        "generator"
+      ]
+    },
+    {
+      "path": "04-archive",
+      "purpose": "library: real material, SOURCES.md, sources.csv, <source-id>/cue.md",
+      "stage": 3,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "director"
+      ]
+    },
+    {
+      "path": "04-archive/*/media",
+      "purpose": "downloaded footage, stills, screenshots under original names",
+      "stage": 3,
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "generator",
+        "claude"
+      ]
+    },
+    {
+      "path": "04-archive/consent",
+      "purpose": "consent and rules per real person; never published",
+      "stage": 3,
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "claude",
+        "director"
+      ]
+    },
+    {
+      "path": "04-archive/pages",
+      "purpose": "viewing room, comment board",
+      "stage": 3,
+      "ignored": false,
+      "generated": true,
+      "writers": [
+        "generator"
+      ]
+    },
+    {
+      "path": "05-research",
+      "purpose": "library: README index, RESEARCH.md, reports/, notes/, facts/",
+      "stage": 3,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "reviewer",
+        "gemini"
+      ]
+    },
+    {
+      "path": "06-production",
+      "purpose": "stage 4: the pre-production package (shot list, shots.json, catalog, shot-inputs, never-together, CAST-AND-PROPS, MODEL-BOOK, the skills map SKILLS-MAP.md and skills-map.json)",
+      "stage": 4,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "path": "06-production/cast",
+      "purpose": "character bibles NN-<role>.md, SCALE.md, canon/<name>/ dated canon pulls",
+      "stage": 4,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "path": "06-production/locations",
+      "purpose": "location bibles NN-<place>.md, props.md, plans/*.svg",
+      "stage": 4,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "path": "06-production/continuity",
+      "purpose": "BIBLE.md: camera sides, light, positions, prop states, lettering, timeline",
+      "stage": 4,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "path": "06-production/blockouts",
+      "purpose": "one folder per location <L##>/ (<L##>.json geometry, cameras.json one camera per shot) and review-choices.json; film-blockout",
+      "stage": 4,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "path": "06-production/blockouts/out",
+      "purpose": "guide renders, cards, plan.png, layout.json and SHOTS.md per location (film-blockout render.mjs)",
+      "stage": 4,
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "generator",
+        "codex-build"
+      ]
+    },
+    {
+      "path": "06-production/model-book",
+      "purpose": "model-book.json: which sheet pick stands for each catalog id",
+      "stage": 4,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "path": "06-production/model-book/out",
+      "purpose": "hard links to sheet picks",
+      "stage": 4,
+      "ignored": true,
+      "generated": true,
+      "writers": [
+        "generator"
+      ]
+    },
+    {
+      "path": "06-production/tasks",
+      "purpose": "paste-ready briefs: CODEX-TASK, FLOW-TASK, CODEX-BUILD-BRIEF",
+      "stage": 4,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "path": "06-production/reviews",
+      "purpose": "BOOK-REVIEW.md, package reviews, the director's camera exports LOCATIONS-*.json and their -applied.md",
+      "stage": 4,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "reviewer"
+      ]
+    },
+    {
+      "path": "06-production/pages",
+      "purpose": "PRODUCTION, shot list, model book, spaces, board and locations (the interactive camera review) pages",
+      "stage": 4,
+      "ignored": false,
+      "generated": true,
+      "writers": [
+        "generator"
+      ]
+    },
+    {
+      "path": "07-sheets",
+      "purpose": "stage 5: tasks/, prompts/, picks.json, log.md (Codex)",
+      "stage": 5,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "codex-stills"
+      ]
+    },
+    {
+      "path": "07-sheets/reviews",
+      "purpose": "SHEETS-rNN.md reviews, FIX-LOG.md",
+      "stage": 5,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "reviewer"
+      ]
+    },
+    {
+      "path": "07-sheets/out",
+      "purpose": "tries/, <group>/<id>.png pick links, prior/, crops-rNN/, action-pass/",
+      "stage": 5,
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "codex-stills",
+        "generator"
+      ]
+    },
+    {
+      "path": "08-frames",
+      "purpose": "stage 6: tasks/, prompts/<ID>-start.md, picks.json, log.md (Codex)",
+      "stage": 6,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "codex-stills"
+      ]
+    },
+    {
+      "path": "08-frames/reviews",
+      "purpose": "FRAMES-bNN.md reviews, FIX-LOG.md",
+      "stage": 6,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "reviewer"
+      ]
+    },
+    {
+      "path": "08-frames/out",
+      "purpose": "bNN/tries/, current/<ID>-start.png pick links, pre/",
+      "stage": 6,
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "codex-stills",
+        "generator"
+      ]
+    },
+    {
+      "path": "09-takes",
+      "purpose": "stage 7: generate-now, regen-NN, takes.json, verdicts.json, PICKS.csv, log.md (director)",
+      "stage": 7,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "director",
+        "generator"
+      ]
+    },
+    {
+      "path": "09-takes/reviews",
+      "purpose": "TAKES-rNN.md",
+      "stage": 7,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "reviewer"
+      ]
+    },
+    {
+      "path": "09-takes/*/prompts",
+      "purpose": "one card per clip per supplier",
+      "stage": 7,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "path": "09-takes/*/sync",
+      "purpose": "measured sync per take",
+      "stage": 7,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "generator"
+      ]
+    },
+    {
+      "path": "09-takes/*/media",
+      "purpose": "inputs sent to the supplier",
+      "stage": 7,
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "claude",
+        "generator"
+      ]
+    },
+    {
+      "path": "09-takes/*/out/raw",
+      "purpose": "downloads under the supplier's file names, never renamed",
+      "stage": 7,
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "director",
+        "generator"
+      ]
+    },
+    {
+      "path": "09-takes/*/out",
+      "purpose": "<ID>-tNN.mp4 hard links made by the ingest tool",
+      "stage": 7,
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "generator"
+      ]
+    },
+    {
+      "path": "10-code",
+      "purpose": "stage 8: <piece>/SPEC.md, review.md, frames-vNN.sha256.json (source in src/pieces/)",
+      "stage": 8,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "reviewer",
+        "generator"
+      ]
+    },
+    {
+      "path": "10-code/out",
+      "purpose": "frames and review renders per piece version",
+      "stage": 8,
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "codex-build",
+        "generator"
+      ]
+    },
+    {
+      "path": "11-cut",
+      "purpose": "stage 9: edit-decisions.json, cut-vNN.json, sound/, motion/SPEC.md, motion/reviews/",
+      "stage": 9,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "reviewer"
+      ]
+    },
+    {
+      "path": "11-cut/out",
+      "purpose": "plates, rough cuts, cuts, overlays, captions, base films",
+      "stage": 9,
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "generator"
+      ]
+    },
+    {
+      "path": "12-notes",
+      "purpose": "stage 10: NOTES-vNN.md (director), response-vNN.json, CHECK-vNN.md, iterations, lip and reuse tables",
+      "stage": 10,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "director",
+        "claude",
+        "reviewer"
+      ]
+    },
+    {
+      "path": "12-notes/pages",
+      "purpose": "review-vNN.html",
+      "stage": 10,
+      "ignored": false,
+      "generated": true,
+      "writers": [
+        "generator"
+      ]
+    },
+    {
+      "path": "12-notes/out",
+      "purpose": "frames grabbed for the notes",
+      "stage": 10,
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "generator"
+      ]
+    },
+    {
+      "path": "13-final",
+      "purpose": "stage 11: FINAL.md, PRODUCTION-JOURNAL.md",
+      "stage": 11,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "path": "13-final/master",
+      "purpose": "upscale job records, check json, SHA256SUMS",
+      "stage": 11,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "generator"
+      ]
+    },
+    {
+      "path": "13-final/master/out",
+      "purpose": "4K master, 4K upload, caption file",
+      "stage": 11,
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "generator"
+      ]
+    },
+    {
+      "path": "13-final/recipe",
+      "purpose": "recipe and production journal HTML and PDF, img/ JPEG at most 1200 px",
+      "stage": 11,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "generator"
+      ]
+    },
+    {
+      "path": "13-final/launch",
+      "purpose": "publish.json, upload-check.json, youtube/, x.md, linkedin.md",
+      "stage": 11,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "post-writer"
+      ]
+    },
+    {
+      "path": "13-final/launch/out",
+      "purpose": "thumbnails, carousel PDF, the X cut",
+      "stage": 11,
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "generator"
+      ]
+    },
+    {
+      "path": "13-final/wiki",
+      "purpose": "the film's sources wiki and film.json",
+      "stage": 11,
+      "ignored": false,
+      "generated": true,
+      "writers": [
+        "generator"
+      ]
+    },
+    {
+      "path": "13-final/pages",
+      "purpose": "publish.html",
+      "stage": 11,
+      "ignored": false,
+      "generated": true,
+      "writers": [
+        "generator"
+      ]
+    },
+    {
+      "path": "14-shorts",
+      "purpose": "stage 12: PLAN.md, shorts.json, FORMATS.md, texts/",
+      "stage": 12,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "post-writer"
+      ]
+    },
+    {
+      "path": "14-shorts/media",
+      "purpose": "the director's own recordings for Shorts",
+      "stage": 12,
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "director"
+      ]
+    },
+    {
+      "path": "14-shorts/out",
+      "purpose": "Short renders",
+      "stage": 12,
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "generator",
+        "gemini"
+      ]
+    },
+    {
+      "path": "14-shorts/pages",
+      "purpose": "Shorts page with players and copy buttons",
+      "stage": 12,
+      "ignored": false,
+      "generated": true,
+      "writers": [
+        "generator"
+      ]
+    },
+    {
+      "path": "15-buffer",
+      "purpose": "stage 13: posts.json, texts/, links.json; the director schedules in Buffer",
+      "stage": 13,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "post-writer"
+      ]
+    },
+    {
+      "path": "src",
+      "purpose": "machinery: all code that renders (index.ts, Root.tsx, vfx/, pieces/, blockouts/, shorts/)",
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "codex-build"
+      ]
+    },
+    {
+      "path": "src/vfx/data",
+      "purpose": "the data the film code reads (tracks, picks, cards, phrases, dialogue, captions, shot map, beats)",
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "generator"
+      ]
+    },
+    {
+      "path": "src/pieces",
+      "purpose": "code-made pieces, one exclusive folder per build, each with data/",
+      "stage": 8,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude",
+        "codex-build"
+      ]
+    },
+    {
+      "path": "public",
+      "purpose": "machinery: Remotion static folder; hard links only, never the only copy",
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "generator"
+      ]
+    },
+    {
+      "path": "public/fonts",
+      "purpose": "shipped fonts (tracked)",
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "path": "tools",
+      "purpose": "machinery: builders and checkers",
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "claude"
+      ]
+    },
+    {
+      "path": "checkpoints",
+      "purpose": "before-<change>-YYYYMMDD/ and handoff-<to>-YYYYMMDD/; create only, never edit inside; SHA256SUMS tracked",
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "claude",
+        "generator"
+      ]
+    },
+    {
+      "path": "node_modules",
+      "purpose": "dependencies",
+      "ignored": true,
+      "generated": false,
+      "writers": [
+        "tools"
+      ]
+    }
+  ],
+  "gitignore": [
+    "**/out/",
+    "**/media/",
+    "checkpoints/**",
+    "!checkpoints/**/",
+    "!checkpoints/**/SHA256SUMS*",
+    "node_modules/",
+    "public/*",
+    "!public/fonts/",
+    "04-archive/consent/",
+    ".env",
+    ".env.*",
+    "!13-final/recipe/img/*.jpg"
+  ],
+  "gitignoreNote": "Added to templates/gitignore.tmpl, whose media-extension list stays as a safety net. In a public repository the project story file is ignored too.",
+  "variants": {
+    "code-only": "07-sheets, 08-frames, 09-takes hold only a README ('not used: code only'); build in src/pieces/, specs and renders in 10-code/; CODEX-BUILD-BRIEF.md in 06-production/tasks/.",
+    "mixed": "09-takes and 10-code both used.",
+    "documentary": "04-archive leads; provenance per shot in 06-production/shots.json; consent in 04-archive/consent/."
+  },
+  "paths": {
+    "agents": "AGENTS.md",
+    "claudeMd": "CLAUDE.md",
+    "layoutMd": "LAYOUT.md",
+    "readme": "README.md",
+    "handoff": "HANDOFF.md",
+    "decisions": "DECISIONS.md",
+    "projectJson": "project.json",
+    "mediaMd": "MEDIA.md",
+    "brief": "00-brief/brief.md",
+    "song": "01-song",
+    "master": "01-song/master.json",
+    "songMedia": "01-song/media",
+    "stems": "01-song/out/stems",
+    "treatment": "02-treatment/treatment.md",
+    "review": "03-review",
+    "analysis": "03-review/analysis",
+    "cues": "03-review/analysis/CUES.md",
+    "shotListRules": "03-review/analysis/shot-list-rules.json",
+    "archive": "04-archive",
+    "sources": "04-archive/sources.csv",
+    "consent": "04-archive/consent",
+    "research": "05-research/RESEARCH.md",
+    "production": "06-production",
+    "shotListBrief": "06-production/SHOT-LIST-BRIEF.md",
+    "shotList": "06-production/SHOT-LIST.md",
+    "shots": "06-production/shots.json",
+    "catalog": "06-production/catalog.json",
+    "shotInputs": "06-production/shot-inputs.json",
+    "skillsMap": "06-production/SKILLS-MAP.md",
+    "skillsMapJson": "06-production/skills-map.json",
+    "neverTogether": "06-production/never-together.json",
+    "cast": "06-production/cast",
+    "locations": "06-production/locations",
+    "continuity": "06-production/continuity/BIBLE.md",
+    "blockouts": "06-production/blockouts",
+    "blockoutOut": "06-production/blockouts/out",
+    "blockoutChoices": "06-production/blockouts/review-choices.json",
+    "modelBook": "06-production/model-book/model-book.json",
+    "productionPages": "06-production/pages",
+    "bookReview": "06-production/reviews/BOOK-REVIEW.md",
+    "sheets": "07-sheets",
+    "sheetPicks": "07-sheets/picks.json",
+    "sheetReviews": "07-sheets/reviews",
+    "sheetOut": "07-sheets/out",
+    "frames": "08-frames",
+    "framePicks": "08-frames/picks.json",
+    "frameReviews": "08-frames/reviews",
+    "frameOut": "08-frames/out",
+    "currentFrames": "08-frames/out/current",
+    "takes": "09-takes",
+    "takesLog": "09-takes/takes.json",
+    "verdicts": "09-takes/verdicts.json",
+    "takePicks": "09-takes/PICKS.csv",
+    "generateNow": "09-takes/generate-now.json",
+    "code": "10-code",
+    "codeOut": "10-code/out",
+    "cut": "11-cut",
+    "editDecisions": "11-cut/edit-decisions.json",
+    "mix": "11-cut/sound/mix.json",
+    "motion": "11-cut/motion",
+    "cutOut": "11-cut/out",
+    "notes": "12-notes",
+    "iterations": "12-notes/iterations.json",
+    "final": "13-final",
+    "finalRecord": "13-final/FINAL.md",
+    "journal": "13-final/PRODUCTION-JOURNAL.md",
+    "master4k": "13-final/master/out",
+    "recipe": "13-final/recipe",
+    "launch": "13-final/launch",
+    "publish": "13-final/launch/publish.json",
+    "shorts": "14-shorts",
+    "shortsPlan": "14-shorts/shorts.json",
+    "shortsFormats": "14-shorts/FORMATS.md",
+    "shortsOut": "14-shorts/out",
+    "buffer": "15-buffer",
+    "posts": "15-buffer/posts.json",
+    "src": "src",
+    "vfxData": "src/vfx/data",
+    "pieces": "src/pieces",
+    "public": "public",
+    "tools": "tools",
+    "checkpoints": "checkpoints",
+    "firstConversation": "00-brief/FIRST-CONVERSATION.md",
+    "songDoc": "01-song/SONG.md",
+    "lyrics": "01-song/lyrics.md",
+    "sourcesMd": "04-archive/SOURCES.md",
+    "castAndProps": "06-production/CAST-AND-PROPS.md",
+    "modelBookMd": "06-production/MODEL-BOOK.md",
+    "castReadme": "06-production/cast/README.md",
+    "scale": "06-production/cast/SCALE.md",
+    "locationsReadme": "06-production/locations/README.md",
+    "props": "06-production/locations/props.md",
+    "productionPage": "06-production/pages/PRODUCTION.html",
+    "shotListPage": "06-production/pages/shot-list.html",
+    "spacesPage": "06-production/pages/spaces.html",
+    "locationsPage": "06-production/pages/locations.html",
+    "productionTasks": "06-production/tasks",
+    "buildBrief": "06-production/tasks/CODEX-BUILD-BRIEF.md",
+    "productionReviews": "06-production/reviews",
+    "sheetPattern": "07-sheets/out/{group}/{id}.png",
+    "wallPattern": "07-sheets/out/walls/{id}-{d}.webp",
+    "sheetFixLog": "07-sheets/reviews/FIX-LOG.md",
+    "firstFramePattern": "08-frames/out/current/{id}-start.png",
+    "blockoutPromptPattern": "08-frames/prompts/{id}-blockout.md",
+    "takeReviews": "09-takes/reviews",
+    "roughCuts": "11-cut/out/*-rough-v*.mp4",
+    "recipePdf": "13-final/recipe/*-recipe.pdf",
+    "journalPdf": "13-final/recipe/*-production-journal.pdf"
+  },
+  "flatToNumbered": {
+    "BRIEF.md": "00-brief/brief.md",
+    "FIRST-CONVERSATION.md": "00-brief/FIRST-CONVERSATION.md",
+    "SONG.md": "01-song/SONG.md",
+    "audio/": "01-song/media/",
+    "timing/": "03-review/analysis/",
+    "timing/stems/": "01-song/out/stems/ (per-shot windows: 09-takes/<supplier>/media/)",
+    "TREATMENT.md": "02-treatment/treatment.md (working passes 03-review/treatment-vNN.md)",
+    "RESEARCH.md": "05-research/RESEARCH.md",
+    "sources/": "04-archive/<source-id>/",
+    "SOURCES.md": "04-archive/SOURCES.md",
+    "consent/": "04-archive/consent/",
+    "SHOT-LIST-BRIEF.md": "06-production/SHOT-LIST-BRIEF.md",
+    "SHOT-LIST.md": "06-production/SHOT-LIST.md",
+    "data/shots.json": "06-production/shots.json",
+    "SHOT-LIST.html": "06-production/pages/shot-list.html",
+    "PRODUCTION.html": "06-production/pages/PRODUCTION.html",
+    "spaces.html": "06-production/pages/spaces.html",
+    "characters/": "06-production/cast/",
+    "locations/": "06-production/locations/",
+    "CAST-AND-PROPS.md": "06-production/CAST-AND-PROPS.md",
+    "MODEL-BOOK.md": "06-production/MODEL-BOOK.md",
+    "production/catalog.json": "06-production/catalog.json",
+    "production/shot-inputs.json": "06-production/shot-inputs.json",
+    "production/never-together.json": "06-production/never-together.json",
+    "production/model-book/": "07-sheets/out/<group>/ (map: 06-production/model-book/model-book.json)",
+    "production/review/BOOK-REVIEW.md": "06-production/reviews/BOOK-REVIEW.md",
+    "production/blockout/scenes/": "06-production/blockouts/<L##>/ (film-blockout split_scene.py; page 06-production/pages/locations.html)",
+    "production/review/SHEETS*.md": "07-sheets/reviews/",
+    "production/review/FRAMES*.md": "08-frames/reviews/",
+    "production/review/CODEX-*.md": "<stage>/tasks/",
+    "production/review-claude/": "<stage>/reviews/",
+    "production/fix-round/": "07-sheets/reviews/FIX-LOG.md, 07-sheets/out/tries/, 07-sheets/out/prior/ (frames: same in 08-frames/)",
+    "production/first-frames/batch-NN/": "08-frames/out/bNN/",
+    "production/shots/": "08-frames/out/current/",
+    "production/still-tries/": "08-frames/out/pre/",
+    "production/takes/": "09-takes/ (downloads: 09-takes/<supplier>/out/raw/)",
+    "production/FLOW-PROMPTS.md": "09-takes/flow/prompts/",
+    "production/prompts/": "09-takes/<supplier>/prompts/ (still prompts: 08-frames/prompts/)",
+    "production/generate-now.json": "09-takes/generate-now.json",
+    "takes/PICKS.csv": "09-takes/PICKS.csv",
+    "code/": "src/pieces/<piece>/ (specs and renders: 10-code/)",
+    "data/beats.json, data/timeline.json": "src/pieces/<piece>/data/",
+    "data/ (cards, phrases, dialogue, vtt)": "src/vfx/data/",
+    "edit/": "11-cut/",
+    "vfx/": "11-cut/motion/ and src/vfx/",
+    "notes/": "12-notes/",
+    "exports/": "11-cut/out/, 13-final/master/out/, 14-shorts/out/",
+    "FINAL.md": "13-final/FINAL.md",
+    "recipe/": "13-final/recipe/",
+    "PRODUCTION-JOURNAL.md": "13-final/PRODUCTION-JOURNAL.md",
+    "publish/": "13-final/launch/",
+    "shorts/": "14-shorts/",
+    "exports/shorts/": "14-shorts/out/",
+    "buffer/": "15-buffer/",
+    "handoff/": "checkpoints/handoff-<to>-YYYYMMDD/",
+    "PROJECT-STORY.md": "PROJECT-STORY.md (unchanged)",
+    "CLAUDE.md": "CLAUDE.md (now starts with @AGENTS.md)",
+    "checkpoints/": "checkpoints/"
+  },
+  "openPoints": [
+    "recipe/ and PRODUCTION-JOURNAL.md: 13-final/ or a root exception (the director's standing rule names recipe/)",
+    "finish and launch in one folder (13-final/launch) or a separate 14-launch",
+    "the cross-film calendar and Buffer state move to the shared social repository"
+  ],
+  "_pathsNote": "Keys ending in Pattern take {group}, {id} and {d} (N, E, S, W); keys with '*' are globs. project.json 'paths' overrides any key for one film (an old film maps its own folders this way).",
+  "subfolders": {
+    "00-brief": [],
+    "01-song": [
+      "auditions",
+      "history",
+      "media",
+      "out"
+    ],
+    "02-treatment": [
+      "words",
+      "history"
+    ],
+    "03-review": [
+      "analysis",
+      "pages"
+    ],
+    "04-archive": [
+      "consent",
+      "pages",
+      "*"
+    ],
+    "05-research": [
+      "reports",
+      "notes",
+      "facts"
+    ],
+    "06-production": [
+      "cast",
+      "locations",
+      "continuity",
+      "blockouts",
+      "model-book",
+      "tasks",
+      "reviews",
+      "pages"
+    ],
+    "07-sheets": [
+      "tasks",
+      "prompts",
+      "reviews",
+      "out"
+    ],
+    "08-frames": [
+      "tasks",
+      "prompts",
+      "reviews",
+      "out"
+    ],
+    "09-takes": [
+      "reviews",
+      "*"
+    ],
+    "10-code": [
+      "out",
+      "*"
+    ],
+    "11-cut": [
+      "sound",
+      "motion",
+      "out"
+    ],
+    "12-notes": [
+      "pages",
+      "out"
+    ],
+    "13-final": [
+      "master",
+      "recipe",
+      "launch",
+      "wiki",
+      "pages"
+    ],
+    "14-shorts": [
+      "texts",
+      "media",
+      "out",
+      "pages"
+    ],
+    "15-buffer": [
+      "texts"
+    ]
+  },
+  "_subfoldersNote": "The folders allowed directly inside each numbered folder, besides the stage vocabulary (prompts, tasks, reviews, pages, out, media). '*' allows any lower-case kebab name (a source id, a supplier, a piece). Deeper folders are free, named in lower-case kebab.",
+  "stageReadmes": {
+    "00-brief": {
+      "title": "before stage 1: the director's ask",
+      "names": "brief.md, brief-vNN.md, FIRST-CONVERSATION.md",
+      "never": "edit the ask; a new version goes beside it",
+      "doneWhen": "gate G0 passes (check_gates.py)"
+    },
+    "01-song": {
+      "title": "stage 2: the song, fixed once picked",
+      "names": "SONG.md, lyrics.md, master.json, auditions/auditions.json, media/<slug>-<round>-<take>.wav",
+      "never": "re-encode, trim or replace the master; write into media/ after the pick",
+      "doneWhen": "gate G2 passes: the master matches project.json song.sha256"
+    },
+    "02-treatment": {
+      "title": "stage 1: words and treatment, with the director",
+      "names": "treatment.md, words/lyrics-vNN.md, history/treatment-vNN.md",
+      "never": "edit treatment.md after C1 (later passes go to 03-review/)",
+      "doneWhen": "gate G1 passes (C1 answered, the Suno yes recorded)"
+    },
+    "03-review": {
+      "title": "stage 3: scenario from the WAV",
+      "names": "review-memo.md, treatment-vNN.md, treatment-vNN-changes.md, analysis/CUES.md, analysis/shot-list-rules.json, analysis/beats.json, analysis/words.json, shortlist.md",
+      "never": "edit an earlier treatment pass; write the next number",
+      "doneWhen": "gate G3 passes (C3 answered)"
+    },
+    "04-archive": {
+      "title": "library: real material",
+      "names": "SOURCES.md, sources.csv, <source-id>/cue.md, <source-id>/media/, consent/<person-id>.md, <source-id>/out/ (clips), <source-id>/clips.csv",
+      "never": "rename a downloaded file; publish a consent record",
+      "doneWhen": "every source used on screen has its row and its rights cleared by the director"
+    },
+    "05-research": {
+      "title": "library: research",
+      "names": "RESEARCH.md, reports/<topic>.md, notes/<date>-<topic>.md, facts/<topic>.json",
+      "never": "keep a fact on screen without its source",
+      "doneWhen": "every fact on screen or in a post is in RESEARCH.md with its source"
+    },
+    "06-production": {
+      "title": "stage 4: the pre-production package",
+      "names": "SHOT-LIST.md, shots.json, catalog.json, shot-inputs.json, cast/NN-<role>.md, locations/NN-<place>.md, reviews/BOOK-REVIEW.md, tasks/CODEX-TASK-<name>.md",
+      "never": "hand-edit MODEL-BOOK.md or anything in pages/; generate any image or video before G4",
+      "doneWhen": "gate G4 passes (C4 answered)"
+    },
+    "07-sheets": {
+      "title": "stage 5: sheets, props and sets",
+      "names": "tasks/CODEX-TASK-rNN.md, prompts/<id>.md, out/tries/<id>-rNN.png, out/<group>/<id>.png, reviews/SHEETS-rNN.md",
+      "never": "record a pick by moving or copying a file; overwrite a try",
+      "doneWhen": "gate G5 passes (C5 answered)"
+    },
+    "08-frames": {
+      "title": "stage 6: first frames",
+      "names": "tasks/CODEX-TASK-bNN.md, prompts/<ID>-start.md, out/bNN/tries/<ID>-start-rNN.png, out/current/<ID>-start.png, reviews/FRAMES-bNN.md",
+      "never": "record a pick by moving or copying a file; overwrite a try",
+      "doneWhen": "gate G6 passes (C6 answered)"
+    },
+    "09-takes": {
+      "title": "stage 7: video per supplier",
+      "names": "<supplier>/prompts/<ID>.md, <supplier>/out/raw/<supplier name>, <supplier>/out/<ID>-tNN.mp4, regen-NN.json, reviews/TAKES-rNN.md",
+      "never": "overwrite or rename a file in out/; record a pick by moving a file; spend before the yes with a number",
+      "doneWhen": "gate G7 passes (C7 answered with a number per billed supplier)"
+    },
+    "10-code": {
+      "title": "stage 8: code-made pieces",
+      "names": "<piece>/SPEC.md, <piece>/review.md, <piece>/frames-vNN.sha256.json, out/<piece>-vNN/",
+      "never": "put runnable source here (it lives in src/pieces/<piece>/)",
+      "doneWhen": "every piece has its determinism record (part of G8)"
+    },
+    "11-cut": {
+      "title": "stage 9: the 720p rough cut, then the motion pass",
+      "names": "edit-decisions.json, cut-vNN.json, sound/mix.json, motion/SPEC.md, out/<slug>-rough-vNN.mp4, out/<slug>-cut-vNN.mp4, selects.json, credits.md, <slug>-cut-vNN-generated-material.csv",
+      "never": "export over a name someone has watched",
+      "doneWhen": "gate G8 passes (C8 answered)"
+    },
+    "12-notes": {
+      "title": "stage 10: the cut review loop",
+      "names": "NOTES-vNN.md, response-vNN.json, CHECK-vNN.md, iterations.json, pages/review-vNN.html, parse-vNN.md (Claude's parse of a note), reviews/diagnosis-vNN.md",
+      "never": "edit the director's NOTES-vNN.md",
+      "doneWhen": "gate G9 passes (C9: 'final')"
+    },
+    "13-final": {
+      "title": "stage 11: final, recipe, journal, launch kit",
+      "names": "FINAL.md, PRODUCTION-JOURNAL.md, master/out/<slug>-4k-master-vNN.mov, recipe/<slug>-recipe.pdf, recipe/<slug>-production-journal.pdf, launch/publish.json, launch/x.md, launch/linkedin.md, launch/wording.txt, launch/youtube/",
+      "never": "start a paid upscale before the yes; overwrite a master",
+      "doneWhen": "gates G10 and G11 pass (C10, C11 answered)"
+    },
+    "14-shorts": {
+      "title": "stage 12: Shorts",
+      "names": "PLAN.md, shorts.json, FORMATS.md, texts/<NN>-<name>.md, out/<slug>-short-NN-<name>-9x16-vNN.mp4, edit-notes.md, <id>.edit.json, <id>.words.tsv, <id>.silences.json, tasks/ (recording plans, briefs), reviews/QC-NN.md, out/sheets/, out/cards/",
+      "never": "post anything",
+      "doneWhen": "gate G12 passes (C12 answered)"
+    },
+    "15-buffer": {
+      "title": "stage 13: Buffer drafts",
+      "names": "posts.json, texts/<channel>-<NN>.md, links.json",
+      "never": "schedule or publish; the director does",
+      "doneWhen": "gate G13 passes: every post is a draft or the director's own"
+    }
+  },
+  "rootAllowed": [
+    ".git",
+    ".gitignore",
+    ".gitattributes",
+    ".env",
+    ".env.*",
+    ".claude",
+    ".github",
+    "GEMINI.md",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "remotion.config.ts",
+    "pnpm-lock.yaml",
+    "bun.lockb"
+  ],
+  "_rootAllowedNote": "Besides rootFiles, the numbered folders, the machinery and the project story file named in project.json storyFile.",
+  "mediaExtensions": [
+    ".wav",
+    ".mp3",
+    ".flac",
+    ".m4a",
+    ".aac",
+    ".aif",
+    ".aiff",
+    ".mp4",
+    ".mov",
+    ".mkv",
+    ".webm",
+    ".avi",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".webp",
+    ".gif",
+    ".tif",
+    ".tiff",
+    ".psd",
+    ".exr",
+    ".blend",
+    ".pdf"
+  ],
+  "codeExtensions": [
+    ".py",
+    ".ts",
+    ".tsx",
+    ".js",
+    ".mjs",
+    ".cjs",
+    ".jsx",
+    ".sh"
+  ],
+  "mediaAllowed": [
+    "13-final/recipe/img/*.jpg",
+    "13-final/recipe/*.pdf",
+    "public/fonts/*"
+  ],
+  "htmlAllowed": [
+    "index.html",
+    "*/pages/*",
+    "13-final/recipe/*.html",
+    "13-final/wiki/*",
+    "01-song/auditions/*.html"
+  ],
+  "_typesNote": "check_layout.py: a media file outside out/, media/, public/ or checkpoints/ is misplaced unless mediaAllowed names it; an .html file outside src/ unless htmlAllowed names it; runnable source inside a numbered folder (outside out/ and media/) always."
+}

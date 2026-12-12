@@ -1,0 +1,22 @@
+{
+  "_about": "Film-specific rules for check_shot_list.py. Each rule has a name and a type. Patterns are Python regular expressions matched case-insensitively against the columns named (default: the action and framing columns). Types: forbid (no row may match), require (some row must match), not-before (no row whose OUT is at or before frame may match), order (the first rows matching each pattern appear in this order), min-count (at least count rows match). Replace the examples with the film's own rules.",
+  "rules": [
+    {
+      "name": "No lip sync",
+      "type": "forbid",
+      "pattern": "lip[- ]?sync|\\bsings?\\b|singing|mouths? the (song|words)",
+      "columns": ["Framing · camera", "Action, first to last frame"]
+    },
+    {
+      "name": "No rain before the coda",
+      "type": "not-before",
+      "pattern": "\\brain\\b|\\bwet\\b|raindrop",
+      "frame": 0
+    },
+    {
+      "name": "Story beats in order",
+      "type": "order",
+      "patterns": ["<first beat>", "<second beat>"]
+    }
+  ]
+}

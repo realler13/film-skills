@@ -1,0 +1,26 @@
+FILE        <13-final/master/out/<slug>-4k-upload-vNN.mp4> (<3840x2160>, <fps> fps, <frames> frames, <m:ss.ss>, <size> MB, BT.709 tags; SHA-256 <first 16 hex> as in FINAL.md). <What is true only of this file, for example the upscale.>
+CAPTIONS    <13-final/master/out/<slug>.en.vtt>: upload under Subtitles as <language>. <n> cues: <sung lines, speech, a [Source: ...] line for every real clip>. Made from the film's caption track (film-text), not typed.
+THUMBNAILS  for test and compare (up to three), 1280x720 JPG or PNG, under 2 MB, from frames of the 4K file; 3840x2160 masters beside them:
+            A  <file>   <what it shows> (recommended)
+            B  <file>   <what it shows>
+            C  <file>   <what it shows>
+CATEGORY    <Music | Film & Animation | ...>
+ALTERED OR SYNTHETIC CONTENT   <Yes | No> (<what is AI-made; what is real footage>)
+AUDIENCE    <Not made for kids>
+LANGUAGE    <English>
+NOTIFY      <Notify subscribers: yes | no>
+SCHEDULE    <public at the release slot from the posts calendar: Day DD Mon HH:MM, time zone> (film-publish reads it)
+ROUTE       <Buffer draft (regularVideo), then the thumbnail set on YouTube by hand after it posts | uploaded by hand>
+END SCREEN  <the last N s are a dark end card with the credits rolling in the middle third: put the end-screen elements at the left and right; add them once processing is done>
+
+CHECK BEFORE POSTING
+- [ ] check_upload.py passed on the file named above (size, frame rate, frame count, BT.709, SHA-256).
+- [ ] <A credit that is true only of one file (for example the upscale): delete it if another file is uploaded.>
+- [ ] Rights: <the director's stated basis, in his words; never "cleared">. Every real clip is linked in the description.
+- [ ] <Named individuals in the fan-work line: keep, or drop to publishers only.>
+- [ ] The description is <n> of 5,000 characters. Left out to fit: <what>.
+- [ ] Chapters come from the caption track; each is at least 10 s.
+- [ ] The credits are film-text's wording, word for word; no "Veo".
+- [ ] The personal voice is for the post only.
+- [ ] Every link opens, and every date and figure was re-checked today.
+- [ ] If the film went through Buffer: the custom thumbnail is set on YouTube by hand after it posts, and the captions are uploaded there.

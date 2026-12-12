@@ -1,0 +1,89 @@
+<!-- film-blockout review page body: build_page.py puts this inside <body> of locations.html, then the data, the modules and the loader. -->
+<header class="top" id="top">
+  <button type="button" class="btn drawer-only" id="railBtn" aria-controls="rail" aria-expanded="false">Locations</button>
+  <button type="button" class="btn phone-only picker" id="pickBtn" aria-controls="rail" aria-expanded="false"><span id="pickLabel">Choose a shot</span><svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+  <h1 class="title">{{TITLE}}</h1>
+  <p class="counts mono" id="counts" aria-live="polite"></p>
+  <div class="top-actions">
+    <button type="button" class="btn primary" id="exportBtn">Export</button>
+    <button type="button" class="btn" id="themeBtn" aria-label="Theme: Auto">Theme: auto</button>
+    <button type="button" class="btn icon" id="helpBtn" aria-label="Keyboard shortcuts">?</button>
+  </div>
+</header>
+<div class="shell">
+  <nav id="rail" aria-label="Locations and shots">
+    <div class="rail-head">
+      <label for="filter">Show</label>
+      <select id="filter">
+        <option value="all">All shots</option>
+        <option value="open">Not reviewed</option>
+        <option value="wrong">Marked wrong</option>
+        <option value="camera">Camera changed</option>
+        <option value="notes">With notes</option>
+      </select>
+      <button type="button" class="btn close-rail" id="railClose" aria-label="Close the shot list">Close</button>
+    </div>
+    <ul class="locs" id="locs"></ul>
+  </nav>
+  <div class="scrim" id="scrim" hidden></div>
+  <main id="main">
+    <section id="band" aria-label="Shot and question"></section>
+    <div id="work">
+      <div class="col col-left">
+        <section class="pane" id="planPane" aria-label="Plan">
+          <div class="pane-head">
+            <h2>Plan</h2>
+            <div class="tools">
+              <button type="button" class="tbtn" id="othersBtn" aria-pressed="false">Other cameras</button>
+              <button type="button" class="tbtn" id="fitShotBtn">Fit shot</button>
+              <button type="button" class="tbtn" id="fitRoomBtn">Fit room</button>
+              <button type="button" class="tbtn sq" id="zoomIn" aria-label="Zoom in">+</button>
+              <button type="button" class="tbtn sq" id="zoomOut" aria-label="Zoom out">&minus;</button>
+            </div>
+          </div>
+          <div class="stage plan-stage" id="planStage">
+            <canvas id="planCanvas" aria-hidden="true"></canvas>
+            <svg id="planSvg" role="application" aria-label="Plan of the location. Drag the camera or its aim point to change the angle."></svg>
+            <div class="tip" id="planTip" hidden></div>
+          </div>
+          <p class="pane-foot" id="planFoot"></p>
+        </section>
+        <section id="angle" class="panel" aria-label="Choose the angle"></section>
+        <section id="notesBox" class="panel" aria-label="Notes"></section>
+        <section id="details" class="panel" aria-label="Details"></section>
+      </div>
+      <div class="col col-right">
+        <section class="pane" id="camPane" aria-label="Camera view">
+          <div class="pane-head">
+            <h2>Camera</h2>
+            <span class="lens mono" id="lensLabel"></span>
+            <div class="tools">
+              <button type="button" class="tbtn touch-only" id="adjustBtn" aria-pressed="false">Adjust</button>
+              <button type="button" class="tbtn" id="marksBtn" aria-pressed="false" title="Show the people's names and the R and L hand marks">Labels</button>
+              <button type="button" class="tbtn" id="thirdsBtn" aria-pressed="false">Thirds</button>
+              <button type="button" class="tbtn" id="orbitBtn" aria-pressed="false">Orbit</button>
+            </div>
+          </div>
+          <div class="stage cam-stage" id="camStage">
+            <canvas id="camCanvas" aria-label="Live view from the shot camera"></canvas>
+            <svg id="camSvg" aria-hidden="true"></svg>
+            <div class="thirds" aria-hidden="true"></div>
+            <img id="cmpImg" alt="" hidden>
+            <div class="wipe-bar" id="wipeBar" hidden role="slider" tabindex="0" aria-label="Wipe divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+            <div class="stage-note" id="camNote" hidden></div>
+          </div>
+          <p class="pane-foot mono" id="camFoot"></p>
+        </section>
+        <section class="pane" id="framePane" aria-label="First frame"></section>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="bottombar phone-only" id="bottombar">
+  <button type="button" class="btn" id="prevBtn">Previous</button>
+  <span class="bb-mid"><span class="mono" id="bbId"></span><span class="pill small" id="bbPill" hidden>Not saved</span></span>
+  <button type="button" class="btn" id="nextBtn">Next</button>
+</div>
+<dialog id="exportDlg" aria-labelledby="exportH"></dialog>
+<dialog id="helpDlg" aria-labelledby="helpH"></dialog>
+<div id="boot" class="boot" hidden><p>The review tool did not start. The error was:</p><pre></pre></div>

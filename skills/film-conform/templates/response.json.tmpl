@@ -1,0 +1,44 @@
+{
+  "_about": "The answer to one round of the director's notes (film-conform, references/rough-cut.md section 7). Written as 12-notes/response-vNN.json beside 12-notes/NOTES-vNN.md (the director's file; screenshots in 12-notes/out/), where vNN is the version the notes were given on. One row per note line, in his order. status: FIXED, PARTLY FIXED, SEEN (a choice for him, nothing changed) or OPEN (not done in this version; routedTo says where it waits). kind: edit, still, take, code, graphics or text. routedTo: the regen list, task or file that carries it (film-takes 09-takes/regen-NN.json, a Codex task, a film-code piece, the graphics pass). Rows are never edited after the version is shown: a correction is a new row with the same note id and 'corrects' set. film-books' cut review page reads this file. at.x and at.y (0 to 1, fractions of the picture) and at.view (clean or labelled) are present only for a note clicked on the frame (12-notes/clicks-vNN.json); leave them out otherwise.",
+  "version": "v05",
+  "answersNotesOn": "v04",
+  "notesFile": "12-notes/NOTES-v04.md",
+  "written": "2026-11-29",
+  "rows": [
+    {
+      "note": "4",
+      "said": "{{the director's words, verbatim, short}}",
+      "at": {"segment": 57, "label": "BP-02-take2", "time": "1:20.43", "frame": 2413, "x": 0.62, "y": 0.41, "view": "clean"},
+      "screenshot": "12-notes/out/v04-img185.png",
+      "kind": "edit",
+      "status": "FIXED",
+      "routedTo": "",
+      "changed": "{{what changed, in the edit data: segment, source, window}}",
+      "checked": "{{how it was checked: frames looked at, at what size, by whom; a diff of the exports}}"
+    },
+    {
+      "note": "2",
+      "said": "{{...}}",
+      "at": {"segment": 39, "label": "F06", "time": "0:55.10", "frame": 1653},
+      "screenshot": "12-notes/out/v04-img183.png",
+      "kind": "code",
+      "status": "OPEN",
+      "routedTo": "{{film-code piece F06, task file}}",
+      "changed": "nothing in this version",
+      "checked": "not checked"
+    },
+    {
+      "note": "2",
+      "corrects": "2",
+      "written": "2026-11-30",
+      "said": "{{...}}",
+      "kind": "code",
+      "status": "FIXED",
+      "routedTo": "{{...}}",
+      "changed": "{{the new piece version in the edit}}",
+      "checked": "{{...}}"
+    }
+  ],
+  "notClean": ["{{what is still wrong that he did not mention}}"],
+  "notChecked": ["{{what nobody has looked at yet, and why}}"]
+}

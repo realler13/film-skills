@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{TITLE}}: production journal</title>
+<!--
+  The production journal of a finished film: structure and CSS of the format the director approved on film 2,
+  with no film content. Save as 13-final/recipe/{{SLUG}}-production-journal.html, the companion of
+  13-final/PRODUCTION-JOURNAL.md (same facts, same order), fill every {{...}}, then:
+    scripts/build_pdf.sh 13-final/recipe/{{SLUG}}-production-journal.html 13-final/recipe/{{SLUG}}-production-journal.pdf --pages <scratch folder>
+    python3 scripts/check_recipe.py 13-final/recipe --slug {{SLUG}} --journal-md 13-final/PRODUCTION-JOURNAL.md
+  Rules (references/journal-format.md): numbered steps in the order the film was made, each with its tool on its
+  own line ("Tool: ..." or "Tool: not recorded."), the tools table, what was fixed by hand, learnings. Plain
+  factual English, no em-dashes, only facts from the project's files, JPEG at most 1200 px wide, PDF under 7.9 MB.
+-->
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  body { font: 10.5pt/1.5 "Helvetica Neue", Arial, sans-serif; color: #1d1d1f; margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 4pt; }
+  .sub { color: #555; margin: 0 0 12pt; }
+  img.still { width: 100%; border-radius: 4px; margin: 6pt 0 2pt; }
+  .cap { font-size: 8.5pt; color: #666; margin: 0 0 12pt; }
+  h2 { font-size: 13pt; margin: 18pt 0 6pt; border-bottom: 1px solid #ddd; padding-bottom: 3pt; }
+  ol.steps { padding-left: 0; list-style: none; counter-reset: s; margin: 0; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 0 0 9pt 30pt; break-inside: avoid; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 20pt; height: 20pt; border-radius: 50%;
+    background: #1d1d1f; color: #fff; font-weight: 700; font-size: 9.5pt; text-align: center; line-height: 20pt; }
+  ol.steps b.t { display: block; font-size: 11pt; margin-bottom: 1pt; }
+  .tool { color: #8a4b2d; font-size: 9pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.5pt; break-inside: avoid; }
+  th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid #e3e3e3; vertical-align: top; }
+  th { background: #f3f3f3; }
+  ul.fix li, ol.learn li { margin-bottom: 3pt; }
+  .meta { font-size: 9pt; color: #555; }
+  .pb { break-before: page; }
+  @media screen { body { max-width: 180mm; margin: 0 auto; padding: 10mm 6mm; } }
+</style>
+</head>
+<body>
+
+<h1>{{TITLE}}: production journal</h1>
+<p class="sub">Director: {{AS CREDITED}} · {{M:SS}} · {{WIDTH×HEIGHT}} · {{FPS}} fps · published {{DATE}} · {{LINK}}</p>
+
+<img class="still" src="img/cover.jpg" alt="{{WHAT THE STILL SHOWS}}">
+<p class="cap">Film frame {{N}} ({{M:SS}}), shot {{SHOT}}: {{HOW THIS FRAME WAS MADE}}.</p>
+
+<p>{{ONE OR TWO SENTENCES: WHAT HAPPENS IN THE FILM}} This journal lists the steps in the order we made the film, the tool used at each step, and what we fixed by hand. Where a fact was not written down during production, it says "not recorded".</p>
+
+<h2>The steps</h2>
+<ol class="steps">
+  <li><b class="t">{{STEP, AS A VERB PHRASE}}</b>
+    {{WHAT WAS DONE, WITH COUNTS FROM THE PROJECT'S FILES}}
+    <div class="tool">Tool: {{TOOL, or "not recorded."}}</div></li>
+</ol>
+
+<h2>Tools and what they made</h2>
+<table>
+  <tr><th>Tool</th><th>What it made</th></tr>
+  <tr><td>{{TOOL, IN film-text's CREDIT WORDING}}</td><td>{{WHAT IT MADE}}</td></tr>
+</table>
+
+<h2>What we fixed by hand</h2>
+<ul class="fix">
+  <li><b>{{WHERE}}:</b> {{WHAT WAS WRONG}}. {{WHAT WAS DONE}}.</li>
+  <li><b>Left as is:</b> {{FAULTS THE DIRECTOR ACCEPTED, AS IN FINAL.md}}</li>
+</ul>
+
+<h2>Learnings</h2>
+<ol class="learn">
+  <li>{{ONE LESSON, ONE OR TWO SENTENCES}}</li>
+</ol>
+
+<p class="meta">{{CREDIT LINES THAT MUST TRAVEL WITH THE FILM, IN film-text's WORDING}}</p>
+</body>
+</html>

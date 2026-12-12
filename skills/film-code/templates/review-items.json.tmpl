@@ -1,0 +1,25 @@
+{
+  "_comment": "Review notes on a code-made cut, as data. Written by Claude after reviewing version `reviewed`; Codex fixes them; the next version's proof page shows the key frames of both versions side by side, each frame checked against its render's per-frame SHA-256 ledger before it is published (film-books builds the page). Frames are film frames, zero-based; ranges are inclusive in this file and say so. Priorities: P1 visible glitch, P2 continuity or a smaller clash, P3 polish. Status after the fix: open, fixed, changed (done differently, reason given), wontfix (the director's decision, dated). Saved as 10-code/<piece>/review-items.json (the prose review beside it in review.md). Delete _comment keys before use.",
+  "film": "{{film slug}}",
+  "reviewed": "{{piece}}-v06",
+  "fixedIn": "{{piece}}-v07",
+  "method": "All frames decoded with ffmpeg; automated passes (one-frame pops, overlaps, black frames, colour masks); contact sheets; then single frames. Nothing rendered, no code changed.",
+  "rangesInclusive": true,
+  "items": [
+    {
+      "id": "P1-1",
+      "priority": "P1",
+      "title": "Four characters walk into one point at the door",
+      "directorNote": "{{the director's words, verbatim, if the item answers a note; else null}}",
+      "shots": ["13.3"],
+      "frames": [[3570, 3599]],
+      "keys": [3575, 3583, 3591],
+      "what": "From 3578 to the cut the four bodies overlap into one block.",
+      "cause": "Every crew member lerps to the same target (2.46, -2.52); starts staggered by 3 frames; one walk runs head-on along the queue's lane. Source: {{set module}}.",
+      "fix": "Board single file: waypoints {{...}}, starts 10 frames apart, gap at least 0.9 m along the path. Add a per-frame pairwise distance check for this shot.",
+      "check": "Pairwise XZ distance >= sum of radii on every frame of 3570-3612.",
+      "status": "open",
+      "why": null
+    }
+  ]
+}

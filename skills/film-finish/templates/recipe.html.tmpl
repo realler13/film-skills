@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}} Recipe</title>
+<!--
+  The recipe of a finished film: structure and CSS of the format the director approved on film 2, with no film
+  content. Save as 13-final/recipe/{{SLUG}}-recipe.html, fill every {{...}}, delete the comments you no longer need,
+  then:
+    scripts/build_pdf.sh 13-final/recipe/{{SLUG}}-recipe.html 13-final/recipe/{{SLUG}}-recipe.pdf --pages <scratch folder>
+    python3 scripts/check_recipe.py 13-final/recipe --slug {{SLUG}}
+  Rules (references/recipe-format.md): plain factual English, no em-dashes, only facts from the project's files,
+  "not recorded" (class nr) where a fact is missing, no keys, emails or paths outside the repository, images JPEG at
+  most 1200 px wide in 13-final/recipe/img/, the PDF under 7.5 MB. A code-only film renames section 6 "The code build" and may
+  replace sections 4 and 5 (see the reference). Keep the section numbers in order.
+  Fonts: the project's own font files may be loaded with @font-face from a path inside the repository, for example
+    @font-face { font-family: "Inter"; src: url("../../public/fonts/InterVariable.ttf") format("truetype"); font-weight: 100 900; }
+  Without them the stacks below fall back to system fonts.
+-->
+<style>
+:root { --ink: #231b17; --muted: #6b5a50; --rule: #e2d6cd; --clay: #c9785a; --paper: #ffffff; --tint: #f7f1ec; }
+@page { size: A4; margin: 15mm 14mm 16mm 14mm; }
+* { box-sizing: border-box; }
+html, body { background: var(--paper); color: var(--ink); }
+body { font-family: "Inter", "Liberation Sans", Arial, sans-serif; font-size: 9.6pt; line-height: 1.45; margin: 0; }
+h1 { font-size: 34pt; line-height: 1.05; margin: 0 0 4mm; letter-spacing: -0.02em; }
+h2 { font-size: 17pt; margin: 0 0 3mm; letter-spacing: -0.01em; }
+h2 .n { color: var(--clay); margin-right: 2mm; }
+h3 { font-size: 11pt; margin: 5mm 0 1.5mm; break-after: avoid; }
+p { margin: 0 0 2.4mm; }
+section { break-before: page; }
+section.cover { break-before: auto; }
+.muted { color: var(--muted); }
+.mono, code { font-family: "Plex Mono", "Liberation Mono", monospace; font-size: 0.92em; }
+table { border-collapse: collapse; width: 100%; margin: 1.5mm 0 3mm; }
+th, td { text-align: left; vertical-align: top; padding: 1.3mm 1.6mm; border-bottom: 0.4pt solid var(--rule); }
+th { font-size: 8pt; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); border-bottom: 0.8pt solid var(--ink); }
+tr { break-inside: avoid; }
+thead { display: table-header-group; }
+figure { margin: 0; break-inside: avoid; }
+figure img { width: 100%; display: block; border-radius: 1.5mm; }
+figcaption { font-size: 7.8pt; color: var(--muted); margin-top: 1mm; line-height: 1.3; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin: 2mm 0 3mm; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; margin: 2mm 0 3mm; }
+.grid6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2mm; margin: 2mm 0 3mm; }
+.looks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; margin: 2mm 0 2mm; }
+.props { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin: 0 0 3mm; }
+.pair { display: grid; grid-template-columns: 44mm 1fr; gap: 4mm; margin: 2mm 0 4mm; break-inside: avoid; align-items: start; }
+.pair.two { grid-template-columns: 33mm 33mm 1fr; margin: 1mm 0 2.5mm; }
+.pair.two .prompt { margin: 0; }
+.prompt { background: var(--tint); border-left: 1mm solid var(--clay); padding: 2mm 3mm; border-radius: 0 1.5mm 1.5mm 0; margin: 1mm 0 3mm; break-inside: avoid; }
+.prompt p { font-family: "Plex Mono", "Liberation Mono", monospace; font-size: 7.1pt; line-height: 1.42; margin: 0; white-space: pre-wrap; }
+.plabel { font-size: 7.6pt; font-weight: 700; color: var(--clay); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1mm; }
+.nr { color: #9b3b20; font-weight: 600; }
+.cover-img { margin: 6mm 0 5mm; }
+.kv td:first-child { width: 34mm; color: var(--muted); }
+.log { font-size: 13pt; line-height: 1.35; margin: 2mm 0 5mm; max-width: 165mm; }
+.small { font-size: 8.4pt; }
+ol.learn li { margin-bottom: 1.6mm; }
+.shots th, .shots td { padding: 0.9mm 1.2mm; font-size: 7.3pt; line-height: 1.28; }
+.shots td.th { width: 23mm; padding-left: 0; }
+.shots td.th img { width: 22mm; display: block; border-radius: 0.8mm; }
+.shots td.pr { width: 52mm; font-family: "Plex Mono", "Liberation Mono", monospace; font-size: 6.6pt; }
+.shots td.nt { width: 54mm; }
+.shots tr.sd td { background: #fbeee5; }
+.svgwrap { margin: 3mm 0 4mm; }
+.svgwrap svg { width: 100%; height: auto; font-family: "Inter", sans-serif; }
+.foot { font-size: 7.8pt; color: var(--muted); }
+@media screen { body { max-width: 190mm; margin: 0 auto; padding: 10mm 6mm; } section { margin-top: 14mm; } }
+@media screen and (max-width: 700px) { .grid3, .grid6, .looks, .props { grid-template-columns: 1fr 1fr; } .pair, .pair.two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="cover">
+  <p class="muted" style="letter-spacing:0.08em;text-transform:uppercase;font-size:8.5pt;margin-bottom:3mm">{{FESTIVAL OR OCCASION}} · Recipe</p>
+  <h1>{{TITLE}}</h1>
+  <p class="log">{{ONE OR TWO SENTENCES: WHAT HAPPENS IN THE FILM}}</p>
+  <figure class="cover-img"><img src="img/cover.jpg" alt="{{WHAT THE STILL SHOWS}}"><figcaption>Film frame {{N}} ({{M:SS}}), {{SHOT}}: {{HOW THIS FRAME WAS MADE}}.</figcaption></figure>
+  <table class="kv">
+    <tr><td>Director</td><td>{{AS CREDITED}}</td></tr>
+    <tr><td>Runtime</td><td>{{M:SS}} ({{SECONDS}} s, {{FRAMES}} frames at {{FPS}} fps)</td></tr>
+    <tr><td>Format</td><td>{{3840×2160, FPS, OVER A TOPAZ UPSCALE OF THE 1280×720 PICTURE / RENDERED NATIVELY}}</td></tr>
+    <tr><td>Published</td><td>{{DATE, LINK, or <span class="nr">not recorded</span>}}</td></tr>
+    <tr><td>Sources</td><td>Every fact here comes from the project repository: {{THE FILES, BY NAME}}.</td></tr>
+  </table>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2><span class="n">2</span>Overview</h2>
+  <p>{{THE IDEA, FROM THE TREATMENT, AND THE VISUAL RULES THAT CARRY IT}}</p>
+  <div class="svgwrap">
+<!-- The pipeline diagram: one box per stage, left to right, an arrow between boxes. Copy a box group and move it
+     by 145 in x. A stage that is code (or the one this film is known for) gets the darker fill #fbe7da. -->
+<svg viewBox="0 0 1000 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pipeline">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a6a55"/></marker></defs>
+<rect x="1" y="20" width="124" height="96" rx="8" fill="#f6efe9" stroke="#c9785a" stroke-width="1.5"/>
+<text x="63" y="50" text-anchor="middle" font-size="19" font-weight="700" fill="#2a1f1a">{{STAGE}}</text>
+<text x="63" y="76" text-anchor="middle" font-size="12" fill="#4a3a32">{{TOOL}}</text>
+<text x="63" y="96" text-anchor="middle" font-size="12" fill="#4a3a32">{{COUNT OR NOTE}}</text>
+<line x1="127" y1="68" x2="143" y2="68" stroke="#8a6a55" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="146" y="20" width="124" height="96" rx="8" fill="#fbe7da" stroke="#c9785a" stroke-width="1.5"/>
+<text x="208" y="50" text-anchor="middle" font-size="19" font-weight="700" fill="#2a1f1a">{{STAGE}}</text>
+<text x="208" y="76" text-anchor="middle" font-size="12" fill="#4a3a32">{{TOOL}}</text>
+<text x="208" y="96" text-anchor="middle" font-size="12" fill="#4a3a32">{{COUNT OR NOTE}}</text>
+</svg>
+  </div>
+  <h3>Tools and versions, as recorded</h3>
+  <table>
+    <thead><tr><th>Stage</th><th>Tool</th><th>Version or settings recorded</th><th>Who ran it</th></tr></thead>
+    <tr><td>{{STAGE}}</td><td>{{TOOL, IN film-text's CREDIT WORDING}}</td><td>{{VERSION, or <span class="nr">not recorded</span>}}</td><td>{{THE DIRECTOR / CLAUDE / CODEX}}</td></tr>
+  </table>
+  <p class="small muted">{{RECORDED SPENDS, EACH WITH ITS SOURCE FILE; "Total spend across all tools is not recorded" WHEN IT IS NOT}}</p>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2><span class="n">3</span>Writing</h2>
+  <h3>Lyric drafts</h3>
+  <p>{{HOW MANY DRAFTS, WHO WROTE THEM, WHICH FILE HOLDS THE FINAL}}</p>
+  <h3>Song rounds</h3>
+  <p>{{ROUNDS, TAKES, HOW THEY WERE RANKED, THE PICK AND THE DIRECTOR'S REASON AS RECORDED}}</p>
+  <div class="prompt"><div class="plabel">{{WHICH PROMPT}}</div><p>{{THE PROMPT, VERBATIM}}</p></div>
+</section>
+
+<!-- 4 -->
+<section>
+  <h2><span class="n">4</span>Look development</h2>
+  <p>{{SHEETS, ROUNDS, WHAT CHANGED BETWEEN ROUNDS AND WHY}}</p>
+  <div class="looks"><figure><img src="img/look-1.jpg" alt="{{ALT}}"><figcaption>{{CAPTION}}</figcaption></figure></div>
+  <div class="pair"><figure><img src="img/still-1.jpg" alt="{{ALT}}"></figure><div class="prompt"><div class="plabel">{{STILL PROMPT}}</div><p>{{VERBATIM}}</p></div></div>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2><span class="n">5</span>Video</h2>
+  <p>{{SUPPLIER, MODEL, ROUNDS, TAKES MADE AND USED, HOW SHOTS WERE PICKED}}</p>
+  <div class="pair two"><figure><img src="img/first-1.jpg" alt="{{FIRST FRAME}}"></figure><figure><img src="img/result-1.jpg" alt="{{RESULT FRAME}}"></figure><div class="prompt"><div class="plabel">{{SHOT}}: video prompt</div><p>{{VERBATIM}}</p></div></div>
+</section>
+
+<!-- 6: "Lip sync" for a film with sung or spoken takes; "Lip sync: tested, not used" when that is the truth;
+     "The code build" for a code-made film or the code pieces of a mixed film. -->
+<section>
+  <h2><span class="n">6</span>{{Lip sync | The code build}}</h2>
+  <p>{{WHAT WAS DONE, MEASURED HOW, WHICH SHOTS IN THE FINAL CUT}}</p>
+</section>
+
+<!-- 7 -->
+<section>
+  <h2><span class="n">7</span>Edit and graphics</h2>
+  <h3>The conform</h3>
+  <p>{{EDIT DATA, CONFORM TOOL, VERSIONS}}</p>
+  <h3>What the code draws</h3>
+  <p>{{GRAPHICS, SCREENS, EFFECTS}}</p>
+  <h3>Review rounds</h3>
+  <p>{{HOW MANY, WHICH WAS APPROVED, WHEN}}</p>
+  <h3>The finish</h3>
+  <p>{{UPSCALE (PROVIDER, MODEL, CREDITS FROM THE JOB RECORD, THE CHECK, THE LUMA OFFSET AND ITS FILTER) OR NATIVE RENDER; THE MASTER}}</p>
+</section>
+
+<!-- 8 -->
+<section>
+  <h2><span class="n">8</span>Hand fixes</h2>
+  <table>
+    <thead><tr><th>Where</th><th>What was wrong</th><th>What was done</th></tr></thead>
+    <tr><td>{{SHOT, FRAMES}}</td><td>{{FAULT}}</td><td>{{FIX, or "left as is" WITH THE DIRECTOR'S WORDS}}</td></tr>
+  </table>
+</section>
+
+<!-- 9 -->
+<section>
+  <h2><span class="n">9</span>Shot table</h2>
+  <p class="small muted">Every shot of the final cut, in order. {{WHERE THE PROMPTS COME FROM}}. Thumbnails are the middle frame of each shot in the published film.</p>
+  <table class="shots">
+    <thead><tr><th></th><th>Shot</th><th>Timecode</th><th>Tool</th><th>Prompt, short form</th><th>Notes</th></tr></thead>
+    <tr class=""><td class="th"><img src="img/t0.jpg" alt=""></td><td><b>{{ID}}</b><br><span class="muted">{{TITLE}}</span></td><td class="mono">{{IN}}<br>{{OUT}}<br><span class="muted">{{N}} f</span></td><td>{{TOOL}}<br><span class="muted">{{ROUND}}</span></td><td class="pr">{{FIRST WORDS OF THE PROMPT …}}</td><td class="nt">{{NOTE FROM THE EDIT DATA}}</td></tr>
+  </table>
+</section>
+
+<!-- 10 -->
+<section>
+  <h2><span class="n">10</span>Learnings</h2>
+  <ol class="learn">
+    <li>{{ONE LESSON, ONE OR TWO SENTENCES, FROM THE PROJECT'S OWN NOTES}}</li>
+  </ol>
+  <p class="foot" style="margin-top:8mm">Credits as published: {{THE CREDIT BLOCK, WORD FOR WORD, IN film-text's WORDING}}</p>
+</section>
+
+</body>
+</html>

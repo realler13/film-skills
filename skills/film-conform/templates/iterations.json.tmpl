@@ -1,0 +1,18 @@
+{
+  "_about": "What each version of the cut put on screen, per segment (film-conform writes it at every version build: scripts/check_edit.py 11-cut/edit-decisions.json --iterations 12-notes/iterations.json). Append only: a build adds one block; nothing is rewritten. film-books' cut review page reads it to show a shot's history (take, still, code version) beside the frame. stillSha256 and codeVersion come from the edit's source fields when they are there; otherwise they are left out.",
+  "builds": [
+    {
+      "version": "v05",
+      "export": "{{slug}}-rough-v05",
+      "edit": "11-cut/edit-decisions.json",
+      "editSha256": "{{64 hex digits}}",
+      "date": "2026-11-29",
+      "segments": [
+        {"n": 57, "in": 80.2, "out": 82.1, "kind": "take", "source": "BP-04 t2", "file": "09-takes/flow/out/BP-04-t02.mp4",
+         "fileSha256": "{{...}}", "stillSha256": "{{the first frame the take was made from, if recorded}}"},
+        {"n": 39, "in": 54.9, "out": 56.4, "kind": "code", "source": "F06", "codeVersion": "v02", "file": "10-code/out/f06-v02/f06-v02.mp4",
+         "fileSha256": "{{...}}"}
+      ]
+    }
+  ]
+}

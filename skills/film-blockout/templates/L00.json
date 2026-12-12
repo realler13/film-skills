@@ -1,0 +1,44 @@
+{
+ "_about": "Starter geometry for one location (film-blockout, schema film-blockout/1). Copy to 06-production/blockouts/L##/L##.json, rename the location, then replace every number from the catalog and the location bible. A number nobody wrote down gets an 'assumed' field on its item and a line under 'assumptions'. Metres; x east, y north, z up; compass 0 north, 90 east. Delete this key when filled. Full field list: references/schema.md of the film-blockout skill.",
+ "schema": "film-blockout/1",
+ "location": "L00",
+ "sets": ["SET"],
+ "name": "Example office (replace)",
+ "catalog": {"dims": [5, 4, 2.8], "ref": "06-production/catalog.json sets[id=SET]", "sheet": "07-sheets/out/sets/SET.png"},
+ "units": "m",
+ "origin": "south-west inside corner of the room, finished floor level",
+ "originShort": "SW inside corner",
+ "axes": {"x": "east", "y": "north", "z": "up"},
+ "north": "+y",
+ "facing": "compass degrees: 0 north, 90 east, 180 south, 270 west",
+ "light": {"key": [0.4, 0.3, 1], "centre": [2.5, 2, 0]},
+ "rooms": [
+  {
+   "id": "ROOM",
+   "label": "Office 5.00 x 4.00 m, ceiling 2.80",
+   "x": [0, 5],
+   "y": [0, 4],
+   "h": 2.8,
+   "wall": "wall",
+   "floor": "floor",
+   "skirting": "graphite",
+   "openings": [
+    {"id": "DOOR", "tag": "D", "label": "solid door, hinge west, opens into the room", "side": "S", "kind": "door", "from": 0.6, "to": 1.5, "z": [0, 2.1], "hinge": "from", "open": 0, "book": "SET-S: one door near the west corner", "assumed": "0.90 x 2.10 m, 0.60 m from the corner"},
+    {"id": "W1", "tag": "W1", "label": "window with a blind", "side": "E", "kind": "window", "from": 1.2, "to": 2.8, "z": [0.9, 2.2], "blinds": 0.35, "book": "SET-E: one wide window", "assumed": "sill 0.90 m, head 2.20 m"}
+   ]
+  }
+ ],
+ "objects": [
+  {"id": "DESK", "tag": "DESK", "label": "desk, 140 x 70 cm", "kind": "desk", "pos": [2.5, 3.4, 0], "size": [1.4, 0.7, 0.74], "yaw": 180, "color": "wood", "book": "SET-N: desk against the north wall", "assumed": "front edge 0.25 m from the wall"},
+  {"id": "CHAIR", "tag": "CH", "label": "desk chair", "kind": "chair", "pos": [2.5, 2.75, 0], "size": [0.5, 0.5, 0.9], "yaw": 0, "color": "graphite", "say": false},
+  {"id": "LAMP", "kind": "light", "pos": [2.5, 2, 2.75], "size": [1.2, 0.3, 0.04], "plan": false, "say": false}
+ ],
+ "setups": {
+  "SU01": {"props": {"CHAIR": {"pos": [2.5, 2.75, 0], "yaw": 0}}}
+ },
+ "assumptions": [
+  "Door 0.90 x 2.10 m, 0.60 m from the south-west corner: the book names one door, no size.",
+  "Window sill 0.90 m, head 2.20 m.",
+  "Desk front edge 0.25 m from the north wall."
+ ]
+}

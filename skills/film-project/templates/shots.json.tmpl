@@ -1,0 +1,69 @@
+{
+  "_about": "The shot data: one row per shot, in film order. Hand-edited. Frames are zero-based, endFrame is exclusive. The edit fields (takes, in and out points, speed, crop) belong in the edit decisions file described by the film-conform skill; this file says what each shot is and where it came from. Used by the documentary variant (film-director/references/documentary.md); check it with film-director/scripts/check_provenance.py.",
+  "title": "{{TITLE}}",
+  "fps": {{FPS}},
+  "width": {{WIDTH}},
+  "height": {{HEIGHT}},
+  "people": {
+    "P1": {
+      "role": "the subject",
+      "real": true,
+      "consent": "04-archive/consent/P1.md",
+      "covers": "likeness in reconstruction shots of this film; not voice"
+    },
+    "C1": {
+      "role": "a designed, fictional character",
+      "real": false
+    }
+  },
+  "shots": [
+    {
+      "id": "01",
+      "title": "what is on screen, in a few words",
+      "startFrame": 0,
+      "endFrame": 96,
+      "provenance": "archive",
+      "sourceId": "the id in square brackets in the archive file's name, as in sources.csv",
+      "people": [],
+      "note": "why this shot is here"
+    },
+    {
+      "id": "02",
+      "title": "the subject at the desk, 1994",
+      "startFrame": 96,
+      "endFrame": 216,
+      "provenance": "reconstruction",
+      "label": "Reconstruction · AI-generated",
+      "labelWhere": "screen",
+      "people": ["P1"],
+      "tool": "the video model and its version",
+      "promptFile": "prompts/02.md",
+      "references": ["refs/P1-sheet.png", "stills/02-first.png"],
+      "note": ""
+    },
+    {
+      "id": "03",
+      "title": "a family photograph, slow push to the face",
+      "startFrame": 216,
+      "endFrame": 336,
+      "provenance": "photo-move",
+      "sourceId": "the photograph's id in the sources log",
+      "people": ["P1"],
+      "note": "moved in code: every pixel is the photograph"
+    },
+    {
+      "id": "04",
+      "title": "rain on a window",
+      "startFrame": 336,
+      "endFrame": 432,
+      "provenance": "generated-broll",
+      "label": "AI-generated images",
+      "labelWhere": "credits",
+      "people": [],
+      "tool": "the video model and its version",
+      "promptFile": "prompts/04.md",
+      "references": ["stills/04-first.png"],
+      "note": ""
+    }
+  ]
+}

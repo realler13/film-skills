@@ -1,0 +1,47 @@
+# {{TITLE}} · lyric draft <NN>
+
+<!-- template: replace every angle-bracket part, then delete this line. -->
+
+Writer: <Codex with the director>. Hand-written. Every draft keeps its number; a new draft replaces this file's
+text and the old one stays in git.
+
+<One paragraph: the song's idea, who sings it, to whom, and what the film does against it.>
+
+## Lyrics
+
+Section tags carry the arrangement notes, because Suno reads them.
+
+```text
+[Intro · <arrangement note>]
+
+[Verse 1]
+<line>
+<line>
+
+[Pre · <arrangement note, for example stop-time>]
+<line>
+
+[Chorus]
+<line>
+
+[Post · <for example five short band hits>]
+<line>
+
+[Outro · <how it ends>]
+<line>
+```
+
+## Suno style field
+
+<One paragraph, exactly as pasted into Suno: tempo, metre, voice, instrument entries, where the band cuts.>
+
+## Rounds
+
+| Round | Date | Prompt or change | Takes | The director's note |
+|---|---|---|---|---|
+| R1 | <date> | <style field version or lyric draft> | <n> | <verbatim> |
+
+The pick: <round and take>, chosen by ear by the director on <date> (`DECISIONS.md`, C2). The WAV is
+`01-song/media/{{SLUG}}-<round>-<take>.wav`, never edited or re-encoded; its SHA-256 is in `01-song/master.json`,
+`03-review/analysis/CUES.md` and
+`project.json`.

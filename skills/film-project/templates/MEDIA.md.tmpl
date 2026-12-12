@@ -1,0 +1,27 @@
+# Media: where the files git does not hold live
+
+<!-- template: replace every angle-bracket part, then delete this line. -->
+
+Git holds code, data, documents and checksum manifests. Every image, sound and video file is git-ignored. This file
+lists each media group, where it lives, its size and the manifest that proves it is the same file. `checkpoints/`
+is the undo for media; git is not.
+
+Media lives only in folders named `out/` (made for this film) or `media/` (received as is), both git-ignored at any
+depth (folder standard `numbered-v1`, `LAYOUT.md`).
+
+| Group | Folder | Files | Size | Manifest (SHA-256) | Other copies |
+|---|---|---|---|---|---|
+| The master | `01-song/media/` | 1 | <MB> | `project.json` song.sha256, `01-song/master.json`, `03-review/analysis/CUES.md` | <backup location, described, not named> |
+| Stems | `01-song/out/stems/` | <n> | <MB> | | |
+| Archive material | `04-archive/<source-id>/media/` | <n> | <GB> | `04-archive/sources.csv` | |
+| Sheets, props, sets, walls | `07-sheets/out/` | <n> | <MB> | `06-production/catalog.json` sha256 fields, `07-sheets/picks.json` | |
+| First frames | `08-frames/out/` | <n> | <MB> | `06-production/shot-inputs.json` still.sha256, `08-frames/picks.json` | |
+| Takes | `09-takes/<supplier>/out/` | <n> | <GB> | `09-takes/takes.json` | |
+| Code renders | `10-code/out/` | <n> | <GB> | `10-code/<piece>/frames-vNN.sha256.json` | |
+| Cuts | `11-cut/out/` | <n> | <GB> | `11-cut/cut-vNN.json` | |
+| Masters and uploads | `13-final/master/out/` | <n> | <GB> | `13-final/master/SHA256SUMS` | |
+| Shorts | `14-shorts/out/` | <n> | <GB> | `14-shorts/shorts.json` | |
+| Snapshots | `checkpoints/` | <n> | <GB> | `checkpoints/*/SHA256SUMS` | |
+
+Check a group: `sha256sum -c --quiet <manifest>`. Write a new file beside the old one and rename it into place;
+never write into an existing path (hard links share bytes).

@@ -1,0 +1,56 @@
+# FINAL: {{TITLE}}
+
+Kept at `13-final/FINAL.md`. Written on <date>, when the director called the cut final (C10); the upscale, master and recipe sections are filled
+in by the finishing stage (`film-finish`). Later sessions: read this before changing anything.
+
+## What the final cut is
+
+- File: `11-cut/out/<slug>-cut-vNN.mp4` (<size>, <fps> fps, <frames> frames, <m:ss>). SHA-256: <hash>.
+- Edit data: `11-cut/edit-decisions.json` (SHA-256 <hash>); cut record `11-cut/cut-vNN.json`. Base film:
+  `11-cut/out/<slug>-base-vNN.mp4` (SHA-256 <hash>). Render props: `<json>`.
+- Approved preview: `<name>` (git tag `<tag>`, if the project uses git). The final is the same edit under its final
+  name; compared key by key, the only differences are: <list, or "none">.
+- Captions: `11-cut/out/<slug>-cut-vNN-captions.en.vtt` (<n> cues); the track inside the film is <flattened or not>.
+
+## What changed after the approved preview
+
+<One paragraph per change, each with the director's words, the frames it touches and how it was checked.>
+
+## What the director accepted as it is
+
+Faults knowingly kept. Do not "fix" these without asking.
+
+| Where | What is there | The fix that was not made | The director's words, dated |
+|---|---|---|---|
+| <shot, film frames> | <the fault> | <trim, new take, ...> | "<verbatim>" (<date>) |
+
+## The upscale record
+
+<Records in `13-final/master/` (`*.topaz.json`, `*.check.json`, `SHA256SUMS`). For generated picture: the
+provider and model, the job id, the free estimate, the cap given (MAX_CREDITS), the
+credits spent as read from the provider (date and page), the source and output hashes, the frame-for-frame check
+report, and the luma offset measured for this film and the filter that undoes it. For code-made picture: "rendered
+natively at <size>, no upscale", with the render's frame-hash manifest. For a mixed film: both, per segment.
+Or: prepared and waiting (the free estimate, the upload file, the exact commands still to run, and what stopped it).>
+
+## The 4K master and upload file
+
+| File | Size, fps, frames | SHA-256 | Made by |
+|---|---|---|---|
+| `13-final/master/out/<slug>-4k-master-vNN.mov` | <3840x2160, 30 fps, N frames> | <hash> | <command or script> |
+| `13-final/master/out/<slug>-4k-upload-vNN.mp4` | <...> | <hash> | <encode line; BT.709 tags written in> |
+| `13-final/launch/out/<slug>-x-vNN.mp4` (only if X refused the 4K file) | <...> | <hash> | <encode line> |
+
+Frame count equals the approved cut: <yes, N = N / no: why>.
+
+## Recipe and production journal
+
+- Recipe: `13-final/recipe/<slug>-recipe.html` and `.pdf` (<size>, under 7.5 MB).
+- Production journal: `13-final/recipe/<slug>-production-journal.html` and `.pdf` (<size>, under 7.9 MB), and
+  `13-final/PRODUCTION-JOURNAL.md`.
+- Rendered pages looked at: <date, by whom>.
+
+## The launch kit
+
+<Where the texts, thumbnails, posts and page are (`13-final/launch/`, `13-final/launch/out/`, `15-buffer/posts.json`), which posts exist as Buffer drafts, the release slot, and what is
+still to be filled in before posting.>

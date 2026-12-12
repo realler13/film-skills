@@ -1,0 +1,1 @@
+Build each location as a measured 3D grey box with an approved camera per shot before any image is generated. Use for "block out the set", "plan the cameras".

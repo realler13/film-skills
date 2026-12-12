@@ -1,0 +1,53 @@
+{
+  "_about": "The cut record, written by render_cut.py --record as 11-cut/cut-vNN.json (tracked by git; without --record, NAME-cut.json beside the film in 11-cut/out/). Generated: never edit by hand. It says what the film was made from, so any delivered file can be traced to its inputs. An overlay export over this film writes its own record naming this film as its base (film-graphics).",
+  "cut": "{{slug}}-cut-v03.mp4",
+  "made": "2026-11-23T10:00:00+0000",
+  "clock": "zero-based film frames at 24/1 fps, out points exclusive",
+  "frames": 3624,
+  "fps": "24/1",
+  "width": 1280,
+  "height": 720,
+  "shotsFile": {"path": "06-production/shots.json", "sha256": "<64 hex digits>"},
+  "sound": {
+    "path": "11-cut/out/sound/approved-mix.wav",
+    "sha256": "<64 hex digits>",
+    "loudness": {"lufs": -15.2, "peakDbfs": -1.4, "gainDb": 0.4, "resultLufs": -14.8}
+  },
+  "captions": {"path": "src/vfx/data/film-captions.en.vtt", "sha256": "<64 hex digits>", "default": false},
+  "fadeOut": [3585, 3621],
+  "encode": {
+    "video": "libx264 crf 15 preset fast, no B-frames, bt709 limited",
+    "audio": "aac 320k",
+    "ffmpeg": "ffmpeg version ..."
+  },
+  "shots": [
+    {
+      "id": "01",
+      "filmIn": 0,
+      "filmOut": 96,
+      "kind": "plate",
+      "source": "11-cut/out/plates/shot-01.mp4",
+      "sha256": "<64 hex digits>",
+      "provenance": "archive"
+    },
+    {
+      "id": "02",
+      "filmIn": 96,
+      "filmOut": 216,
+      "kind": "plate",
+      "source": "11-cut/out/plates/shot-02.mp4",
+      "sha256": "<64 hex digits>",
+      "provenance": "reconstruction",
+      "label": "Reconstruction · AI-generated"
+    },
+    {
+      "id": "03",
+      "filmIn": 216,
+      "filmOut": 336,
+      "kind": "still-move",
+      "source": "04-archive/<source-id>/media/03-photograph.png",
+      "sha256": "<64 hex digits>",
+      "provenance": "photo-move"
+    }
+  ]
+}

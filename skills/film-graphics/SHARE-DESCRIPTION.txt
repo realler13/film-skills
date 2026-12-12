@@ -1,0 +1,1 @@
+The motion-graphics pass after the rough cut: Remotion overlays, screen fill-ins with matted compositing, tracking, checks, overlay export. Use for "add the graphics", "motion pass".

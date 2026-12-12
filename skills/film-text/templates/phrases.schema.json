@@ -1,0 +1,35 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "phrases.json: what a sung-word layer has on screen at once",
+ "description": "Kept in the film as src/vfx/data/phrases.json (film-project layout). Written by scripts/make_phrases.mjs from the cards file. The script owns id, card, text, in, out and end, and rewrites them on every run. A person owns rows, place, accent, size, dx, dy and span, and the script keeps them. Frames are film frames, zero-based, out exclusive.",
+ "type": "object",
+ "required": ["note", "phrases"],
+ "properties": {
+  "note": {"type": "string"},
+  "phrases": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": ["id", "card", "text", "rows", "place", "accent", "in", "out", "end"],
+    "additionalProperties": false,
+    "properties": {
+     "id": {"type": "string", "description": "BY SCRIPT. The card id, zero-padded, plus a letter when the card has several phrases: 02a, 02b."},
+     "card": {"description": "BY SCRIPT. The id of the card in the cards file.", "type": ["integer", "string"]},
+     "text": {"type": "string", "description": "BY SCRIPT. The words, rows joined with ' / '. For reading the file; the layer draws from the card's words."},
+     "rows": {"type": "array", "minItems": 1, "maxItems": 2, "description": "BY HAND. Word indexes into the card's words in sung order, one array per row. Together a card's phrases hold each of its words once, in order.",
+              "items": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 0}}},
+     "place": {"type": "string", "description": "BY HAND. Where the block sits; one of the layer's places (film 1: bottom-left, bottom-right, middle-left, middle-right, top-left, top-right). Chosen by looking at the picture under the phrase: off the face, off tracked marks."},
+     "accent": {"type": ["integer", "null"], "description": "BY HAND. Index (into the card) of the one word in the accent colour, or null."},
+     "in": {"type": "integer", "description": "BY SCRIPT. First film frame on screen: the first word's in, or the picture's cut when one falls within the snap window after it."},
+     "out": {"type": "integer", "description": "BY SCRIPT. First film frame off screen (exclusive)."},
+     "end": {"enum": ["cut", "fade"], "description": "BY SCRIPT. Gone on out, or faded over the layer's fade frames after out."},
+     "size": {"type": "number", "description": "BY HAND, optional. A smaller type size, in plate pixels, for a word that cannot fit."},
+     "dx": {"type": "number", "description": "BY HAND, optional. A nudge in plate pixels."},
+     "dy": {"type": "number", "description": "BY HAND, optional. A nudge in plate pixels."},
+     "span": {"type": "object", "description": "BY HAND, optional. Overrules the script's timing: any of in, out, end.", "additionalProperties": false,
+              "properties": {"in": {"type": "integer"}, "out": {"type": "integer"}, "end": {"enum": ["cut", "fade"]}}}
+    }
+   }
+  }
+ }
+}

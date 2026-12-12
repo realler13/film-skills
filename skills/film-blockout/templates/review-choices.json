@@ -1,0 +1,7 @@
+{
+ "_about": "Quick-answer buttons for the location review page, written by hand from each shot's question (cameras.json, field decision), short and in the question's own words. Copy to 06-production/blockouts/review-choices.json. The page adds 'Other (write a note)' to every list, so at most 8 answers per shot (keys 1 to 9). A shot and its -ALT share one answer: give both the same list. An answer whose id is another shot id means 'use that camera'; apply_review.py leaves such answers for Claude to apply as a decision. Checked by: build_page.py --check",
+ "S010": [
+  {"id": "keep", "label": "Keep the window at picture right"},
+  {"id": "east", "label": "Move the camera east, lose the window"}
+ ]
+}

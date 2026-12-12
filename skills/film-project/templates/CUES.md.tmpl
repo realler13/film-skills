@@ -1,0 +1,49 @@
+# {{TITLE}} · master timing
+
+<!-- template: replace every angle-bracket part, then delete this line. -->
+
+Writer: <Codex or Claude>, from the WAV and Suno's aligner data, <date>. Hand-written; read by
+`check_shot_list.py`.
+
+## The master
+
+- File: `01-song/media/{{SLUG}}-<round>-<take>.wav` (git-ignored, never edited or re-encoded).
+- SHA-256: `<64 hex characters>`
+- Length: <seconds> s; <sample rate> Hz; <channels>; <samples per channel> samples per channel.
+- Suno song id: <id, or "not recorded">.
+
+## The planning clock
+
+- {{FPS}} fps constant: <frames> picture frames, numbered 0 to <frames - 1>, exclusive OUT <frames>.
+- Frame 0 is WAV sample 0. One frame spans <sample rate / fps> samples.
+- Timecode is master timecode from 00:00:00:00.
+
+## Sources of timing
+
+Every time below carries its source: `[S]` is Suno's aligner or beat grid (an estimate, from
+`03-review/analysis/<suno-export>.json`); `[W]` is measured on the WAV itself (state how: RMS over one-frame windows, band
+energy, an onset detector). A cut that relies on an `[S]` time is a listening check until it is measured.
+
+## Sung lines
+
+The frame column is the nearest picture frame to the onset. These are vocal landmarks, not shot boundaries.
+
+| Section | Lyric | Onset (s) | End (s) | Onset frame | Source |
+|---|---|---:|---:|---:|---|
+| <Verse 1> | <line> | <0.000> | <0.000> | <0> | [S] |
+
+## Measured landmarks
+
+| Landmark | Time (s) | Frame | Source | What it is |
+|---|---:|---:|---|---|
+| <band stop> | <0.000> | <0> | [W] | <kick and bass drop out> |
+
+## Opening and ending
+
+<Time before the first word; the last word; the tail after it; any rule tied to a frame (for example "no rain in
+picture before frame N").>
+
+## Listening checks I could not make
+
+<What only an ear can settle: where a rest really falls, whether a held syllable is one word or two, which hit is
+the accent. Each with the time and what to listen for. The director answers these at C3.>

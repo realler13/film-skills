@@ -1,0 +1,69 @@
+# AGENTS.md: rules for every agent in "{{TITLE}}"
+
+<!-- template: fill the identity paragraph and the director's rules, then delete this line. -->
+
+This file is read by every agent that works here: Claude Code (through `CLAUDE.md`, which imports it), Codex,
+Gemini and any other. It outranks a task prompt that contradicts it, except the director's own words.
+
+## 1. The folder structure (HARD RULE)
+
+This film uses the folder standard `numbered-v1`. `LAYOUT.md` is its short form; it says which folder holds what
+and who writes there.
+
+- Work only inside this structure. Never invent a top-level folder and never leave a loose file at the root.
+- Put each file in the folder of the stage it belongs to (from stage 4 on, folder number = stage number + 2:
+  takes are `09-takes/`, the final is `13-final/`). Read that folder's `README.md` before writing: if it does not
+  name you or the kind of file you are writing, stop and ask the director, or write the question in `HANDOFF.md`.
+- Media lives only in folders named `out/` (made for this film) or `media/` (received as is). Nothing in them is
+  overwritten, renamed or deleted: a new try, take or version takes the next number. Write beside the target and
+  rename into place (files there often have several hard-linked names).
+- Code that renders lives in `src/`, scripts in `tools/`. Every `.html` outside `src/` is generated, lives in a
+  `pages/` folder and names its builder on its first line.
+- Before you say your work is finished, run the layout check and fix every violation:
+
+  ```bash
+  python3 <film-project>/scripts/check_layout.py .
+  ```
+
+## 2. Visual work (HARD RULE)
+
+Visual work (a page, a frame, a still, a cut, a Short) is done only when you have looked at screenshots of it at
+desktop width and at phone width (pages), or at full size (images and frames). Say what you looked at. A page or
+picture nobody has looked at is not finished, whatever the build log says.
+
+## 3. Read first
+
+1. `AGENTS.md` (this file)
+2. `HANDOFF.md`: where the work stands, what is running, the next step
+3. `project.json`: the stage, the gates, the budget, `layout` and `paths`
+4. `LAYOUT.md` before writing a new kind of file
+5. `DECISIONS.md` before changing canon or spending anything
+
+## 4. The film
+
+"{{TITLE}}" (`{{SLUG}}`), kind: {{KIND}}, variant: {{VARIANT}}. <One paragraph: what it is, its length, the
+approved sound, what the picture is made from.> {{FPS}} fps; stills {{STILL_W}}x{{STILL_H}}; cuts
+{{CUT_W}}x{{CUT_H}}; master {{MASTER_W}}x{{MASTER_H}}.
+
+## 5. The director's standing rules
+
+<Dated, verbatim. They outrank everything below.>
+
+- <date>: "<rule, verbatim>"
+
+## 6. Never
+
+- Spend credits without the director's yes with a number, recorded in `DECISIONS.md` before the spend.
+- Generate any image or video before gate G4 passes (`check_gates.py . --require G4`).
+- Post, schedule or publish anything: the director does.
+- `git add -A`, force-add a media file, or commit `.env` or any key.
+- Edit a generated file by hand, or anything inside `checkpoints/`.
+- Open a video or sound that plays while the director is away.
+
+## 7. Pointers
+
+- `CLAUDE.md`: Claude's manual (commands, clocks, source of truth, traps).
+- `LAYOUT.md`: the folder standard and this film's deviations.
+- `HANDOFF.md`, `DECISIONS.md`, `MEDIA.md`, `{{STORY_FILE}}` (the project story file).
+- The film-project skill: `references/layout.md` (the full standard), `scripts/check_layout.py`,
+  `scripts/check_gates.py`.

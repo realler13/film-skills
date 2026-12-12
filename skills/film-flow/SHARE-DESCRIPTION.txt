@@ -1,0 +1,1 @@
+Write and run video takes in Google Flow (Omni, Veo): cards from ingredients or a still, the card guide and checklist, regeneration rounds, known failures. Use for "write the Flow cards".

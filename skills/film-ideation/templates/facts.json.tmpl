@@ -1,0 +1,66 @@
+{
+  "note": "Every real-world statement a viewer can read, with the page it was checked against. One row per statement. Only a row with verdict 'verified' may have on_screen true. Check with scripts/check_facts.py before every export. Kept as 05-research/facts/<topic>.json.",
+  "facts": [
+    {
+      "id": "f01",
+      "text": "THE WORDS EXACTLY AS DRAWN ON SCREEN",
+      "date": "1980-03",
+      "says": "the sentence of the source that carries the fact, quoted",
+      "sources": ["https://the-primary-page.example/", "https://a-second-page.example/"],
+      "checked": "2026-11-22",
+      "verdict": "verified",
+      "confidence": "high",
+      "on_screen": true,
+      "switch": "",
+      "kept_off": "",
+      "note": ""
+    },
+    {
+      "id": "f02",
+      "text": "A LINE THAT NAMES A REAL COMPANY OR WILL DATE",
+      "date": "2026-11-19",
+      "says": "what the primary source states, in its own words",
+      "sources": ["https://the-company-own-announcement.example/"],
+      "checked": "2026-11-23",
+      "verdict": "verified",
+      "confidence": "high",
+      "on_screen": true,
+      "switch": "gags.realHeadline",
+      "kept_off": "the figures in the same source: verified, but the line does not need them",
+      "note": "true from the date above; the switch removes it without touching anything else"
+    },
+    {
+      "id": "f02b",
+      "text": "OVER HALF RESERVED · FORECAST",
+      "date": "2026-10-28",
+      "says": "the sentence of the source that carries the figure, quoted",
+      "by": "who says it, in the source's own words (the company, in its results statement)",
+      "why": "the source says more than half, so 'sold out' was refused; it is a forecast, so the word stays in the big line; unit, period and geography are on the card",
+      "sources": ["https://the-company-results-page.example/"],
+      "checked": "2026-11-24",
+      "verdict": "verified",
+      "confidence": "high",
+      "on_screen": true,
+      "switch": "",
+      "kept_off": "",
+      "note": "a second wording of one fact gets its own row, its own 'checked', 'by' and 'why'"
+    },
+    {
+      "id": "f03",
+      "text": "A FIGURE FROM THE BRIEF",
+      "date": "",
+      "says": "",
+      "sources": [],
+      "checked": "2026-11-23",
+      "verdict": "unverified",
+      "confidence": "low",
+      "on_screen": false,
+      "switch": "",
+      "kept_off": "",
+      "note": "a search summary credits a page that timed out on fetch; no primary source loaded"
+    }
+  ],
+  "dropped": [
+    {"candidate": "a fact we wanted", "reason": "no datable, sourced origin: every date found was unsourced"}
+  ]
+}

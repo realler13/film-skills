@@ -1,0 +1,1 @@
+Turn takes and code pieces into a cut: lip-sync placement in Kdenlive, rough cut as data, labelled versions, the notes loop, export checks. Use for "assemble the rough cut".

@@ -1,0 +1,59 @@
+# {{TITLE}} · research
+
+<!-- template: replace every angle-bracket part, then delete this line. -->
+
+Writer: <Codex, then Claude for the subject research>. Hand-written. The one research file of the project: every
+factual gag, reference and real clip the film uses has an entry here with its source. A claim without a source is
+cut or marked "not recorded".
+
+## What carries over from earlier films
+
+<Characters, looks, jokes or rules the audience already knows; where they were established.>
+
+## Why this story now
+
+<The timing: the news, the date, the season. Each fact with its source and the date it was read.>
+
+## How the choice was made
+
+<The candidates that were considered, why this one won, what was rejected and why.>
+
+## Entries
+
+Every claim, reference and real video is an entry in the shape below, which film-ideation's
+`scripts/check_research.py` reads (film-ideation `references/research.md` has the full rules). Number them C01,
+R01, V01 and so on. A dropped entry keeps `kind`, `status: dropped` and `reason`, so the same idea is not
+researched twice. The checker fails on any `<...>` left in an entry.
+
+### C01 · <short name of the fact>
+- kind: claim
+- status: kept
+- used in: <lyric line or shot id>
+- source: <primary source URL; a search summary is a lead, not a source>
+- checked: <YYYY-MM-DD>
+- quote: "<the source's own words that carry the fact>"
+- verdict: <verified | partly | unverified | false>
+
+### R01 · <a film, meme, song or scene the gag leans on>
+- kind: reference
+- status: kept
+- used in: <shot or scene>
+- source: <where the reference itself can be seen or read>
+- whose reference: <the lead's, the director's or the writer's, and why it fits the lead's world>
+- audience: <yes | partly | no, then who will get it and what is lost for those who do not>
+- relevance: <what it gives the film that nothing else would>
+
+### V01 · <a real video quoted, cited, shown on a screen or cut in>
+- kind: video
+- status: kept
+- used in: <shot, placement, length>
+- source: <the original upload or publisher, not a re-upload>
+- checked: <YYYY-MM-DD>
+- on topic: <yes, why>
+- recognisable: <yes, who will know it>
+- period-right: <yes, why>
+- usable: <yes, its own real footage, attributed>
+- licence: <licence or permission; "not cleared" if unknown>
+- credit: <as it will be written>
+
+The archive-footage skill writes the full log of real clips; the V entries here are the film's decision record.

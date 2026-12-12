@@ -1,0 +1,45 @@
+# Folder standard numbered-v1 (film-project references/layout.md, section 8)
+
+# Keys and tokens: never commit, never copy into a checkpoint
+.env
+.env.*
+cookies.txt
+
+# Media: never committed; MEDIA.md says where each group lives
+**/out/
+**/media/
+checkpoints/**
+!checkpoints/**/
+!checkpoints/**/SHA256SUMS*
+node_modules/
+public/*
+!public/fonts/
+
+# Consent records hold personal data: never publish them
+04-archive/consent/
+
+# Safety net: media by extension, wherever it lands
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.psd
+*.blend
+*.exr
+*.part
+*.zip
+
+# The recipe's images are small JPEGs and ship with the recipe HTML
+!13-final/recipe/img/*.jpg
+
+__pycache__/
+{{STORY_IGNORE}}

@@ -1,0 +1,1 @@
+Rescue a song that does not hook: compare its melody and chorus with a reference hit, find what flattens it, propose three new directions and a cheap test.

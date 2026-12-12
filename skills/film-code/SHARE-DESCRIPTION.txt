@@ -1,0 +1,1 @@
+Make video in code (Three.js, Remotion, Blender) as a whole film or as pieces of one, with deterministic and safe rendering. Use for "build this shot in code".

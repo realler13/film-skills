@@ -1,0 +1,1 @@
+Review generated video takes by measurement: strict verdicts, usable seconds, regeneration lists, lip-sync checks. Use for "review the takes", "which take is best".

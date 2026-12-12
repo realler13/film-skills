@@ -1,0 +1,58 @@
+{
+  "_help": [
+    "The board: one row per shot, in order. Copy this file to 06-production/board.json and replace the example rows.",
+    "Times are seconds on the sound's clock. Shots tile [0, duration): each t0 is the previous t1.",
+    "motion_tier: still (a picture moved in code), parallax (a still split by depth), motion (a paid silent take), sung (a paid take lip-synced to the real voice; also spoken), graphic (drawn in code, no plate), footage (real material: archive, interview).",
+    "take_seconds: what the generated take runs (not what the cut shows). Sung takes: whole seconds, take_t0 before first_word, lines listed.",
+    "plate: the key of the first frame. Two takes never start on one plate unless the later shot says continues: <shot id>.",
+    "provenance (documentary): archive, interview, photo-move, generated-broll, reconstruction, graphic. Archive, interview and photo-move rows carry sourceId, the id in the sources log. generated-broll and reconstruction rows carry label, the words the viewer will see. These are the field names of film-director's shot data (its check_provenance.py reads the same rows); when the board is approved, people, tool and promptFile are added there.",
+    "cut_note: the reason for a cut that is off the beat grid. hit: a declared musical hit the shot starts on. run: true for one of 3-4 fast images on the beat.",
+    "notes: the director's notes on this shot, verbatim. Ids are stable once the director has seen them.",
+    "Audit: scripts/check_board.py 06-production/board.json --beats 03-review/analysis/beats.json. Field list adapted from the Claudia kit's board format (MIT, claudia.gallery)."
+  ],
+  "version": 1,
+  "title": "EXAMPLE",
+  "duration": 20.0,
+  "lead_share_target": 0.7,
+  "budget": {"take_seconds": 24, "takes": 4},
+  "banned": [],
+  "device": "the one object every shot carries, and how it escalates",
+  "chapters": [
+    {"id": "c1", "name": "intro", "t0": 0.0, "t1": 8.0, "set": "the kitchen at night", "accent": "#D0D0D0"},
+    {"id": "c2", "name": "verse 1", "t0": 8.0, "t1": 20.0, "set": "the street", "accent": "#D0D0D0"}
+  ],
+  "shots": [
+    {
+      "id": "s001", "t0": 0.0, "t1": 4.0, "section": "intro", "bars": [1, 3], "lines": [],
+      "set": "a narrow kitchen at night, one lamp over the table", "lead_on_screen": true, "framing": "CU",
+      "action": "Her face in the lamp, eyes down at a phone that lights. On the first hit she looks up into the lens and holds.",
+      "camera": "locked, a slow push in that lands on the hit", "motion_tier": "motion", "take_seconds": 5,
+      "plate": "kitchen-cu", "graphic": "one readable line that states the premise, typed on beat 2",
+      "transition_in": "cut", "provenance": "generated-broll", "label": "AI-generated images", "why": "the hook: face and premise by 1.0 s", "notes": ""
+    },
+    {
+      "id": "s002", "t0": 4.0, "t1": 8.0, "section": "intro", "bars": [3, 5], "lines": [],
+      "set": "the same kitchen, the table from above", "lead_on_screen": false, "framing": "MS",
+      "action": "A photograph on the table: the camera crosses it left to right and comes to rest on the date written in its corner.",
+      "camera": "a code pan, eased, at rest one beat before the cut", "motion_tier": "still",
+      "plate": "photo-table", "graphic": "a date slug, lower left", "transition_in": "cut",
+      "provenance": "photo-move", "sourceId": "SRC-014", "why": "the plant for the payoff in s004", "notes": ""
+    },
+    {
+      "id": "s003", "t0": 8.0, "t1": 14.0, "section": "verse 1", "bars": [5, 8], "lines": [1, 2],
+      "set": "a wet street under sodium lamps", "lead_on_screen": true, "framing": "MCU",
+      "action": "She walks toward the lens singing lines 1 and 2, mouth unblocked, and stops as line 2 ends.",
+      "camera": "backing away at her pace", "motion_tier": "sung", "take_seconds": 7, "take_t0": 7.5, "first_word": 8.3,
+      "plate": "street-mcu", "graphic": "", "transition_in": "cut",
+      "provenance": "generated-broll", "label": "AI-generated images", "why": "the performance: one phrase, one shot (a fictional lead; never a real person's generated mouth)", "notes": ""
+    },
+    {
+      "id": "s004", "t0": 14.0, "t1": 20.0, "section": "verse 1", "bars": [8, 11], "lines": [3],
+      "set": "the same street, wide, the lit window above", "lead_on_screen": true, "framing": "WS",
+      "action": "She is small under the window; the lamp inside goes out and she turns to look up.",
+      "camera": "locked", "motion_tier": "motion", "take_seconds": 6,
+      "plate": "street-ws", "graphic": "", "transition_in": "cut",
+      "provenance": "reconstruction", "label": "Reconstruction · AI-generated", "why": "the payoff of s002; built on the statement in paper-edit row 3", "notes": ""
+    }
+  ]
+}

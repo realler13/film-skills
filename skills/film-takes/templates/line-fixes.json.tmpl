@@ -1,0 +1,15 @@
+{
+  "note": "(The two entries below are examples of the shape: replace them.) Hand-reviewed word times for {{FILM}}: corrections to the measured word table, each with its evidence. Read by scripts/word_times.py --fixes. 'line' counts the lyric sheet's lines from 1 and 'word' counts that line's words from 0. 'text' is the sheet's word: the tool refuses an entry whose text no longer matches. 'was' is the onset the tool measured when the entry was reviewed (seconds): if the measurement has moved by more than 0.02 s (a new stem, a new song take), the tool refuses the entry until it is reviewed again; leave it out for a word the tool did not hear. 'onset' is the voiced onset in seconds on the same clock as the table. 'lead' is an unvoiced lead before it (an s, t, k or p), if words on screen may start there. 'end' replaces the word's end.",
+  "fixes": [
+    {
+      "line": 12, "word": 0, "text": "Please",
+      "was": 35.48, "onset": 35.59, "lead": null,
+      "why": "Short hook after a pause; the label is early. Stem closed (-52 dB) to film frame 853.5, P burst at 854, vowel from 854.5 (stem_level.py --frames 850 860 --fps 24)."
+    },
+    {
+      "line": 30, "word": 1, "text": "tick",
+      "onset": 79.58, "lead": 79.50,
+      "why": "The table gave 'You' and 'tick' one onset. Closure at film 1907, the t's aspiration 1908 to 1909.5, the vowel from 1910."
+    }
+  ]
+}

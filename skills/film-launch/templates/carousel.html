@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FILM TITLE: how it was built</title>
+<!-- A document carousel: 6 cards of 1080x1350. One typeface (the film's own title face).
+     Lives at 13-final/pages/carousel.html; built by scripts/build_carousel.sh into 13-final/launch/out/carousel/.
+     Pictures in 13-final/launch/out/carousel/img/ (media only in out/), the font from public/fonts/. No network.
+     Replace: the font file, the six pictures in img/, every text. Keep type at these sizes or larger.
+     Counts: write here where each number comes from (which folder was counted, on which date). -->
+<style>
+@font-face { font-family: "Title"; src: url("../../public/fonts/TitleFace-Variable.ttf"); font-weight: 100 900; }
+@page { size: 1080px 1350px; margin: 0; }
+:root { --cream: #efe9da; --ink: #14161c; --accent: #d9541e; --dim: #5d5a52; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--ink); }
+body { font-family: "Title", "Archivo", "Inter", system-ui, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.card { width: 1080px; height: 1350px; position: relative; overflow: hidden; background: var(--cream); page-break-after: always; break-after: page; }
+.card:last-child { page-break-after: auto; break-after: auto; }
+.pad { padding: 0 72px; }
+.step { font-weight: 800; font-size: 34px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-weight: 900; font-size: 84px; line-height: 0.98; text-transform: uppercase; }
+p { font-weight: 500; font-size: 44px; line-height: 1.2; }
+.small { font-size: 32px; line-height: 1.25; color: var(--dim); }
+.big { font-weight: 900; font-size: 72px; line-height: 1.02; text-transform: uppercase; }
+img { display: block; width: 1080px; object-fit: cover; }
+.foot { position: absolute; left: 72px; right: 72px; bottom: 44px; display: flex; justify-content: space-between; font-weight: 700; font-size: 28px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+.dark { background: var(--ink); color: var(--cream); }
+.dark .small, .dark .foot { color: #b9b4a6; }
+.cover img { position: absolute; left: 0; top: 0; height: 960px; }
+.cover .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,22,28,.5) 0%, rgba(20,22,28,0) 16%, rgba(20,22,28,0) 50%, rgba(20,22,28,1) 71%); }
+.cover .chip { position: absolute; left: 72px; top: 64px; background: var(--cream); color: var(--ink); font-weight: 800; font-size: 32px; letter-spacing: 0.08em; text-transform: uppercase; padding: 12px 20px; }
+.cover .txt { position: absolute; left: 72px; right: 72px; bottom: 112px; color: #fff; }
+.cover h1 { font-size: 138px; line-height: 0.9; }
+.cover p { margin-top: 28px; color: #fff; }
+.cover .foot { color: #fff; }
+.nums { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 40px; }
+.nums div { border-top: 6px solid var(--ink); padding-top: 12px; }
+.nums b { display: block; font-weight: 900; font-size: 96px; line-height: 1; }
+.nums span { display: block; font-weight: 600; font-size: 36px; line-height: 1.15; margin-top: 6px; }
+.stack { display: grid; grid-template-columns: 250px 1fr; }
+.stack div { padding: 14px 0; border-top: 4px solid var(--ink); font-size: 40px; line-height: 1.15; font-weight: 600; }
+.stack div.k { font-weight: 900; text-transform: uppercase; color: var(--accent); font-size: 34px; letter-spacing: 0.06em; padding-top: 19px; }
+</style>
+</head>
+<body>
+
+<!-- 1 · cover: a start frame of the lead -->
+<section class="card cover dark">
+  <img src="../launch/out/carousel/img/cover.jpg" alt="">
+  <div class="shade"></div>
+  <div class="chip">A music video · how it was built</div>
+  <div class="txt">
+    <h1>Film Title</h1>
+    <p>One sentence: who made it with what, and what the cards show.</p>
+  </div>
+  <div class="foot"><span>6 cards</span><span>Swipe →</span></div>
+</section>
+
+<!-- 2 · the idea: one wide plate of the place -->
+<section class="card">
+  <div class="pad" style="padding-top:64px">
+    <div class="step">1 · The idea</div>
+    <h1 style="margin-top:14px">A place, not a prompt</h1>
+  </div>
+  <img src="../launch/out/carousel/img/place.jpg" alt="" style="height:500px; margin-top:36px">
+  <div class="pad" style="padding-top:30px">
+    <p>Two sentences: the place and the situation.</p>
+    <p class="big" style="margin-top:6px">The hook line.</p>
+    <p class="small" style="margin-top:18px">Then a treatment, a tough review of it, and only then the pictures.</p>
+  </div>
+  <div class="foot"><span>Film Title</span><span>2 / 6</span></div>
+</section>
+
+<!-- 3 · paper, stills, takes: sheets, and four true counts -->
+<section class="card">
+  <div class="pad" style="padding-top:64px">
+    <div class="step">2 · Paper, stills, takes</div>
+    <h1 style="margin-top:14px">Sheets first</h1>
+  </div>
+  <img src="../launch/out/carousel/img/sheets.jpg" alt="" style="height:420px; margin-top:36px">
+  <div class="pad" style="padding-top:36px">
+    <div class="nums">
+      <div><b>0</b><span>treatment drafts</span></div>
+      <div><b>0</b><span>first frames</span></div>
+      <div><b>0</b><span>takes</span></div>
+      <div><b>0</b><span>cuts</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>Film Title</span><span>3 / 6</span></div>
+</section>
+
+<!-- 4 · what is real: a film frame at master size -->
+<section class="card dark">
+  <div class="pad" style="padding-top:64px">
+    <div class="step">3 · What is real</div>
+    <h1 style="margin-top:14px">Real people, real footage</h1>
+  </div>
+  <img src="../launch/out/carousel/img/film-a.jpg" alt="" style="height:520px; margin-top:36px">
+  <div class="pad" style="padding-top:30px">
+    <p>One sentence on the rule and the count: every clip with its source and date on screen.</p>
+  </div>
+  <div class="foot"><span>Film Title</span><span>4 / 6</span></div>
+</section>
+
+<!-- 5 · the stack -->
+<section class="card">
+  <div class="pad" style="padding-top:64px">
+    <div class="step">4 · The stack</div>
+    <h1 style="margin-top:14px">What made what</h1>
+    <div class="stack" style="margin-top:40px">
+      <div class="k">Song</div><div>the tool, as its picker names it</div>
+      <div class="k">Stills</div><div>the tool</div>
+      <div class="k">Video</div><div>the tool</div>
+      <div class="k">Edit</div><div>the tool</div>
+      <div class="k">Graphics</div><div>the tool</div>
+      <div class="k">Master</div><div>the tool</div>
+    </div>
+  </div>
+  <div class="foot"><span>Film Title</span><span>5 / 6</span></div>
+</section>
+
+<!-- 6 · watch -->
+<section class="card dark">
+  <img src="../launch/out/carousel/img/film-b.jpg" alt="" style="height:620px">
+  <div class="pad" style="padding-top:44px">
+    <h1>Watch the film</h1>
+    <p style="margin-top:20px">0:00 · link in the post</p>
+    <p class="small" style="margin-top:24px">Credit line. Fan work: not affiliated with or endorsed by any person, publisher or tool shown or named.</p>
+  </div>
+  <div class="foot"><span>Film Title</span><span>6 / 6</span></div>
+</section>
+
+</body>
+</html>

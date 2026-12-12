@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Book data file",
+  "description": "The one data file a working page is generated from by film-books/scripts/build_book.py. Hand-edited or written by an assembling agent (write a .part file, check that it parses, rename). Every path is relative to this file's folder. Frames are zero-based and out points are exclusive. Unknown keys are kept in the file and ignored by the builder, so a project may add its own (tool answers, per-round summaries). Field notes: references/card-schema.md.",
+  "type": "object",
+  "required": ["shots"],
+  "properties": {
+    "title": {"type": "string", "description": "Page heading. Also the default name under which the browser keeps ticks and notes."},
+    "label": {"type": "string", "description": "A small line above the heading: the film and what this page is."},
+    "lead": {"type": "string", "description": "One or two sentences: what this round is and what to filter."},
+    "question": {"type": "string", "description": "The one numbered question this page exists to answer, with its default."},
+    "summary": {"type": "string", "description": "Board only: text added to the computed line, such as share on screen or a quoted cost with its date."},
+    "fps": {"type": "number", "description": "Frames per second of the film clock. Needed for timecodes, seconds and the review page."},
+    "takesDir": {"type": "string", "description": "Folder where takes are saved, shown before each save name and searched for takes."},
+    "film": {
+      "description": "Review page: the film file, or an object with the file and a separate captions file.",
+      "oneOf": [
+        {"type": "string"},
+        {"type": "object", "required": ["file"], "properties": {"file": {"type": "string"}, "captions": {"type": "string", "description": "A .vtt file, loaded as a track that stays off until selected."}}}
+      ]
+    },
+    "budget": {
+      "type": "object", "required": ["total"],
+      "properties": {
+        "total": {"type": "number", "description": "The allowance: seconds, credits or money."},
+        "unit": {"type": "string", "description": "Shown after the numbers. Default \"s\"."},
+        "label": {"type": "string", "description": "What the allowance is, for example \"Free seconds on the video site\"."}
+      }
+    },
+    "howto": {"type": "array", "items": {"type": "string"}, "description": "The steps for working through the page, in order."},
+    "sheets": {"$ref": "#/$defs/references"},
+    "looks": {"$ref": "#/$defs/references"},
+    "places": {"$ref": "#/$defs/references"},
+    "props": {"$ref": "#/$defs/references"},
+    "references": {"description": "Reference cards of any other group; each may name its \"group\".", "$ref": "#/$defs/references"},
+    "shots": {"type": "array", "items": {"$ref": "#/$defs/shot"}, "description": "One card per shot, in film order."}
+  },
+  "$defs": {
+    "references": {"type": "array", "items": {"$ref": "#/$defs/reference"}},
+    "reference": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string"},
+        "group": {"type": "string"},
+        "name": {"type": "string"},
+        "file": {"type": "string", "description": "The picture. The card says \"made\" when this file is on disk."},
+        "use": {"type": "string", "description": "Which shots attach it, and as which attachment."},
+        "images": {"type": "array", "items": {"type": "string"}, "description": "What to attach when making it, in order."},
+        "prompt": {"type": "string"},
+        "text": {"type": "string", "description": "The fixed words for this look, place or prop, pasted into prompts word for word."},
+        "checks": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "part": {
+      "type": "object",
+      "description": "A still to make: the first frame (\"still\") or the last frame (\"lastFrame\").",
+      "properties": {
+        "file": {"type": "string", "description": "Where the still is saved. Missing on disk means the card's state is \"still\"."},
+        "images": {"type": "array", "items": {"type": "string"}, "description": "Attachments, in the order they are attached."},
+        "prompt": {"type": "string", "description": "Pasted as written."},
+        "check": {"type": "string", "description": "What a prompt checker said, kept beside the prompt."}
+      }
+    },
+    "video": {
+      "type": "object",
+      "description": "The take to run. The alias \"veo\" is read the same way.",
+      "properties": {
+        "tool": {"type": "string", "description": "Where it is run, for example \"Flow\"."},
+        "mode": {"type": "string"},
+        "model": {"type": "string"},
+        "aspect": {"type": "string"},
+        "seconds": {"type": "number", "description": "Length of the take. Also the card's cost against the budget unless \"cost\" is set."},
+        "resolution": {"type": "string"},
+        "sound": {"type": "string"},
+        "first": {"type": "string", "description": "The first-frame file to upload."},
+        "last": {"type": "string", "description": "The last-frame file, where one is used."},
+        "prompt": {"type": "string"},
+        "saveAs": {"type": "string", "description": "File name for the downloaded take. Put the round in the name, so an earlier round's take does not mark this one made."},
+        "useFrom": {"type": "string", "description": "Which part of the take the cut wants."},
+        "check": {"type": "string"}
+      }
+    },
+    "alternative": {
+      "type": "object",
+      "description": "Another route for the same shot, folded on the card. Any further keys are listed as rows. The alias \"seedance\" on a shot is read as one alternative.",
+      "properties": {
+        "name": {"type": "string"},
+        "route": {"type": "boolean", "description": "true when the shot is being made by this route: the card's state becomes \"elsewhere\"."},
+        "note": {"type": "string"},
+        "prompt": {"type": "string"}
+      }
+    },
+    "upload": {
+      "type": "object", "required": ["file"],
+      "properties": {
+        "label": {"type": "string", "description": "The name the prompt uses for it and what it is, for example \"@Image1 · first frame\"."},
+        "file": {"type": "string"},
+        "note": {"type": "string"}
+      }
+    },
+    "shot": {
+      "type": "object",
+      "required": ["id", "title"],
+      "properties": {
+        "id": {"type": "string", "description": "Unique. The director's notes come back by this id."},
+        "title": {"type": "string", "description": "What is on screen, in a few words."},
+        "film": {"type": "array", "prefixItems": [{"type": "integer"}, {"type": "integer"}], "minItems": 2, "maxItems": 2, "description": "[first frame, out frame] on the film clock, out exclusive. startFrame and endFrame are read as the same thing."},
+        "startFrame": {"type": "integer"},
+        "endFrame": {"type": "integer"},
+        "round": {"type": "integer", "minimum": 1, "description": "The round this card belongs to. Default 1. Done ticks are kept per id and round."},
+        "action": {"type": "string", "description": "keep, regenerate, edit only, new: the project's own word."},
+        "line": {"type": "string", "description": "The sung or spoken line, or what the sound does here. \"lyric\" is read the same way."},
+        "why": {"type": "string", "description": "Why this shot is on the page: the fault found, with its evidence."},
+        "sung": {"type": "boolean", "description": "true when lips must match the sound."},
+        "provenance": {"type": "string", "description": "Where the picture comes from (archive, photo-move, reconstruction, generated-broll ...), as in the shot data file of film-director."},
+        "label": {"type": "string", "description": "The on-screen or credit label a generated or reconstructed shot carries."},
+        "frame": {"type": "string", "description": "A picked frame to show first (a board card's picture)."},
+        "now": {"type": "string", "description": "A picture of the shot as it is cut now."},
+        "plate": {"type": "string", "description": "Instead of \"now\": the shot's current video; its middle frame is extracted once into now/<id>.jpg in the stage's out/ folder (beside the page when the page is not in a pages/ folder)."},
+        "still": {"$ref": "#/$defs/part"},
+        "lastFrame": {"$ref": "#/$defs/part"},
+        "video": {"$ref": "#/$defs/video"},
+        "alternatives": {"type": "array", "items": {"$ref": "#/$defs/alternative"}},
+        "uploads": {"type": "array", "items": {"$ref": "#/$defs/upload"}, "description": "Files to upload by hand, in this order (an upload pack)."},
+        "audio": {"type": "string", "description": "A sound file to hear on the card. Never preloaded, never autoplayed."},
+        "take": {"type": "string", "description": "The take's file name once it is matched to this shot, when it differs from video.saveAs."},
+        "checks": {"type": "array", "items": {"type": "string"}, "description": "What to look for before the take goes in. Each one names something visible."},
+        "edit": {"type": "string", "description": "What the edit does with it."},
+        "note": {"type": "string"},
+        "cost": {"type": "number", "description": "This card's cost in the budget's unit, when it is not video.seconds."},
+        "framing": {"type": "string", "description": "Board: the framing."},
+        "moves": {"type": "string", "description": "Board: what moves."},
+        "graphic": {"type": "string", "description": "Board: the graphic over this shot."},
+        "faceCheck": {"type": "boolean", "description": "Board: show a FACE? badge on a still whose face may be off."},
+        "status": {
+          "description": "A hand-set state, used only when the files cannot tell: a state name, or a state with its own label.",
+          "oneOf": [
+            {"enum": ["still", "ready", "take", "elsewhere", "edit"]},
+            {"type": "object", "required": ["state"], "properties": {"state": {"enum": ["still", "ready", "take", "elsewhere", "edit"]}, "label": {"type": "string"}}}
+          ]
+        }
+      }
+    }
+  }
+}

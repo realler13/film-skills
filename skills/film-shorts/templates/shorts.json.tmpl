@@ -1,0 +1,191 @@
+{
+  "note": "The Shorts of a release: the plan as data. Hand-kept at 14-shorts/shorts.json (project.json paths.shortsPlan); written by film-shorts only. Every frame number is a zero-based film frame, out exclusive. source (the director decides, per Short): film | generated | real. A film or generated Short plays one continuous stretch of the film's sound (its bed); segments cover the bed exactly. A real Short lists ranges of the director's own recording, in seconds, in its edit file (templates/real-short.json.tmpl). horizontal: true also makes a 16:9 version from the same data. status: plan | draft | built | delivered. Check with scripts/check_shorts_plan.py.",
+  "film": {
+    "title": "<Film Title>",
+    "frames": 4599,
+    "fps": 24,
+    "bars": {
+      "first": 4,
+      "length": 48,
+      "note": "where bar lines fall: film frame first + length x k"
+    },
+    "fullVideo": "[LINK]"
+  },
+  "sting": {
+    "frames": 78,
+    "sound": [
+      4176,
+      4254
+    ],
+    "title": "FILM TITLE",
+    "line": "Full video on the channel",
+    "note": "The shared end: the film's last image with the title and one line."
+  },
+  "schedule": [
+    {
+      "when": "day 1, morning",
+      "post": "the full film"
+    },
+    {
+      "when": "day 2, morning",
+      "post": "short 1"
+    },
+    {
+      "when": "day 2, evening",
+      "post": "short 2"
+    }
+  ],
+  "shorts": [
+    {
+      "n": 1,
+      "id": "the-premise",
+      "status": "plan",
+      "source": "film",
+      "horizontal": false,
+      "kind": "story | sing-along | making-of | pause-here | canon | rules | teaser | sting | tips | to-camera",
+      "bed": [
+        4,
+        676
+      ],
+      "end": "sting",
+      "seconds": 31.25,
+      "hook": "What the first second shows and why someone keeps watching.",
+      "frame0": "The lead, on screen at frame 0.",
+      "cover": 100,
+      "segments": [
+        {
+          "in": 4,
+          "out": 148,
+          "layout": "stack",
+          "note": "held three bars; the recording large above, the lead below"
+        },
+        {
+          "in": 148,
+          "out": 676,
+          "layout": "crop",
+          "note": "cuts on bar lines only"
+        }
+      ],
+      "title": "<under 100 characters>",
+      "description": "<two or three lines>\n\nFull film: [LINK]\n\n<credits and disclosure, short form>\n\n#tag #tag #tag",
+      "cards": [
+        {
+          "text": "Four agents, one login.",
+          "in": 160,
+          "out": 232,
+          "note": "held max(1.5 s, 1 s + 1 s per 12 characters), inside one segment"
+        }
+      ],
+      "coverNote": "the best cover frame, as a film frame; written into the text file as a time. No cover image is made.",
+      "x": {
+        "post": "<the hook; the video is attached; no link>",
+        "replies": [
+          "Full film: [Film X post]\nYouTube: [LINK]"
+        ]
+      }
+    },
+    {
+      "n": 2,
+      "id": "the-extra-scene",
+      "status": "plan",
+      "source": "generated",
+      "horizontal": false,
+      "kind": "story",
+      "bed": [
+        676,
+        1396
+      ],
+      "end": "sting",
+      "hook": "A moment the film only implies, made for this Short.",
+      "frame0": "The lead, on screen at frame 0 (a still from film-stills, never a take's first two frames).",
+      "cover": 40,
+      "shots": [
+        "S010",
+        "S020"
+      ],
+      "shotsNote": "rows in the project's shot-inputs.json; their take objects (film-motion) carry approach, tries, seconds and the budget line; Claude writes every still and take prompt",
+      "segments": [
+        {
+          "in": 676,
+          "out": 1012,
+          "layout": "crop",
+          "note": "take S010, seven bars"
+        },
+        {
+          "in": 1012,
+          "out": 1396,
+          "layout": "crop",
+          "note": "take S020, eight bars"
+        }
+      ],
+      "title": "<under 100 characters>",
+      "description": "<two or three lines>\n\nFull film: [LINK]\n\n<credits and disclosure, short form>\n\n#tag #tag #tag",
+      "cards": [],
+      "x": {
+        "post": "<the hook; the video is attached; no link>",
+        "replies": [
+          "Full film: [Film X post]\nYouTube: [LINK]"
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "id": "rf-01-slug",
+      "status": "plan",
+      "source": "real",
+      "horizontal": true,
+      "kind": "to-camera",
+      "format": "talking-head-punch-in",
+      "edit": null,
+      "editNote": "path of the Short's edit file relative to the repository root (for example 14-shorts/rf-01-slug.edit.json, from templates/real-short.json.tmpl); when set, the checker reads ranges, punchInMax, recordings and lengthRange from it",
+      "punchInMax": 1.12,
+      "recordings": {
+        "cam": {
+          "file": "14-shorts/media/YYYY-MM-DD-recording.mp4",
+          "consent": "the director's own recording, made for this purpose (date)"
+        }
+      },
+      "ranges": [
+        {
+          "rec": "cam",
+          "in": 12.233,
+          "out": 19.4,
+          "why": "hook 3, the director's pick"
+        },
+        {
+          "rec": "cam",
+          "in": 64.8,
+          "out": 71.267,
+          "why": "the answer"
+        },
+        {
+          "rec": "cam",
+          "in": 102.5,
+          "out": 111.0,
+          "why": "the close"
+        }
+      ],
+      "rangesNote": "copied from the edit file for reading; the edit file wins. The checker reads the edit file when it exists and these fields when it does not.",
+      "hook": "the line the director picked from the candidate list",
+      "cover": 0,
+      "title": "<under 100 characters>",
+      "description": "<two or three lines>\n\nFull film: [LINK]\n\n#tag #tag #tag",
+      "x": {
+        "post": "<the hook; the video is attached; no link>",
+        "replies": [
+          "Full film: [Film X post]\nYouTube: [LINK]"
+        ]
+      }
+    }
+  ],
+  "formats": {
+    "talking-head-punch-in": {
+      "lengthRange": [
+        20,
+        60
+      ],
+      "note": "agreed with the director per format; FORMATS.md holds the rules and the date"
+    }
+  },
+  "schedule_note": "Dates live in the one calendar; this list is the intended order only."
+}

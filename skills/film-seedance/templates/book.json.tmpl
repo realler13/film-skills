@@ -1,0 +1,76 @@
+{
+ "title": "<FILM>: sung takes",
+ "_where": "09-takes/seedance/book.json; every path is relative to this folder; build and takes keep the kit's media in out/, the spend ledger stays beside the book (tracked)",
+ "lyric": "lyric.txt",
+ "build": "out/build",
+ "takes": "out/takes",
+ "ledger": "ledger.jsonl",
+ "fps": 24,
+ "bpm": null,
+ "language": "en",
+ "size": null,
+ "audio": {
+  "song": "../../01-song/media/<master>.wav",
+  "lead": "../../01-song/out/stems/<lead>.wav",
+  "rest": "../../01-song/out/stems/<rest>.wav"
+ },
+ "character": "<NAME>",
+ "pronouns": "she",
+ "delivery": "sung",
+ "subject": "<NAME>: <the identity text, word for word, once: age, the build of the face, skin, hair, the two or three marks that never change>",
+ "sheet": "../../07-sheets/out/cast/<C01>.png",
+ "looks": {
+  "<LOOK>": "wearing <every garment that can come into view; a worn microphone belongs here, not in the subject>"
+ },
+ "world": "<one paragraph: the place, the light, the medium>",
+ "manner": "<one mood, chosen on purpose>",
+ "video_model": "seedance-2.5",
+ "defaults": {"lead_in": 0.7, "resolution": "720p", "aspect_ratio": "16:9", "sound": true},
+ "lint": {"names": ["<every real name and brand to keep out of prompts>"], "allow": ["<NAME>"]},
+ "line_fixes": {},
+ "line_fixes_why": {"how": "<how the edges were read off the stem, and the evidence for each line>"},
+ "picks": {},
+ "nudge": {},
+ "knots": {},
+ "crop": {},
+ "shots": [
+  {
+   "id": "S01",
+   "kind": "sung",
+   "first_frame": "../../08-frames/out/current/S01-start.png",
+   "look": "<LOOK>",
+   "goal": "<one sentence: what this shot tells>",
+   "place": "<where, as the first frame shows it>",
+   "camera": "One continuous shot from the first frame's view, a very slow push in; no cuts.",
+   "timeline": [
+    ["rest", "<what the performer does before the first word>"],
+    ["L01", "<one plain clause of movement while the line sounds>"],
+    ["rest", "<what the performer does after the last word>"]
+   ]
+  },
+  {
+   "id": "S02",
+   "kind": "silent",
+   "first_frame": "../../08-frames/out/current/S02-start.png",
+   "look": "<LOOK>",
+   "at": "L02",
+   "duration": 4,
+   "goal": "<one sentence>",
+   "place": "<where>",
+   "camera": "Locked off as in @Image1; no cuts.",
+   "events": ["0-2s: <what happens>; the lips stay closed.", "2-4s: <what happens next>."]
+  },
+  {
+   "id": "S03",
+   "kind": "noface",
+   "first_frame": "../../08-frames/out/current/S03-start.png",
+   "at": "L03",
+   "duration": 4,
+   "goal": "<one sentence>",
+   "first": "<what the first frame shows>",
+   "camera": "A slow push in; no cuts.",
+   "events": ["0-2s: <what happens>.", "2-4s: <what happens next>."],
+   "keep": "<anything that must stay as it is>"
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+{
+  "_about": "The rough cut as data (film-conform, references/rough-cut.md). Hand-edited; one file per film (11-cut/edit-decisions.json), a new version and export name for every build. Times are master seconds; a cut point becomes a frame as floor(seconds * fps + 0.5), out points exclusive. Segments tile the master with no gap and no overlap. Checked by scripts/check_edit.py; labelled by scripts/label_cut.py. The same file drives the 4K conform (film-finish). Replace every {{...}} and delete the example segments you do not need.",
+  "film": "{{FILM TITLE}}",
+  "cut": "rough cut",
+  "version": "v01",
+  "export": "{{slug}}-rough-v01",
+  "fps": 30,
+  "size": [1280, 720],
+  "master": "{{01-song/media/master.wav}}",
+  "masterSha256": "{{64 hex digits of the untouched master WAV}}",
+  "duration": 180.0,
+  "frames": 5400,
+  "grid": "{{03-review/analysis/beats.json: {\"beats\": [seconds...], \"cues\": [seconds...]}}}",
+  "stems": [],
+  "note": [
+    "Newest first. One line per version: what it answers (the notes file and its response file) and what changed."
+  ],
+  "archive": {
+    "{{ARCHIVE-ID}}": {
+      "file": "{{04-archive/<source-id>/media/clip.mp4}}",
+      "what": "{{what the clip shows}}",
+      "credit": "{{Station or channel, programme, date}}",
+      "sourceId": "{{the id in the sources log}}"
+    }
+  },
+  "open": {
+    "{{GAP-ID}}": {"slot": [170.0, 180.0], "what": "{{what will fill it}}", "why": "{{why it is still open}}"}
+  },
+  "segments": [
+    {
+      "n": 1,
+      "in": 0.0,
+      "out": 2.5,
+      "section": "{{1 Intro}}",
+      "cutIn": "start",
+      "lyric": "",
+      "source": {"kind": "code", "piece": "{{GAME-OPEN}}", "version": "v03", "file": "{{10-code/out/game-open-v03/game-open-v03.mp4}}", "in": 1.3,
+                 "fallback": {"kind": "slate", "open": "{{GAP-ID}}"}},
+      "reason": "{{why this source, this window, at this point}}"
+    },
+    {
+      "n": 2,
+      "in": 2.5,
+      "out": 4.4,
+      "section": "{{2 Verse one}}",
+      "cutIn": "beat",
+      "lyric": "{{the line under way, as sung}}",
+      "source": {"kind": "take", "clip": "{{K003}}", "take": 2, "file": "{{09-takes/flow/out/K003-t02.mp4}}", "in": 0.0, "out": 1.9, "speed": 1.0},
+      "reason": "{{...}}"
+    },
+    {
+      "n": 3,
+      "in": 4.4,
+      "out": 6.2,
+      "section": "{{2 Verse one}}",
+      "cutIn": "half-beat",
+      "lyric": "{{...}}",
+      "source": {"kind": "take", "clip": "{{K033}}", "take": 1, "file": "{{09-takes/flow/out/K033-t01.mp4}}", "in": 0.89, "out": 2.69, "speed": 1.0,
+                 "rect": [220, 0, 942, 530]},
+      "reason": "{{note id it answers}}: punched in 1.36x (rect 220,0 942x530) so the stray object at the lower left is out of frame."
+    },
+    {
+      "n": 4,
+      "in": 6.2,
+      "out": 7.0,
+      "section": "{{2 Verse one}}",
+      "cutIn": "beat",
+      "lyric": "",
+      "source": {"kind": "freeze", "clip": "{{K033}}", "take": 1, "file": "{{09-takes/flow/out/K033-t01.mp4}}", "at": 2.68},
+      "reason": "{{why the frame is held}}"
+    },
+    {
+      "n": 5,
+      "in": 7.0,
+      "out": 9.0,
+      "section": "{{3 Archive}}",
+      "cutIn": "cue",
+      "lyric": "",
+      "source": {"kind": "archive", "archive": "{{ARCHIVE-ID}}", "in": 12.0, "out": 14.0, "drawCredit": true},
+      "reason": "{{...}}"
+    },
+    {
+      "n": 6,
+      "in": 9.0,
+      "out": 10.0,
+      "section": "{{3 Archive}}",
+      "cutIn": "beat",
+      "lyric": "",
+      "source": {"kind": "black"},
+      "reason": "{{a beat the motion pass fills: say with what}}"
+    },
+    {
+      "n": 7,
+      "in": 10.0,
+      "out": 180.0,
+      "section": "{{4 Gap}}",
+      "cutIn": "beat",
+      "cutOut": "end",
+      "lyric": "",
+      "source": {"kind": "slate", "open": "{{GAP-ID}}"},
+      "reason": "{{the gap is still open: what it waits for}}"
+    }
+  ]
+}

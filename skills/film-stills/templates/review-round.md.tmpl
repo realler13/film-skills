@@ -1,0 +1,71 @@
+# <STAGE> check: <what was checked, in a few words> (<date>)
+
+<!-- Saved as 07-sheets/reviews/SHEETS-rNN.md (sheets) or 08-frames/reviews/FRAMES-bNN.md (first frames). -->
+
+Read-only check of <the round: folder, commit or step>. I opened every file below at full size and cropped every
+doubtful spot (<hands, fingers, sided marks, faces, badges, props, screens, walls>). <For repairs: I compared each
+repaired file pixel by pixel with its previous version in <07-sheets/out/prior/ | 08-frames/out/pre/>.> I did not take the maker's
+claims on trust, and I edited, deleted or generated no image. The crops are in <07-sheets/out/crops-rNN/ |
+08-frames/out/crops-bNN/>, saved as JPEG, not committed.
+
+Judged against: <the bibles and book files>, <the catalog>, <the shot data>, <the previous review and prompt>, and the
+director's decisions of <dates>.
+
+**File integrity.** <N> files checked against the SHA-256 in <07-sheets/picks.json | 08-frames/picks.json>: <all match | these differ: ...>.
+<Byte-identical files: ...>. <Files rewritten after registration: ...>. (`check_round.py` result: <n findings>.)
+
+**Rules used.** <Verdict words of this stop and their meaning: PASS / FIX / REDO, APPROVE / FIX / REDO, or
+GO / FIX / REDO.> A fault in a hand or a prop is REDO, never "fine for video"; REDO means the element is remade or
+edited before the image is used. Sides: a profile facing picture LEFT shows the person's LEFT side; facing picture RIGHT, their RIGHT side. A raised palm
+toward the camera with the thumb on picture right is a RIGHT hand. A hanging palm-forward hand with the thumb on
+picture right is a LEFT hand. <Any film rule: which wrist carries the mark, in picture terms.>
+
+## Verdict in one line
+
+<One or two sentences: what holds, and the faults that matter most, in bold.>
+
+## Summary
+
+| # | Item | Verdict | One-line reason |
+|---|---|---|---|
+| <S1> | <sheet id and part> | **<GO>** | <reason> |
+| <F1> | <shot id> | **<REDO (prop)>** | <reason> |
+
+**Counts: <n> <GO>, <n> FIX, <n> REDO.**
+
+<**Hold list respected.** None of <ids> was made.>
+<**Attachment order.** Every job puts the place first, then the character sheet, then the look sheet, then the
+props. The measuring sheet was not used.>
+<**Borders and size.** No frame has a border. Output <w x h>, enlarged <factor> to <w x h>.>
+
+## <Sheets | First frames>
+
+### <S1> · <item> · <VERDICT>
+
+- File `<path>`, `<first 8 hex of SHA-256>...`. <What changed against the previous file, with the size of the area.>
+- <The fault or what was confirmed, in picture terms, with a measurement where one helps.>
+- Repair: "<one change, exact wording, pointing at a reference view, ending: change nothing else.>"
+- Crops: `<group>_<item>_<detail>.jpg`.
+
+(Or, for a long round, a table: `Item | Verdict | Faults (where, crop) | Repair`.)
+
+## Counts by group
+
+| Group | <PASS> | FIX | REDO |
+|---|---|---|---|
+| <cast> | | | |
+
+## What may move on
+
+- **Released**, because their sheets are fixed and checked: <ids>.
+- **Released with one condition:** <id>, once <decision or fix>.
+- **Still held:** <ids>, blocked by <sheet or fix>.
+- **May go to video now:** <ids>. **Not yet:** <ids>, until <repairs>.
+
+## Decisions the director has to make
+
+1. <A choice between two sheets, a face, a book change. Give the options and a recommendation.>
+
+## Paste-ready Codex prompt
+
+(Fill in from `codex-fix-round.md.tmpl`. Re-read every repair wording against the bible before pasting it here.)

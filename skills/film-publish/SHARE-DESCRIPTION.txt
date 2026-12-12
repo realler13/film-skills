@@ -1,0 +1,1 @@
+Build one release page per film from a data file: status, posting timeline, upload settings, a checklist. Use for "make the release page".

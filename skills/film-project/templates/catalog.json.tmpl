@@ -1,0 +1,80 @@
+{
+  "_template": "Replace the example entries, then delete this key.",
+  "_about": "The one source of every cast, look, prop, set and graphics entry. Hand data: written by film-characters (entries) and film-stills (sheet paths and SHA-256), edited when a decision lands, with the decision's date in a note. MODEL-BOOK.md is generated from it by build_model_book.py; never edit the book. Paths are relative to the project root. Flags: pending (specified, sheet not made yet), retired (kept here, left out of the book; never delete an entry), neverAttach (a measuring sheet: never an input to an image), replacedBy (a superseded sheet routes to its replacement). A cast or look name is the story name: it may appear in documents, never in an image or video prompt (attachments.py checks).",
+  "book": {
+    "title": "{{TITLE}} · scale and view bible",
+    "intro": [
+      "<Global rules for every picture: one season and time of day, what is dry, which surfaces are blank in generation and drawn in post.>",
+      "<How to read a set: from set centre, facing each named wall; North, East, South, West in reading order on the set sheet.>"
+    ]
+  },
+  "cast": [
+    {
+      "id": "C01",
+      "name": "<story name>",
+      "kind": "cast",
+      "setup": "Principal",
+      "size": "<162> cm tall · <37> cm across shoulders · <build>",
+      "description": "<Described by look only: face, hair, wardrobe word for word, the side of every asymmetric detail (anatomical left wrist; in a front view that is picture right).>",
+      "sheet": "07-sheets/out/cast/C01.png",
+      "sha256": null,
+      "pending": true,
+      "note": ""
+    },
+    {
+      "id": "C06",
+      "name": "<paired height study>",
+      "kind": "cast",
+      "setup": "Measurement only",
+      "size": "<two leads on one floor line>",
+      "description": "<Measurement only. Its ruler and numbers would come back as lettering.>",
+      "sheet": "07-sheets/out/cast/C06.png",
+      "sha256": null,
+      "pending": true,
+      "neverAttach": true,
+      "note": ""
+    }
+  ],
+  "looks": [],
+  "props": [
+    {
+      "id": "<PROP>",
+      "name": "<prop name>",
+      "kind": "props",
+      "size": "<43 × 16 × 3 cm>",
+      "description": "<Material, colour, every surface blank, which hand holds it.>",
+      "sheet": "07-sheets/out/props/<PROP>.png",
+      "sha256": null,
+      "pending": true,
+      "note": ""
+    }
+  ],
+  "sets": [
+    {
+      "id": "<SET>",
+      "name": "<set name>",
+      "kind": "sets",
+      "size": "<5 × 5 × 3 m>",
+      "dims": [5, 5, 3],
+      "description": "<Four views from the same set centre. Fixtures and openings stay on their assigned wall.>",
+      "walls": {
+        "N": "<what the lens sees looking north>",
+        "E": "<looking east>",
+        "S": "<looking south>",
+        "W": "<looking west>"
+      },
+      "shots": ["S010"],
+      "sheet": "07-sheets/out/sets/<SET>.png",
+      "sha256": null,
+      "pending": true,
+      "note": ""
+    }
+  ],
+  "graphics": [
+    {
+      "id": "<LAYER>",
+      "name": "<what is drawn in post>",
+      "placement": "<shot ids and frames; what it is tracked to>"
+    }
+  ]
+}

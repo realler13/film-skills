@@ -1,0 +1,34 @@
+POST · <Title>
+==============
+Attach: <carousel-vN.pdf> as a document (title: "<Title>: how it was built").
+Replace [LINK] before posting.
+
+POST
+----
+<One or two lines in your own voice.>
+
+"<Title>" is <the film in two sentences>.
+
+How it was built is in the <N> cards below. What I learned this time:
+
+1. <A lesson as an instruction.> <Where it came from, quoting one of your own production notes.>
+2. <...>
+3. <...>
+4. <...>
+
+Made with <each tool by the name its picker shows>.
+
+Fan work: not affiliated with or endorsed by any person, publisher or tool shown or named. The full list is in the video description.
+
+Full video: [LINK]
+
+#tag #tag #tag #tag #tag
+
+FIRST COMMENT (optional)
+------------------------
+Before this one: "<Earlier film>" <link> and "<Earlier film>" <link>
+Every source clip and document is linked in the video description.
+
+ALT TEXT FOR THE DOCUMENT
+-------------------------
+<N> cards on how "<Title>" was built. 1: <what the card shows and says>. 2: <...>. ...

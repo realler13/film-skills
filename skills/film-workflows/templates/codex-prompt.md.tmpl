@@ -1,0 +1,56 @@
+# Codex: {{PROJECT}} {{ROUND NAME}} ({{DATE}})
+
+<!-- One hand-off, one file. The block below is what the reviewer reads and what the director pastes, unchanged.
+     A change after the review is a new review. Check it before handing over:
+       python3 <skill>/scripts/check_codex_prompt.py THIS-FILE.md
+     Paths inside the block are relative to the project root. Keep this file in the tasks/ folder of its stage:
+     07-sheets/tasks/CODEX-TASK-rNN.md, 08-frames/tasks/CODEX-TASK-bNN.md, 06-production/tasks/CODEX-BUILD-BRIEF.md. -->
+
+Hand-off line (the one line the director pastes into Codex; Claude gives it with this file's full absolute path):
+Read {{full absolute path of this file}} and follow the instructions in it.
+
+The block below is the prompt Codex follows.
+
+```
+Work inside the project layout (AGENTS.md). Never create a top-level folder.
+{{PROJECT}}: {{ROUND NAME}}. Project folder: the project root.
+Target folder: {{07-sheets/out/ | 08-frames/out/ | src/pieces/<piece>/ and 10-code/out/<piece>-vNN/}}.
+
+Read these first, in full:
+- {{review file 1}} ({{what it holds: counts of PASS / FIX / REDO}})
+- {{review file 2}}
+The crops behind every verdict are in {{crops folder}}.
+
+Order of work (finish each step, log it, then the next):
+STEP 1: {{the book first, if anything in it changes: which entries, through which builder}}
+STEP 2: {{sheets: which REDO and FIX items, in which order}}
+STEP 3: {{first frames: which shots, which inputs, the fixed attachment order: place, guide render (blockout), character sheet, look sheet, prop}}
+STEP 4: {{pages and data: rebuild with the builders; never hand-edit a generated file}}
+
+Rules for every step:
+- Check every image at full size against its sheets before keeping it: fingers, sides, faces, props. A fault in a
+  hand or a prop is a redo, never "fine for video".
+- Keep every try. Never overwrite a pick; a replaced file is kept under its SHA-256.
+- Log each step as you go in {{07-sheets | 08-frames}}/log.md, under a heading for this round, with every try and its SHA-256.
+
+CAMERA APPROVAL (first frames of shots whose place has a blockout; film-blockout). Delete for sheets and builds.
+- Camera gate: check_gates.py --before-frames {{ids}} passed on {{DATE}}; cameras approved in {{06-production/reviews/LOCATIONS-....json}}.
+- {{ID}}: camera approved {{DATE}}. Attach the place sheet, then 06-production/blockouts/out/{{L##}}/{{ID}}-guide.png with
+  the guide sentence, then cast, look, props. Paste the layout lines from 08-frames/prompts/{{ID}}-blockout.md as written.
+- Shared cameras, in this order: {{ID after ID}}.
+- Held, camera not approved: {{IDs and why}}. Do not make them.
+- A still that disagrees with its guide render (walls, places, facing, the side to camera, props) is a redo.
+
+Stop and report:
+- after {{step}}, with the new SHA-256 of each file and what you checked at full size;
+- after {{step}}, for Claude's full-size review.
+
+The stills run on the director's subscription: no cost limit.
+Commit code and text by name, never the images, never git add -A.
+Before you report done, run check_layout.py on the project and fix what it lists inside your target folder.
+
+THE DIRECTOR'S DECISIONS ({{DATE}}). They override the reports where they differ.
+1. {{decision, in the director's terms; if it changes the book: the book first, then rebuild}}
+2. {{decision}}
+3. {{decision}}
+```

@@ -1,0 +1,101 @@
+{
+ "schema": "film-publish/1",
+ "note": "The release page of THE FILM, edited by hand. Lives in 13-final/launch/publish.json; paths are relative to it. Build: python3 <skill>/scripts/build_publish_page.py 13-final/launch/publish.json (writes 13-final/pages/publish.html). Dates: the posts calendar is the single source; the release slot is its row, never typed here.",
+ "socialDir": "",
+ "film": {
+  "title": "The Film (Subtitle)",
+  "short": "The Film",
+  "key": "film",
+  "subtitle": "one line: what it is",
+  "summary": "two sentences a stranger understands",
+  "status": "scheduled",
+  "release": {"calendar": "yt-film", "tz": "PT", "label": "one release a week: the slot the calendar gives", "note": "why this day, in the director's words"},
+  "links": [{"label": "The song", "url": "https://example.com/song"}]
+ },
+ "player": {"path": "../master/out/film-4k-upload-v01.mp4", "poster": "out/thumb-A-1280.jpg", "label": "the file to upload"},
+ "files": [
+  {"label": "Approved cut (720p)", "path": "../../11-cut/out/film-cut-v01.mp4", "note": "the cut the director approved; the 4K files are under finish"}
+ ],
+ "finish": {
+  "final": "../FINAL.md",
+  "master": {"path": "../master/out/film-4k-master-v01.mov", "specs": "3840×2160 ProRes 422 HQ, frame count equal to the approved cut", "expected": "coming"},
+  "upload": {"path": "../master/out/film-4k-upload-v01.mp4", "specs": "3840×2160 H.264, 30 fps, BT.709 tagged", "note": "what is true only of this file"},
+  "xUpload": {"path": "out/film-x-v01.mp4", "expected": "coming", "note": "only if X refuses the 4K file; recorded in FINAL.md"},
+  "recipe": {"pdf": "../recipe/film-recipe.pdf", "html": "../recipe/film-recipe.html"},
+  "journal": {"pdf": "../recipe/film-production-journal.pdf", "html": "../recipe/film-production-journal.html", "md": "../PRODUCTION-JOURNAL.md"}
+ },
+ "buffer": {"rows": ["yt-film", "x-film", "li-film"], "note": "drafts only; the director schedules or uploads by hand"},
+ "upload": {
+  "platform": "YouTube",
+  "settings": [
+   {"key": "Channel", "value": "youtube.com/@channel"},
+   {"key": "File", "value": "13-final/master/out/film-4k-upload-v01.mp4 · 300 MB · 3840×2160 · 30 fps"},
+   {"key": "Title", "value": "Option 1"},
+   {"key": "Category", "value": "Music"},
+   {"key": "Audience", "value": "No, it's not made for kids"},
+   {"key": "Language", "value": "English"},
+   {"key": "Licence", "value": "Standard YouTube licence"},
+   {"key": "Frame rate", "value": "30 fps", "note": "and the colour tags"},
+   {"key": "Visibility", "value": "Upload the day before; Schedule: public, the release day 08:30 PT"}
+  ],
+  "disclosure": {"answer": "Yes", "reason": "what is AI-made, what is real footage"},
+  "captions": [{"path": "../master/out/film.en.vtt", "language": "English", "note": "what the cues contain"}],
+  "thumbnailsNote": "Test & compare, 1280×720, under 2 MB",
+  "thumbnails": [
+   {"label": "A · the face", "path": "out/thumb-A-1280.jpg", "recommended": true, "note": "why"},
+   {"label": "B · the place", "path": "out/thumb-B-1280.jpg"},
+   {"label": "C · the moment", "path": "out/thumb-C-1280.jpg"}
+  ],
+  "endScreen": {"from": "3:00", "to": "3:18", "text": "where Subscribe and the video element go"}
+ },
+ "youtube": {
+  "titles": {"file": "youtube/TITLE.txt"},
+  "description": {"file": "youtube/DESCRIPTION.txt"},
+  "tags": {"file": "youtube/TAGS.txt"},
+  "link": ""
+ },
+ "x": [
+  {"label": "The film post", "calendar": "x-film", "date": "2026-12-17", "time": "09:00", "account": "@handle",
+   "attach": "the film, native", "text": "the main post", "replies": ["Full video: [Film YouTube link]"]}
+ ],
+ "linkedin": [
+  {"label": "The making-of post", "calendar": "li-film", "text": "the post", "firstComment": "the link"}
+ ],
+ "posts": [
+  {"group": "Family posts", "channel": "x", "mode": "STANDALONE", "label": "F1 · the poster", "calendar": "x-film-f1",
+   "text": "a cast reveal", "images": ["out/poster.png"], "why": "before the drop, for reach"}
+ ],
+ "submissions": [{"site": "A chart site", "url": "https://example.com/submit", "fields": [["Post URL", "the X film post"]]}],
+ "shorts": [
+  {"key": "film-s01", "title": "Working title", "status": "built", "file": "../../14-shorts/out/film-short-01-name-9x16-v01.mp4", "cover": "../../14-shorts/out/film-short-01-name-9x16-v01.png",
+   "youtube": {"date": "2026-12-18", "title": "The title", "description": "the description", "hashtags": "#one #two #three"},
+   "x": {"text": "the post", "replies": ["Full video: [Film YouTube link]"]}}
+ ],
+ "checklist": [
+  {"id": "file", "text": "The uploaded file is the checked 4K upload file (film-finish), its frame count equal to the approved cut"},
+  {"id": "master", "text": "The 4K master and FINAL.md exist, with their hashes"},
+  {"id": "recipe", "text": "Recipe PDF under 7.5 MB and production journal PDF under 7.9 MB, pages looked at"},
+  {"id": "social", "text": "Every posted file is hard-linked into the social folder"},
+  {"id": "buffer", "text": "The long film, the X post and the LinkedIn post are Buffer drafts, or marked as uploaded by hand"},
+  {"id": "links", "text": "Every [... link] placeholder replaced"}
+ ],
+ "decisions": [
+  {"status": "decided", "text": "Release day", "who": "the director", "date": "27 Nov"},
+  {"status": "open", "text": "A question for the director, with a proposed answer"}
+ ],
+ "missing": [],
+ "timeline": [
+  {"date": "2026-12-16", "channel": "youtube", "what": "Upload, schedule public, captions, thumbnails"},
+  {"when": "when the render lands", "what": "check the master"}
+ ],
+ "calendar": {
+  "posts": "../../../series/calendar/posts-calendar.json",
+  "shorts": "../../../series/shorts-calendar.json",
+  "page": "../../../series/calendar/posts-calendar.html",
+  "film": "film",
+  "releaseKinds": ["film upload"],
+  "ids": ["yt-film", "x-film", "li-film"],
+  "idPrefixes": ["x-film-", "yts-film-"]
+ },
+ "links": [{"label": "The X thread as Markdown", "url": "x.md"}, {"label": "The upload settings as text", "url": "youtube/UPLOAD.txt"}]
+}

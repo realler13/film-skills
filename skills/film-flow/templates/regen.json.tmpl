@@ -1,0 +1,25 @@
+{
+  "_about": "Regeneration list for round NN, kept as 09-takes/regen-NN.json. Written by film-takes (the only writer of regen-NN.json); film-flow make_flow_cards.py --regen reads it. Each clip cites the note id or verdict it comes from (note or verdict). While this file exists, the generate-now page shows only these clips. reason: new-still (the start frame is being redone; the clip waits), new-still-ok (the remade still passed Claude's full-size check; run now), take-failed (every take was rejected), no-take (never generated). add: one clause placed before the prompt's closing line; it names what must stay fixed. takes: outputs this round (default 1). length: generated seconds this round (default the plan's). startOnly: drop the end frame. wait: true until the new still is on disk and newer than the review; a clip with film-takes' state set to anything but READY also waits. The full shape, with redoAt, stills and state, is film-takes/templates/regen-N.json.tmpl. Delete or archive the file when the round is cut in.",
+  "round": 1,
+  "review": "09-takes/reviews/TAKES-r01.md",
+  "clips": {
+    "K012": {
+      "reason": "take-failed",
+      "why": "Both takes: a second remote appears in her left hand from take frame 30.",
+      "add": "The remote never leaves her right hand and her left hand stays empty on the armrest.",
+      "wait": false,
+      "verdict": "K012-t01 REDO",
+      "takes": 1,
+      "length": 4
+    },
+    "K034": {
+      "reason": "new-still",
+      "why": "The start frame's hand had four fingers; a new start is being made.",
+      "add": "",
+      "wait": true,
+      "takes": 2,
+      "length": 8,
+      "startOnly": true
+    }
+  }
+}

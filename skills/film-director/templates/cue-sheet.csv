@@ -1,0 +1,3 @@
+shot,start_timecode,end_timecode,start_frame,end_frame,provenance,label,label_where,tool,prompt_file,references,people,consent_records,note
+02,00:00:04.000,00:00:09.000,96,216,reconstruction,Reconstruction · AI-generated,screen,<video model and version>,09-takes/flow/prompts/02.md,07-sheets/out/cast/P1.png; 08-frames/out/current/02-start.png,P1,04-archive/consent/P1.md,
+04,00:00:14.000,00:00:18.000,336,432,generated-broll,AI-generated images,credits,<video model and version>,09-takes/flow/prompts/04.md,08-frames/out/current/04-start.png,,,

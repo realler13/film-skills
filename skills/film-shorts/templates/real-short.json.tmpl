@@ -1,0 +1,53 @@
+{
+  "note": "One real-footage Short (Branch C): the edit as data. Hand-kept by Claude from the director's picks. Times are seconds of the recording, frame 0 = sample 0; scripts/punch_in.py rounds them to frames. ranges are in play order; in and out come from scripts/cut_on_silence.py (waveform pauses plus padding), never from transcript times alone. A key holds from 'at' (seconds into its range) to the next key. zoom 1.0 is the widest crop of the output's shape; nothing may exceed punchInMax. This file is also the 'source time ranges' record: kept as 14-shorts/<id>.edit.json while the export goes to 14-shorts/out/. Paths are relative to the repository root (run punch_in.py's commands from there); the recordings sit in 14-shorts/media/ and are never changed.",
+  "id": "rf-01-slug",
+  "source": "real",
+  "format": "talking-head-punch-in",
+  "status": "plan",
+  "recordings": {
+    "cam": {
+      "file": "14-shorts/media/YYYY-MM-DD-recording.mp4",
+      "sha256": "<hash of the recording as received>",
+      "width": 3840,
+      "height": 2160,
+      "fps": 30,
+      "consent": "the director's own recording, made for this purpose (date)",
+      "notes": "notifications off; nothing personal in frame; checked first and last frame"
+    }
+  },
+  "lengthRange": [20, 60],
+  "lengthNote": "agreed per format in FORMATS.md; a cut is never shortened just to hit a runtime",
+  "punchInMax": 1.12,
+  "punchInNote": "agreed with the director before the first cut, for example 'no tighter than the shoulders'; corrections come as numbers ('zoom out by 20%') and are written back here",
+  "horizontal": true,
+  "fade": 0.01,
+  "hook": "the hook the director picked from the candidate list (its number and words)",
+  "ranges": [
+    {
+      "rec": "cam",
+      "in": 12.233,
+      "out": 19.4,
+      "why": "hook 3, the director's pick",
+      "keys": [
+        { "at": 0.0, "zoom": 1.0, "cx": 0.5, "cy": 0.45 },
+        { "at": 4.1, "zoom": 1.1, "cx": 0.52, "cy": 0.4, "why": "the key word", "h": { "zoom": 1.05, "cy": 0.45 } }
+      ]
+    },
+    {
+      "rec": "cam",
+      "in": 64.8,
+      "out": 71.267,
+      "why": "the answer",
+      "keys": [
+        { "at": 0.0, "zoom": 1.05, "cx": 0.5, "cy": 0.42 }
+      ]
+    }
+  ],
+  "captions": "none | speech-timed, off faces (a choice per format, recorded in FORMATS.md)",
+  "hide": "film-graphics hide.json rows for a teaser with bleep and bar, or none",
+  "outputs": {
+    "vertical": { "w": 1080, "h": 1920, "file": "14-shorts/out/<slug>-short-01-rf-01-slug-9x16-v01.mp4" },
+    "horizontal": { "w": 1920, "h": 1080, "file": "14-shorts/out/<slug>-short-01-rf-01-slug-16x9-v01.mp4" }
+  },
+  "sample": "the first 10 s rendered and shown to the director before the full set"
+}

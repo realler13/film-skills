@@ -1,0 +1,39 @@
+# Shot list brief · {{TITLE}}
+
+<!-- template: replace every angle-bracket part, then delete this line. -->
+
+Writer: <Codex or Claude>, <date>. Lives at `06-production/SHOT-LIST-BRIEF.md`; the brief Claude writes
+`06-production/SHOT-LIST.md` from. A self-contained copy of this brief, the master, `01-song/SONG.md`, the working
+treatment, `05-research/RESEARCH.md` and `03-review/analysis/` is built on demand as
+`checkpoints/handoff-<to>-YYYYMMDD/` (git-ignored, never edited after), so the brief can be handed to another model
+on its own.
+
+Write the complete production shot list for this film. Read `03-review/treatment-v<NN>.md` (the working
+treatment), `01-song/SONG.md` (draft <NN>), `03-review/analysis/CUES.md` and `03-review/analysis/<suno-export>.json`.
+Listen to the master, `01-song/media/{{SLUG}}-<round>-<take>.wav`. If you cannot audition audio, use the supplied
+timings and list the listening checks you could not make. Save the result as `06-production/SHOT-LIST.md`, in the
+shape of its template; write nothing outside `06-production/`.
+
+## Start with the recording
+
+Treat the WAV as unchangeable and start picture on sample zero. Plan at {{STILL_W}}x{{STILL_H}}, {{FPS}} fps
+constant, <frames> frames, exclusive OUTs. The treatment's times were written before the master: keep its story and
+reshape its durations to this performance. Read the measured vocal landmarks first. Repeated words get a fresh
+picture beat each time. Mark guesses about rests as listening checks. Account for the opening before the first
+word and the whole tail after the last. Record timing departures from the treatment in a short note.
+
+## Tell the story on mute
+
+<Who may sing or speak on screen. What the audience must understand, and by which frame. The references and what
+each lends. The rules the picture keeps (weather, season, blank screens drawn in post).>
+
+## Deliver an edit and a shoot plan
+
+1. A short sequence map: the frame at which the audience understands each story beat.
+2. One row per shot: stable ID in steps of ten, frame IN, exclusive OUT, master timecode, duration, the musical or
+   lyric cue, location and medium, framing and camera movement, the visible action from first to last frame, the
+   cut motivation, the setup. Mark repeats of a camera setup.
+3. An asset and setup table: for each setup its shots, characters, continuity, plates or mattes, safe handles,
+   reuse; asset groups; the early tests for the riskiest effect.
+4. Verification: run `check_shot_list.py` and paste its report. Distinguish measured timing (`[W]`) from Suno's
+   estimates (`[S]`) and from editorial choices.

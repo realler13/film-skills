@@ -1,0 +1,1 @@
+Run film work with several AI agents safely: patterns, model choice, hand-offs, render slots, resume notes. Use for "run this with agents".

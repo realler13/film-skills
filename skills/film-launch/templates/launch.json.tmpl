@@ -1,0 +1,34 @@
+{
+  "_about": "Data for scripts/make_launch_page.py: a batch page (a set of Shorts, a campaign); the film's release page is film-publish. Keep this file in the stage's pages/ folder (14-shorts/pages/launch.json for a set of Shorts, 13-final/pages/launch.json for the film); the page is written beside it as index.html. Paths are relative to this file. A text may be given inline (title, description, hashtags, tags) or as a file (titleFile, descriptionFile, tagsFile). limits: characters allowed for the title and the description on that platform, re-checked on the day. superseded: true moves a card to the collapsed list at the bottom.",
+  "title": "<Film Title> · launch",
+  "note": "Everything is in this folder. Nothing here plays by itself.",
+  "limits": {"title": 100, "description": 5000, "tags": 500},
+  "forbid": ["[LINK]", "[YOUTUBE LINK]"],
+  "schedule": [
+    {"when": "Mon 09:00", "what": "the full film", "where": "YouTube"},
+    {"when": "Mon 09:30", "what": "the post with the carousel", "where": "LinkedIn"}
+  ],
+  "videos": [
+    {
+      "id": "film",
+      "label": "The film",
+      "platform": "YouTube",
+      "file": "../master/out/the-film-4k-upload-v01.mp4",
+      "cover": "../launch/out/thumbnails/thumbnail-A.jpg",
+      "titleFile": "../launch/youtube/TITLE.txt",
+      "descriptionFile": "../launch/youtube/DESCRIPTION.txt",
+      "tagsFile": "../launch/youtube/TAGS.txt",
+      "note": "captions: ../master/out/the-film.en.vtt"
+    },
+    {
+      "id": "short-01",
+      "label": "Short 1 · the premise",
+      "platform": "Shorts",
+      "file": "../../14-shorts/out/the-film-short-01-premise-9x16-v01.mp4",
+      "cover": "../../14-shorts/out/the-film-short-01-premise-9x16-v01.png",
+      "title": "<under 100 characters>",
+      "description": "<two or three lines>\n\nFull video: https://example.com/watch\n\n#tag #tag #tag",
+      "superseded": false
+    }
+  ]
+}

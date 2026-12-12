@@ -1,0 +1,45 @@
+{
+  "_about": "The project's take verdicts (09-takes/verdicts.json): one entry per take on disk, keyed by its name in takes.json. Written only by film-takes (merged from each round's review; a later round replaces an entry and keeps the old one under history). Windows are the clean seconds of the take, in its own time, [in, out) with out exclusive; never the first two frames. film-conform's cut build runs scripts/check_windows.py and stops when a segment reaches outside them. Verdicts: USE (clean), PART (clean only inside its windows), ALT (a usable alternate), FAIL (no window). A hand or prop fault is never 'fine for video': the window ends before it, and with no window left the take is FAIL and its clip goes on the regen list. Delete every _about and _note key.",
+  "standard": "Every take read as frames at full size; bad hands, extra limbs, broken props, wrong lettering or a mouth moving where the film has no singing end the window. 'Fine for video' is not a verdict.",
+  "takes": {
+    "S030-t01": {
+      "shot": "S030",
+      "verdict": "FAIL",
+      "windows": [],
+      "seconds": 8.04,
+      "why": "The cap lettering is garbled in every frame (about 30 px wide in this framing); the band freezes upright 4.0-6.0 s.",
+      "faults": [
+        {"what": "cap lettering garbled", "seconds": [0.0, 8.04], "kind": "lettering", "redo": true}
+      ],
+      "checkedBy": "frame check at 4 fps, full size, plus crops of every reported fault",
+      "round": 3,
+      "date": "YYYY-MM-DD"
+    },
+    "S040-t02": {
+      "shot": "S040",
+      "verdict": "PART",
+      "windows": [[0.25, 2.5], [3.25, 7.9]],
+      "seconds": 8.04,
+      "why": "Clean to 2.5 s. At 2.75-3.0 s the mic cable runs into his hip and jumps hands. Clean again after the landing.",
+      "faults": [
+        {"what": "cable passes through the hip and changes hands", "seconds": [2.5, 3.25], "kind": "props", "redo": false}
+      ],
+      "checkedBy": "frame check at 4 fps, full size",
+      "round": 3,
+      "date": "YYYY-MM-DD",
+      "_note": "A fault inside a kept take that is not cut around is the director's call, listed with its cost; it is not on the regen list."
+    },
+    "S050-t03": {
+      "shot": "S050",
+      "verdict": "USE",
+      "windows": [[0.25, 6.6]],
+      "seconds": 8.04,
+      "why": "No fault; lettering correct throughout. Lips parted and held from 6.75 s (kept out).",
+      "faults": [],
+      "checkedBy": "frame check at 4 fps, full size",
+      "round": 3,
+      "date": "YYYY-MM-DD",
+      "history": []
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+ "note": "Kept in the film as src/vfx/data/dialogue.json (film-project layout). Spoken lines and significant sounds for the caption track, on the film clock (zero-based frames at 24 fps, out exclusive). speaker is a name, or null for a bracketed sound description. scripts/make_vtt.mjs merges these with the cards file; a sound description that overlaps other cues becomes an extra first line on them, so the track never overlaps. Every cue's note says what it rests on. This example is invented.",
+ "fps": 24,
+ "filmFrames": 480,
+ "cues": [
+  {"in": 0, "out": 48, "speaker": null, "text": "[Rain on a window]",
+   "note": "Heard from the first frame; the level drops under the voice at 48."},
+  {"in": 240, "out": 330, "speaker": "Interviewer", "text": "When did you first see the house?",
+   "note": "Interview recording, source id in the sources log, 00:12:31.2 to 00:12:34.9; words checked against the transcript by ear."},
+  {"in": 330, "out": 430, "speaker": "The subject", "text": "In the spring. The door was already open.",
+   "note": "Same recording, 00:12:35.4 to 00:12:39.5. Use the name the person has agreed to be shown under; 'The subject' is a placeholder."},
+  {"in": 430, "out": 470, "speaker": null, "text": "[A door closes]",
+   "note": "Sound effect added in the mix; onset 430.3 measured on the film's audio."}
+ ]
+}

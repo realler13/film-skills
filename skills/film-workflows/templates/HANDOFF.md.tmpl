@@ -1,0 +1,59 @@
+# Handoff: where the work stands
+
+Updated {{DATE}} by <who or which model>. Read `AGENTS.md` first (the folder rule and the visual-check rule), then
+`CLAUDE.md`. This file sits at the project root and says what is in flight and what comes next, so another session
+or another model can pick the work up after a limit, a crash or a night. Keep it factual and short; update it at
+each milestone; remove it when the work is finished and documented.
+
+## Goal
+
+<What was asked, in the director's own words, quoted. Then the outcomes wanted, numbered.>
+
+## Found so far
+
+<Facts already measured or seen, with shot ids and frame numbers, so nobody derives them again.>
+
+## Decisions
+
+<Dated. What was decided and by whom. Put here what the next session needs in order to act.>
+
+## Done
+
+<Dated entries, newest last. Each says what changed, which file holds the result, which checkpoint folder was made
+before it, and under which name the previous version was kept.>
+
+## In flight
+
+| Job | Run id or job id | Script or command | Started | Results land in | State |
+|---|---|---|---|---|---|
+| <name> | <workflow run id> | <path of the saved script> | <date, time> | <path> | <running / stage n of m / stopped at ...> |
+
+To resume a workflow: relaunch its script with its run id; finished agents are cached. Add a resume note for the
+remaining agents saying what changed since (the skill `film-workflows`, `templates/resume-note.md`).
+Paid jobs: the job id is recorded beside its inputs at <path>; a restart adopts the queued job, it does not submit
+again.
+
+Held for the job: <the sleep inhibitor, pid file at <path>; release it with `keep_awake.sh stop` when done>.
+
+## Next
+
+<In order. The first line is what to do first.>
+
+## For the director
+
+<Open questions, numbered. Each: the question, what it blocks, the default that will be used if the work can be
+undone, or "waiting". Possible legal, brand or likeness issues are listed here, not decided.>
+
+## Scratch material (outside the project, may be cleared)
+
+`{{SCRATCH}}`: <what is there, folder by folder>. Anything worth keeping is copied into its stage folder in the
+project layout before the session ends.
+
+## House rules for whoever continues
+
+- Spend nothing without a yes for that batch. Open nothing that plays unless asked.
+- Heavy commands under a memory cap; frames one at a time; scratch on disk.
+- New outputs get new names; write beside a file and rename; checkpoint before a risky change.
+- Work inside the project layout (`AGENTS.md`, `LAYOUT.md`); never create a top-level folder; run `check_layout.py`
+  before reporting done.
+- Print no key or token; copy no key file into a checkpoint.

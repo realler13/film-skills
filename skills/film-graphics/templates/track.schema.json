@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A track: per-frame coordinates measured from the delivered picture",
+  "description": "Written only by a tracking tool (scripts/track.py writes the box form). One sample per film frame from filmIn to filmOut - 1, no gaps, in the pixels of `space`. Frames are zero-based film frames; filmOut is exclusive. Never edit by hand: change the keys and run the tool. A quad or point tracker of your own should write the same header fields and one of `quads` or `points` instead of `boxes`.",
+  "type": "object",
+  "required": ["id", "filmIn", "filmOut", "space"],
+  "oneOf": [{"required": ["boxes"]}, {"required": ["quads"]}, {"required": ["points"]}],
+  "properties": {
+    "id": {"type": "string", "description": "The file's name without .json, for example s07-wheel"},
+    "kind": {"enum": ["box", "quad", "point"], "description": "Optional; implied by which array is present"},
+    "shot": {"type": "string", "description": "Optional: the shot the range lies in"},
+    "filmIn": {"type": "integer", "minimum": 0},
+    "filmOut": {"type": "integer", "minimum": 1, "description": "Exclusive"},
+    "space": {"type": "array", "prefixItems": [{"type": "integer"}, {"type": "integer"}], "minItems": 2, "maxItems": 2, "description": "[width, height] of the picture the track was measured on"},
+    "mode": {"enum": ["flow", "lerp"]},
+    "keys": {"type": "array", "description": "The key boxes as given", "items": {"type": "object", "required": ["f", "box"], "properties": {"f": {"type": "integer"}, "box": {"$ref": "#/$defs/box"}}}},
+    "repeats": {"type": "integer", "description": "How many frames of the range repeat the frame before (and hold its sample)"},
+    "boxes": {"type": "array", "items": {"$ref": "#/$defs/box"}, "description": "One [x, y, w, h] per frame: top-left corner and size"},
+    "quads": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 8, "maxItems": 8}, "description": "One [x0,y0, x1,y1, x2,y2, x3,y3] per frame: top-left, top-right, bottom-right, bottom-left of the surface as seen"},
+    "points": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}, "description": "One [x, y] per frame"},
+    "hex": {"type": "array", "items": {"type": "string", "pattern": "^#[0-9a-f]{6}$"}, "description": "Optional (--colour): the colour read inside the box on each frame"},
+    "colour": {"enum": ["vivid", "mean"]},
+    "events": {"type": "object", "description": "Gesture frames read off the picture, as film frames: {\"contact\": [509], \"lift\": [518]}", "additionalProperties": {"type": "array", "items": {"type": "integer"}}},
+    "note": {"type": "string", "description": "What exactly was measured: which edge the box sits on, what the events mean"},
+    "plate": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "Hash of the frames the track was measured on; check_tracks.mjs --frames recomputes it"},
+    "make": {"type": "string", "description": "The command that writes this file again"}
+  },
+  "$defs": {"box": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4}},
+  "examples": [
+    {"id": "s07-wheel", "filmIn": 681, "filmOut": 683, "space": [1280, 720], "mode": "flow",
+     "keys": [{"f": 681, "box": [914.3, 407.9, 263.1, 302.6]}], "repeats": 0,
+     "boxes": [[914.3, 407.9, 263.1, 302.6], [911.0, 407.5, 263.4, 302.9]], "hex": ["#c8743a", "#c8743a"],
+     "plate": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "make": "uv run --script track.py s07-wheel --frames 11-cut/out/base-v01-frames --in 681 --out 683 --key 681:914.3,407.9,263.1,302.6 --colour vivid"}
+  ]
+}

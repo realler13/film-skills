@@ -1,0 +1,177 @@
+<!doctype html>
+<!-- film-blockout viewer: the interactive viewer and the headless modes (mode=plan, guide, card) that render.mjs screenshots. Served by render.mjs. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blockout Viewer</title>
+<style>
+  :root { --bg: #f4f1ea; --ink: #1d2326; --muted: #6b6455; --line: #d9d3c4; --card: #fffdf8; --accent: #b8312f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 "DejaVu Sans", Arial, sans-serif; }
+  header { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0 12px 0 0; }
+  select, button { font: inherit; padding: 4px 8px; }
+  main.app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; padding: 16px; }
+  #plan svg { width: 100%; height: auto; border: 1px solid var(--line); background: #faf8f2; }
+  #view canvas { width: 100%; height: auto; display: block; background: #30353a; }
+  .words { background: var(--card); border: 1px solid var(--line); padding: 10px 12px; margin-top: 10px; font-size: 13px; }
+  .words li { margin: 2px 0; }
+  .shotinfo { font-size: 13px; color: var(--muted); margin: 6px 0; }
+  .decision { color: var(--accent); }
+  #legend table { border-collapse: collapse; font-size: 12px; width: 100%; margin-top: 10px; }
+  #legend td { border-top: 1px solid var(--line); padding: 3px 6px; vertical-align: top; }
+  .stack { position: relative; }
+  .stack canvas.overlay { position: absolute; inset: 0; pointer-events: none; background: transparent; }
+  @media (max-width: 900px) { main.app { grid-template-columns: 1fr; } }
+  /* headless modes */
+  body.bare { background: #faf8f2; }
+  body.bare header { display: none; }
+  #card { display: none; width: 1700px; background: #faf8f2; padding: 14px; }
+  #card .row { display: flex; gap: 14px; align-items: flex-start; }
+  #card .title { font-size: 18px; margin: 0 0 8px; }
+  #card .brief { font-size: 13px; color: #333; margin: 0 0 8px; max-width: 1660px; }
+  #card ul { margin: 8px 0 0; padding-left: 18px; font-size: 12.5px; columns: 2; column-gap: 28px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Blockout</h1>
+  <label>Location <select id="setSel"></select></label>
+  <label>Shot <select id="shotSel"><option value="">all cameras</option></select></label>
+  <label><input type="checkbox" id="marks"> mark hands (R red, L blue) and labels</label>
+</header>
+<main class="app" id="app">
+  <section><div id="plan"></div><div id="legend"></div></section>
+  <section>
+    <div class="stack" id="view"><canvas id="cv" width="1280" height="720"></canvas><canvas id="ov" class="overlay" width="1280" height="720"></canvas></div>
+    <div class="shotinfo" id="info"></div>
+    <ol class="words" id="words"></ol>
+  </section>
+</main>
+<div id="card"></div>
+<script type="module">
+import { prepare, planSVG, renderShot, layout, wordsFor, legendRows, personParts, dirOf } from './blockout.js';
+import * as THREE from './vendor/three-0.187.0/three.module.js';
+
+const q = new URLSearchParams(location.search);
+const mode = q.get('mode') || 'app';
+let SETS = (q.get('sets') || '').split(',').filter(Boolean);
+const esc = (t) => String(t ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+async function load(name) {
+  // render.mjs serves each location merged (geometry plus cameras) at /scene/<L##>.json
+  const r = await fetch(`../scene/${encodeURIComponent(name)}.json`, { cache: 'no-store' });
+  if (!r.ok) throw new Error('cannot load scene ' + name);
+  return r.json();
+}
+
+function drawOverlay(ov, s, cam, w, h) {
+  const ctx = ov.getContext('2d');
+  ov.width = w; ov.height = h;
+  ctx.clearRect(0, 0, w, h);
+  ctx.font = `${Math.round(h / 34)}px DejaVu Sans, Arial`;
+  ctx.lineWidth = 4;
+  const proj = (p) => { const v = new THREE.Vector3(...p).project(cam); return [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h, v.z]; };
+  for (const p of s.people) {
+    const parts = personParts(p);
+    const yaw = (p.facing || 0) * Math.PI / 180;
+    const toWorld = ([lx, ly, lz]) => [p.feet[0] + lx * Math.cos(yaw) + ly * Math.sin(yaw), p.feet[1] - lx * Math.sin(yaw) + ly * Math.cos(yaw), lz + (p.z || 0)];
+    for (const part of parts) if (part.hand) {
+      const [x, y, z] = proj(toWorld(part.seg[1]));
+      if (z > 1 || z < -1) continue;
+      ctx.fillStyle = part.hand === 1 ? '#ff6b57' : '#5aa9ff';
+      ctx.strokeStyle = '#000';
+      const t = part.hand === 1 ? 'R' : 'L';
+      ctx.strokeText(t, x + 6, y - 6); ctx.fillText(t, x + 6, y - 6);
+    }
+    const head = parts.find((x) => x.head);
+    if (head) {
+      const [x, y, z] = proj(toWorld([head.head[0], head.head[1], head.head[2] + head.r * 2.2]));
+      if (z <= 1 && z >= -1) { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.textAlign = 'center'; ctx.strokeText(p.tag || p.id, x, y); ctx.fillText(p.tag || p.id, x, y); ctx.textAlign = 'start'; }
+    }
+  }
+}
+
+function shotInfoHTML(sh) {
+  return `<b>${esc(sh.id)}</b> · setup ${esc(sh.setup || '-')} · ${esc(sh.brief || '')}${sh.notes ? `<br>${esc(sh.notes)}` : ''}${sh.decision ? `<br><span class="decision">Director: ${esc(sh.decision)}</span>` : ''}`;
+}
+
+async function headless() {
+  document.body.classList.add('bare');
+  document.getElementById('app').style.display = 'none';
+  const scene = await load(q.get('scene'));
+  const shotId = q.get('shot');
+  const w = +(q.get('w') || 1280), h = +(q.get('h') || 720);
+  if (mode === 'plan') {
+    const s = prepare(scene);
+    const div = document.createElement('div'); div.id = 'shot-plan'; div.style.cssText = 'display:inline-block;background:#faf8f2;padding:8px';
+    const rows = legendRows(s).map((r) => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+    div.innerHTML = `<div style="display:flex;gap:12px;align-items:flex-start">${planSVG(s, { width: +(q.get('pw') || 1100) })}<table style="font-size:11.5px;border-collapse:collapse;max-width:560px">${rows}</table></div>`;
+    document.body.appendChild(div);
+  } else {
+    const s = prepare(scene, shotId);
+    const canvas = document.createElement('canvas'); canvas.id = 'guide'; canvas.width = w; canvas.height = h;
+    const { cam } = renderShot(canvas, s, w, h, { markHands: mode === 'card' });
+    const L = layout(s, cam);
+    window.__layout = { ...L, words: wordsFor(s, L), brief: s.shot.brief, notes: s.shot.notes || '', decision: s.shot.decision || '', setup: s.shot.setup || '' };
+    if (mode === 'guide') { document.body.style.margin = '0'; document.body.appendChild(canvas); }
+    else {
+      const card = document.getElementById('card'); card.style.display = 'block';
+      const gw = 1040, gh = Math.round(gw * h / w);
+      card.innerHTML = `<p class="title"><b>${esc(s.set)} · ${esc(s.shot.id)}</b> · setup ${esc(s.shot.setup || '-')} · ${s.shot.camera.focal} mm · camera x ${s.shot.camera.pos[0]}, y ${s.shot.camera.pos[1]}, h ${s.shot.camera.pos[2]} m</p>
+        <p class="brief">${esc(s.shot.brief || '')}</p>
+        <div class="row"><div id="cplan" style="width:620px"></div><div class="stack" style="width:${gw}px;height:${gh}px" id="cview"></div></div>
+        ${s.shot.decision ? `<p class="brief" style="color:#b8312f;margin-top:8px">Director: ${esc(s.shot.decision)}</p>` : ''}
+        <ul>${window.__layout.words.slice(0, 18).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+      document.getElementById('cplan').innerHTML = planSVG(s, { shots: [s.shot], people: s.people, single: true, width: 620, color: '#c0392b' });
+      document.querySelector('#cplan svg').style.width = '620px';
+      const cv = document.getElementById('cview');
+      canvas.style.cssText = `width:${gw}px;height:${gh}px;display:block`;
+      cv.appendChild(canvas);
+      const ov = document.createElement('canvas'); ov.className = 'overlay'; ov.style.cssText = `width:${gw}px;height:${gh}px`;
+      cv.appendChild(ov);
+      drawOverlay(ov, s, cam, w, h);
+    }
+  }
+  await document.fonts.ready;
+  window.__ready = true;
+}
+
+let current = null, renderer = null;
+async function app() {
+  const setSel = document.getElementById('setSel'), shotSel = document.getElementById('shotSel'), marks = document.getElementById('marks');
+  if (!SETS.length) SETS = await (await fetch('../scene/index.json', { cache: 'no-store' })).json();
+  setSel.innerHTML = SETS.map((n) => `<option>${esc(n)}</option>`).join('');
+  if (q.get('scene')) setSel.value = q.get('scene');
+  async function pickSet() {
+    current = await load(setSel.value);
+    shotSel.innerHTML = '<option value="">all cameras</option>' + current.shots.map((x) => `<option>${esc(x.id)}</option>`).join('');
+    if (q.get('shot') && current.shots.some((x) => x.id === q.get('shot'))) shotSel.value = q.get('shot');
+    draw();
+  }
+  function draw() {
+    const id = shotSel.value || current.shots[0].id;
+    const sAll = prepare(current);
+    const s = prepare(current, id);
+    document.getElementById('plan').innerHTML = shotSel.value ? planSVG(s, { shots: [s.shot], people: s.people, single: true, width: 900, color: '#c0392b' }) : planSVG(sAll, { width: 900 });
+    document.getElementById('legend').innerHTML = '<table>' + legendRows(sAll).map((r) => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('') + '</table>';
+    // click a camera label in the all-cameras plan to pick it
+    document.querySelectorAll('#plan text').forEach((t) => { const m = current.shots.find((x) => x.id === t.textContent); if (m) { t.style.cursor = 'pointer'; t.onclick = () => { shotSel.value = m.id; draw(); }; } });
+    const cv = document.getElementById('cv');
+    const fresh = cv.cloneNode(); cv.replaceWith(fresh);
+    const { cam } = renderShot(fresh, s, 1280, 720, { markHands: marks.checked });
+    const ov = document.getElementById('ov');
+    if (marks.checked) drawOverlay(ov, s, cam, 1280, 720); else ov.getContext('2d').clearRect(0, 0, ov.width, ov.height);
+    const L = layout(s, cam);
+    document.getElementById('info').innerHTML = shotInfoHTML(s.shot) + (shotSel.value ? '' : '<br><i>Showing the first shot; pick one to see its plan cone.</i>');
+    document.getElementById('words').innerHTML = wordsFor(s, L).map((t) => `<li>${esc(t)}</li>`).join('');
+  }
+  setSel.onchange = pickSet; shotSel.onchange = draw; marks.onchange = draw;
+  await pickSet();
+}
+
+(mode === 'app' ? app() : headless()).catch((e) => { document.body.insertAdjacentHTML('beforeend', `<pre style="color:#b00">${esc(e.stack || e)}</pre>`); window.__error = String(e.stack || e); });
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "_about": "The selects file (11-cut/selects.json; edit decisions): which frames of which take fill each shot. Hand-edited. CLOCK: inFrame and outFrame are SOURCE frames of the take, zero-based, at the take's own frame rate, outFrame exclusive. frames is the length on the film's timeline in film frames at {{FPS}} fps. Speed is derived, never typed: ((outFrame - inFrame) / take fps) / (frames / film fps). The segments of a shot play in order and must add up to the shot's length in the shots file. crop is [x, y, w, h] in source pixels and must have the plate's shape. Timing (where a shot starts) lives only in the shots file. Conform with: conform_take.py --selects THIS --takes 09-takes/<supplier>/out --plates 11-cut/out/plates --shots 06-production/shots.json [--shot ID] [--dry-run]",
+  "fps": {{FPS}},
+  "width": {{WIDTH}},
+  "height": {{HEIGHT}},
+  "sources": "09-takes/flow/out",
+  "outFramesExclusive": true,
+  "shots": {
+    "01": {
+      "onScreen": "One sentence a reviewer can check against the picture.",
+      "cutCue": "what the cut lands on: a drum hit, a word, a breath",
+      "note": "Why this window. What it avoids (source 15-27: the hand wobbles). Speed 1.0.",
+      "segments": [
+        {"file": "take-name-as-downloaded.mp4", "inFrame": 12, "outFrame": 108, "frames": 96}
+      ]
+    },
+    "02": {
+      "onScreen": "She looks up, then the hand reaches the lamp: two takes, one internal cut.",
+      "cutCue": "the internal cut lands on the snare",
+      "note": "Segment 1 is 57 source frames in 61 film frames: 0.934x, 4 repeated frames, accepted by the director on DATE. Segment 2 is cropped to hide a fault at the left edge; softer (1072x603 scaled up).",
+      "segments": [
+        {"file": "take-a.mp4", "inFrame": 0, "outFrame": 57, "frames": 61},
+        {"file": "take-b.mp4", "inFrame": 30, "outFrame": 89, "frames": 59, "crop": [104, 58, 1072, 603]}
+      ]
+    },
+    "04": {
+      "onScreen": "Rain on the window; the take stopped moving, so it continues into a second take.",
+      "note": "Derived source. Rebuild: join_takes.py 09-takes/flow/out/04-joined.mp4 --a 09-takes/flow/out/take-c.mp4 2 108 --b 09-takes/flow/out/take-d.mp4 0 60 --dissolve 6 (film-motion). take-d was generated from frame 107 of take-c, extracted unchanged.",
+      "segments": [
+        {"file": "04-joined.mp4", "inFrame": 0, "outFrame": 96, "frames": 96}
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+ "_about": "Starter cameras for one location (film-blockout, schema film-blockout-cameras/1). Copy to 06-production/blockouts/L##/cameras.json. One entry per shot id from shot-inputs.json (a variant adds a suffix: S010-ALT). 'brief' is the row's camera and action line; 'notes' says what the blockout shows and why the camera is there; 'decision' is the question the director must answer before the still. apply_review.py adds 'review' and 'history'; never write those by hand. Delete this key when filled.",
+ "schema": "film-blockout-cameras/1",
+ "location": "L00",
+ "shots": [
+  {
+   "id": "S010",
+   "setup": "SU01",
+   "camGroup": "SU01",
+   "brief": "MS, eye level: she stands at the desk and turns to the window.",
+   "notes": "Camera in the south-west corner beside the door at 1.55 m, 28 mm, looking north-east: desk at picture centre, the window at picture right, she stands clear of the chair.",
+   "decision": "Keep the window at picture right, or move the camera east to lose it?",
+   "camera": {"pos": [0.5, 0.5, 1.55], "target": [3.0, 3.0, 1.2], "focal": 28, "roll": 0},
+   "props": {},
+   "people": [
+    {"id": "C01", "tag": "C01", "label": "the lead", "h": 1.62, "shoulders": 0.37, "feet": [1.7, 2.7], "facing": 90, "pose": "stand", "arms": {"R": "down", "L": "hold"}, "headTurn": 20}
+   ]
+  }
+ ]
+}
