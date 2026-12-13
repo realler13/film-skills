@@ -1,46 +1,29 @@
-# Cheap test {{R}}: {{SONG_TITLE}}, directions {{LIST}}
+# Hook test {{NN}} for {{SONG_TITLE}}
 
-<!-- Saved as 01-song/reviews/HOOK-TEST-r{{R}}.md. One file per test round. The requests themselves are
-     01-song/tasks/suno-brief-r{{R}}-<key>.md (film-ideation's template). -->
+**Recommendation** {{first direction and why}}. **Decision needed** {{C1 text approval and test scope}}.
+Save as `01-song/reviews/HOOK-TEST-rNN.md`.
 
-## The spend (asked before anything is generated)
+## Before generation
 
-> "Test: one plain-text request per direction, {{N}} directions, 2 takes each, about {{C}} credits per request
-> at the rate in DECISIONS.md ({{date}}): {{TOTAL}} credits for {{2N}} takes. Downloads to measure the takes that
-> pass: about 1 credit each, asked again then. Go? Default: Direction {{first}} only."
+- Proposed scope {{one full song request for each approved direction}}. Default to the first only.
+  A full song from a plain-text request, never Suno Extend or a Cover of a fragment (the director,
+  4 Dec 2026: Suno does not grow fragments).
+- Record {{current quote and source, date, expected outputs if known, total and eligible balance}}.
+  An unknown rate or unavailable allowance leaves the job on hold. Apply SKILL.md §7.
+- Record {{dated answer and approved scope}}. Silence leaves the request unsent.
 
-- Director's answer, verbatim and dated: {{ANSWER}} (copied into `DECISIONS.md`). Silence never approves.
-- Each request is a full song written and generated from scratch. No Extend and no Cover of an earlier take or
-  fragment: Suno does not grow songs well (the director, 4 Dec 2026).
-- Before sending: `scripts/hook_lint.py --request <file> --title "<title>"` shows no FAIL; each WARN is read
-  and kept on purpose or fixed.
+## Director's first 45 seconds on the listening page
 
-## Listening: the first 45 seconds only
+Add a row per returned take. Use aligned lyrics [S] to cue the director. Only the listener
+answers. Stop at the first no and mark remaining answers untested. Leave endings for full review.
 
-The director listens to the first 45 seconds of each take and answers four questions. **Reject on the first no.**
-Verses after 0:45 and endings are not judged at this stage. Claude fills the [S] column from the song service's
-aligned lyrics, so the director knows where to listen; it does not answer the questions for him.
-
-| Take | Title sung by 0:10? | Chorus clearly higher than the verse? | Something answers the title? | Can you hum it back after one listen? | First title line [S] | Result |
+| Take | Title sung by 0:10? | Chorus clearly higher? | Title answered? | Can you hum it after one listen? | First title [S] | Result |
 |---|---|---|---|---|---|---|
-| D{{n}} take 1 | | | | | | |
-| D{{n}} take 2 | | | | | | |
-
-## Measuring the takes that passed
-
-Only after a second yes for the downloads. Stems with `film-takes/scripts/separate_stems.sh`; profile with
-`scripts/vocal_profile.py`, the reference first, first verse and first chorus spans.
-
-| Take | Verse median | Chorus median | Lift (pass at 7 st or more) | Band spread | Voice in |
-|---|---|---|---|---|---|
-| | | | | | |
+| {{ID}} | | | | | | |
 
 ## Decision
 
-- A direction that fails only on its answering voice (a robot, a bored spoken line) is fixed in the edit, not
-  with another round.
-- If no take passes, the next lever is the title itself: a shorter sung hook, the full sentence kept for one line
-  per chorus. That is the director's decision.
-- The fallback take: {{which}}, kept until a new take beats it by ear.
-- The director's pick, verbatim and dated: {{PICK}}. The pick then goes to `film-ideation` (listening page, the
-  ear pick at C2, the WAV, intake).
+- Reject a failed hook. If only the *sound* of an existing answer fails, propose an edit to that voice.
+- If none works, ask whether to shorten the sung title and keep the full sentence once per chorus.
+- Record {{fallback, director's dated pick or hold, approved master and any edits}}.
+- For the available pick, log {{verse and chorus medians, lift, band spread, voice entry or unknown}}.

@@ -1,11 +1,11 @@
-#!/usr/bin/env -S uv run --script
+#!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
 # dependencies = ["faster-whisper", "numpy"]
 # ///
 """Line and word times of sung or spoken words, measured on a vocal stem.
 
-  uv run --script word_times.py VOCALS.wav LYRICS OUT.json [--fps 24] [--fixes line-fixes.json]
+  python3 word_times.py VOCALS.wav LYRICS OUT.json [--fps 24] [--fixes line-fixes.json]
 
 In the project layout of film-project: VOCALS from 01-song/out/stems/, LYRICS the sung lines of
 01-song/lyrics.md (as 03-review/analysis/lyrics-lines.txt), OUT 03-review/analysis/words.json and the
@@ -38,7 +38,6 @@ medium, large-v3) for other languages. Needs ffmpeg on PATH.
 Adapted from the "Please Approve" word-clock tool and the Claudia kit's line table (MIT, claudia.gallery).
 """
 import argparse, difflib, json, os, re, subprocess, sys
-import numpy as np
 
 SR = 16000; HOP = 160
 
@@ -62,6 +61,7 @@ def read_lyrics(path):
 
 
 def main():
+    global np
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('stem'); ap.add_argument('lyrics'); ap.add_argument('out')
     ap.add_argument('--fps', type=float, help='also give each onset as a fractional film frame')
@@ -74,6 +74,10 @@ def main():
     ap.add_argument('--voiced-db', type=float, default=20.0, help='voiced = within this many dB of the working level (default 20)')
     ap.add_argument('--window', type=float, default=1.5, help='with line times in LYRICS: how far outside its line a word may be heard (default 1.5 s)')
     o = ap.parse_args()
+    try:
+        import numpy as np
+    except ImportError:
+        ap.error("install numpy and faster-whisper in the python3 environment")
 
     lines = read_lyrics(o.lyrics)
     x = pcm(o.stem)
@@ -105,12 +109,15 @@ def main():
         while 0 < i < n - 1 and voiced[i + step]: i += step
         return i / 100
 
-    from faster_whisper import WhisperModel
+    try:
+        from faster_whisper import WhisperModel
+    except ImportError:
+        ap.error("install faster-whisper in the python3 environment")
     model = WhisperModel(o.model, device='cpu', compute_type='int8', cpu_threads=o.threads)
     segs, _ = model.transcribe(x, language=o.language, word_timestamps=True, vad_filter=False, beam_size=5,
                                condition_on_previous_text=False, initial_prompt=' '.join(l['text'] for l in lines)[:800])
     heard = [(w.start, w.end, norm(w.word)) for s in segs for w in s.words if norm(w.word)]
-    lyric = [(li, tok) for li, l in enumerate(lines) for tok in l['text'].replace('—', ' ').split() if norm(tok)]
+    lyric = [(li, tok) for li, l in enumerate(lines) for tok in l['text'].replace('\u2014', ' ').split() if norm(tok)]
     A, B = [h[2] for h in heard], [norm(t) for _, t in lyric]
     times = [None] * len(lyric)
     for blk in difflib.SequenceMatcher(None, B, A, autojunk=False).get_matching_blocks():

@@ -17,7 +17,7 @@ The package check at G4 folds in film 7's model-book check: every local link and
 and pages resolves, every catalog entry has its article in 06-production/MODEL-BOOK.md and the book is current,
 every set has four wall descriptions, every shot has a card in 06-production/pages/PRODUCTION.html, the shot rows
 match 06-production/SHOT-LIST.md, and the attachment rules hold. From G5 every sheet and wall view exists and
-matches its SHA-256; from G6 every planned first frame exists at the planned size and matches its SHA-256, and
+matches its SHA-256; from G6 every planned first frame exists (size checked for PNG files) and matches its SHA-256, and
 08-frames/picks.json matches its files.
 
 The skills sweep (check_skills.py). At G4, in every variant, 06-production/skills-map.json must be current: every
@@ -54,8 +54,8 @@ attachments.py from its own folder.
 Examples:
   check_gates.py .
   check_gates.py . --require G4 && <generate>
-  check_gates.py . --before-frames H010 H020 H030 && <hand the batch to Codex>
-  check_gates.py ~/films/new-film --record
+  check_gates.py . --before-frames H010 H020 H030  # before issuing the director’s cards
+  check_gates.py new-film --record
 """
 import argparse
 import datetime
@@ -69,6 +69,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True   # read-only runs leave no __pycache__ in the skill folder
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import attachments  # noqa: E402
 import build_model_book  # noqa: E402
@@ -87,17 +88,17 @@ CODE_NAMES = {"G5": "Build brief and data", "G6": "First sequence built and revi
               "G7": "Full build, determinism checked"}
 CHECKPOINT = {f"G{n}": f"C{n}" for n in range(1, 13)}
 OWES = {
-    "C1": "C1: words and treatment approved; then the Suno yes (how many rounds, on what billing) before any song is generated",
+    "C1": "C1: words and treatment approved; confirm the music supplier, rounds and billing before generation",
     "C2": "C2: the take chosen by ear",
     "C3": "C3: scenario, research and the listening checks answered",
     "C4": "C4: the package approved, faces, casting and look decided, and the scope of sheet round 1",
-    "C5": "C5: sheets approved; the scope of the first-frame batches",
+    "C5": "C5: sheets and cameras approved, first-frame scope agreed",
     "C6": "C6: the board of first frames (one review once every frame is done is allowed)",
     "C7": "C7: the take plan and an explicit yes with a number for each credit-billed supplier",
     "C8": "C8: the rough cut",
-    "C9": "C9: notes on each review round, then 'final'",
-    "C10": "C10: the upscale spend (MAX_CREDITS)",
-    "C11": "C11: the final package",
+    "C9": "C9: each review round answered and no remaining notes",
+    "C10": "C10: final cut, native plan and any upscale spend (MAX_CREDITS)",
+    "C11": "C11: the final package and release slot",
     "C12": "C12: the Shorts plan (real footage or generated, formats)",
 }
 FILM7 = [("master seconds", "178.8"), ("shots", "90"), ("active cast sheets", "41"), ("active props", "66"),
@@ -135,14 +136,21 @@ class Ctx:
             s = line.strip()
             if not s.startswith("|") or re.match(r"^\|\s*:?-{2,}", s):
                 continue
-            cells = [c.strip() for c in s.strip("|").split("|")]
+            cells = [c.strip() for c in s[1:].removesuffix("|").split("|")]
             if len(cells) >= 5 and cells[0].lower() != "date":
                 rows.append(cells)
         return rows
 
     def answered(self, pattern):
         rx = re.compile(pattern, re.I)
-        return any(rx.search(r[1]) and r[4] for r in self.rows)
+        # A new request about the same decision can supersede an earlier approval.
+        # Other questions on the same topic may coexist, so check the latest matching row.
+        row = next((r for r in reversed(self.rows) if rx.search(r[1])), None)
+        return bool(row and row[4] and not re.fullmatch(
+            r"[-?. ]+|<[^>]*>|\(?\s*(?:pending|awaiting\b.*|tbd|unanswered)\s*\)?", row[4], re.I))
+
+
+PROVENANCE = ("archive", "interview", "photo-move", "generated-broll", "reconstruction", "graphic")   # as film-director check_provenance.py
 
 
 def sha256(path):
@@ -209,11 +217,31 @@ def c_project(ctx):
     return probs
 
 
-def c_suno_yes(ctx):
+def attr_values(name, html, empty=False):
+    """Values of an HTML attribute in double or single quotes (film-books pages use both)."""
+    q = "*" if empty else "+"
+    return [a or b for a, b in re.findall(rf"""\b{name}=(?:"([^"]{q})"|'([^']{q})')""", html)]
+
+
+def c_spaces(ctx):
+    """The spaces are a section of PRODUCTION.html (film-books builds it there) or a page of their own."""
+    if ctx.p(ctx.k("spacesPage")).is_file():
+        return []
+    try:
+        page = ctx.p(ctx.k("productionPage")).read_text(encoding="utf-8")
+    except OSError:
+        return []   # the missing production page is reported on its own
+    return [] if "spaces" in attr_values("id", page) else [
+        f"no spaces: neither {ctx.k('spacesPage')} nor a section id=spaces in {ctx.k('productionPage')}"]
+
+
+def c_music_yes(ctx):
     if ctx.kind != "sung":
         return []
-    return [] if ctx.answered(r"suno") else [
-        "DECISIONS.md has no answered row about Suno: the yes (rounds, billing) comes before any generation"]
+    supplier = str((ctx.pj.get("song") or {}).get("supplier") or "Suno").strip()
+    if not supplier or not ctx.answered(r"\b" + re.escape(supplier) + r"\b"):
+        return [f"DECISIONS.md needs an answer about {supplier or 'the song supplier'} before the round (scope and billing)"]
+    return []
 
 
 def c_song(ctx):
@@ -333,12 +361,12 @@ def slug(heading):
 def anchors_of(path):
     text = path.read_text(encoding="utf-8", errors="replace")
     if path.suffix == ".html":
-        return set(re.findall(r'\bid="([^"]+)"', text)) | set(re.findall(r'\bname="([^"]+)"', text))
+        return set(attr_values("id", text)) | set(attr_values("name", text))
     out = set()
     for line in text.splitlines():
         if line.startswith("#"):
             out.add(slug(line))
-    out |= set(re.findall(r'\bid="([^"]+)"', text))
+    out |= set(attr_values("id", text))
     return out
 
 
@@ -350,7 +378,7 @@ def c_links(ctx, rels):
             continue
         text = f.read_text(encoding="utf-8", errors="replace")
         if f.suffix == ".html":
-            refs = re.findall(r'\b(?:href|src)="([^"]*)"', text)
+            refs = attr_values("href", text, empty=True) + attr_values("src", text, empty=True)
         else:
             refs = re.findall(r"\]\(([^)\s]+)\)", text)
         for ref in refs:
@@ -365,9 +393,31 @@ def c_links(ctx, rels):
     return probs
 
 
+def c_storyboard(ctx):
+    """G4: the storyboard has a proper drawn panel per shot (director, 12 Dec 2026: "I want to have a correct
+    storyboard, a good one where I understand what's happening"); film-books' build_book.py panel check."""
+    kit = Path(__file__).resolve().parents[2] / "film-books" / "scripts"
+    sys.path.insert(0, str(kit))
+    try:
+        from build_book import panel_problems
+    except ImportError as e:
+        return [f"the storyboard check needs film-books beside film-project ({e})"]
+    try:
+        data = ctx.json(ctx.k("storyboardBook"))
+    except (OSError, ValueError) as e:
+        return [f"{ctx.k('storyboardBook')}: {e}"]
+    shots = [s for s in data.get("shots", []) if isinstance(s, dict) and not s.get("_template")]
+    if not shots:
+        return [f"{ctx.k('storyboardBook')}: no shots"]
+    probs = []
+    for s in shots:
+        probs += panel_problems(s, ctx.p)
+    return probs
+
+
 def c_cards(ctx):
     page = ctx.p(ctx.k("productionPage")).read_text(encoding="utf-8", errors="replace")
-    ids = re.findall(r'\bid="([^"]+)"', page)
+    ids = attr_values("id", page)
     probs = []
     for r in shot_rows(ctx):
         sid = r.get("id", "")
@@ -436,8 +486,13 @@ def c_frames(ctx):
         except ValueError as e:
             probs.append(f"{picks.relative_to(ctx.root)}: {e}")
             continue
+        if isinstance(data, dict) and isinstance(data.get("picks"), (list, dict)):
+            data = data["picks"]   # film-stills writes {"picks": ...}; read both shapes
         for key, entry in (data.items() if isinstance(data, dict) else enumerate(data)):
-            if not isinstance(entry, dict) or "file" not in entry or "sha256" not in entry:
+            if not isinstance(entry, dict) or "file" not in entry:
+                continue
+            if "sha256" not in entry:
+                probs.append(f"{picks.relative_to(ctx.root)} {key}: {entry['file']} has no sha256")
                 continue
             cands = [ctx.p(entry["file"]), picks.parent / entry["file"]]
             f = next((c for c in cands if c.is_file()), None)
@@ -505,17 +560,18 @@ def c_master(ctx):
 
 
 def c_posting(ctx):
-    f = ctx.p(ctx.k("shortsPlan"))
+    # the drafts and their status live in 15-buffer/posts.json (film-shorts delivery.md), not in the Shorts plan
+    f = ctx.p(ctx.k("posts"))
     try:
         data = json.loads(f.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
-        return [f"{ctx.k('shortsPlan')}: {e}"]
-    rows = data.get("shorts", []) if isinstance(data, dict) else data
-    probs = []
+        return [f"{ctx.k('posts')}: {e}"]
+    rows = data.get("posts", []) if isinstance(data, dict) else data
+    probs = [] if rows else [f"{ctx.k('posts')}: no posts recorded"]
     for r in rows:
-        state = str((r or {}).get("buffer", "")).lower()
+        state = str((r or {}).get("status", "")).lower()
         if state not in ("draft", "scheduled", "sent", "director"):
-            probs.append(f"short {r.get('id', '?')}: buffer state is {state or 'empty'} "
+            probs.append(f"post {(r or {}).get('id', '?')}: status is {state or 'empty'} "
                          "(draft, scheduled, sent, or director for the director's own post)")
     return probs
 
@@ -525,13 +581,25 @@ def c_provenance(ctx):
         data = ctx.json(ctx.k("shots"))
     except (OSError, ValueError) as e:
         return [f"{ctx.k('shots')}: {e}"]
-    probs = []
-    for r in data.get("shots", []):
+    shots = data.get("shots", []) if isinstance(data, dict) else data   # a list, or {"shots": [...] or {id: {...}}}
+    if isinstance(shots, dict):
+        shots = [dict(r, id=r.get("id", k)) for k, r in shots.items() if isinstance(r, dict)]
+    if not isinstance(shots, list):
+        return [f"{ctx.k('shots')}: shots must be a list or an object keyed by id"]
+    probs = [f"{ctx.k('shots')}: shot entry {i + 1} is not an object" for i, r in enumerate(shots) if not isinstance(r, dict)]
+    rows = [r for r in shots if isinstance(r, dict) and not r.get("_template")]
+    if not rows:
+        return probs + [f"{ctx.k('shots')}: no shots"]
+    blank = lambda v: not str(v or "").strip()   # whitespace is not a label (as check_provenance.py)
+    for r in rows:
         if not r.get("provenance"):
             probs.append(f"shot {r.get('id')}: no provenance")
-        elif r["provenance"] in ("reconstruction", "generated-broll") and not r.get("label"):
+        elif r["provenance"] not in PROVENANCE:
+            probs.append(f"shot {r.get('id')}: provenance {r['provenance']!r} is not one of {', '.join(PROVENANCE)}")
+        elif r["provenance"] in ("reconstruction", "generated-broll") and blank(r.get("label")):
             probs.append(f"shot {r.get('id')}: generated or reconstructed without a label")
-        elif r["provenance"] not in ("reconstruction", "generated-broll") and not r.get("sourceId"):
+        elif r["provenance"] not in ("reconstruction", "generated-broll", "graphic") and blank(r.get("sourceId")):
+            # a drawn graphic has no media source; its dated facts are checked per fact (film-director documentary.md)
             probs.append(f"shot {r.get('id')}: real material without a sourceId")
     return probs
 
@@ -544,7 +612,13 @@ def blockout_locations(ctx):
         for d in sorted(x for x in b.iterdir() if x.is_dir() and x.name != "out"):
             g = d / f"{d.name}.json"
             if g.is_file():
-                out[d.name] = list(json.loads(g.read_text(encoding="utf-8")).get("sets") or [])
+                try:
+                    doc = json.loads(g.read_text(encoding="utf-8"))
+                except (OSError, ValueError) as e:
+                    raise ValueError(f"cannot read {g.name}: {e}") from e
+                if not isinstance(doc, dict):
+                    raise ValueError(f"{g.name} is not a JSON object")
+                out[d.name] = list(doc.get("sets") or [])
     return out
 
 
@@ -579,7 +653,12 @@ def c_cameras(ctx, ids=None):
     cache = ctx.__dict__.setdefault("_cameras", {})
     if key in cache:
         return cache[key]
-    if not blockout_locations(ctx):
+    try:
+        locs = blockout_locations(ctx)
+    except ValueError as e:   # an unreadable blockout is reported, never a crash (--before-frames, --json)
+        cache[key] = [f"camera gate: {e}"]
+        return cache[key]
+    if not locs:
         cache[key] = []
         return []
     script = find_check_cameras(ctx)
@@ -637,19 +716,22 @@ def gates_for(ctx):
     g = {}
     g["G0"] = ([k("brief"), k("agents"), k("claudeMd"), k("layoutMd"), k("decisions"), k("projectJson")],
                [c_project])
-    g["G1"] = (([k("songDoc")] if sung else []) + [k("treatment")], [c_suno_yes])
+    g["G1"] = (([k("songDoc")] if sung else []) + [k("treatment")], [c_music_yes])
     g["G2"] = ([], [c_song])
     if v == "documentary":
-        g["G3"] = ([k("research"), k("sourcesMd")] + ([k("cues")] if sung else []), [])
+        g["G3"] = ([k("research"), k("sourcesMd")] + ([k("cues")] if sung else []), [c_cues] if sung else [])
         g["G4"] = ([k("shots")], [c_provenance, c_package_decisions, c_skills_map])
+        if ctx.pj.get("generatedShots"):   # reconstructions need the catalog and inputs before G5 reads them
+            g["G4"] = (g["G4"][0] + [k("catalog"), k("shotInputs")], g["G4"][1] + [c_catalog])
     else:
         g["G3"] = ([k("research"), k("cues"), k("shotList")], [c_cues, c_shot_list])
     if v == "generated":
         g["G4"] = ([k("castAndProps"), k("castReadme"), k("scale"), k("locationsReadme"), k("props"), k("catalog"),
-                    k("modelBookMd"), k("shotInputs"), k("shotListPage"), k("productionPage"), k("spacesPage"),
-                    k("bookReview")],
-                   [c_catalog, c_book, c_rows_match, lambda c: c_attach(c), lambda c: c_links(c, [k(x) for x in PAGES]),
-                    c_cards, c_blockouts, c_package_decisions, c_skills_map])
+                    k("modelBookMd"), k("shotInputs"), k("shotListPage"), k("productionPage"),
+                    k("bookReview"), k("storyboardBook"), k("storyboardPage")],
+                   [c_catalog, c_book, c_rows_match, lambda c: c_attach(c),
+                    lambda c: c_links(c, [k(x) for x in PAGES if x != "spacesPage" or c.p(k(x)).is_file()]),
+                    c_spaces, c_cards, c_storyboard, c_blockouts, c_package_decisions, c_skills_map])
     if v == "code-only":
         g["G4"] = ([k("shotList"), k("castReadme"), k("buildBrief")], [c_package_decisions, c_skills_map])
         g["G5"] = ([], [c_code_pieces_exist])
@@ -662,9 +744,10 @@ def gates_for(ctx):
     g["G8"] = ([k("editDecisions"), k("roughCuts")], [c_code])
     g["G9"] = ([k("iterations")], [])
     g["G10"] = ([], [c_master])
-    g["G11"] = ([k("finalRecord"), k("journal"), k("recipePdf"), k("journalPdf"), k("publish")], [])
+    g["G11"] = ([k("finalRecord"), k("journal"), k("recipePdf"), k("journalPdf"), k("world"), k("worldMd"), k("worldPage"), k("worldProposedPage"),
+                  k("publish")], [])
     g["G12"] = ([k("shortsPlan"), k("shortsFormats")], [])
-    g["G13"] = ([k("shortsPlan")], [c_posting])
+    g["G13"] = ([k("shortsPlan"), k("posts")], [c_posting])
     return g
 
 
@@ -747,14 +830,31 @@ def main():
     try:
         ctx, results = evaluate(root)
     except ValueError as e:
-        print(f"error: project.json: {e}", file=sys.stderr)
+        msg = f"project.json: {e}" if isinstance(e, json.JSONDecodeError) else str(e)
+        if a.json:   # a --json caller always gets JSON
+            print(json.dumps({"error": msg}))
+        print(f"error: {msg}", file=sys.stderr)
         return 2
     nxt = next((r for r in results if r["status"] not in ("pass", "not needed")), None)
     if a.json:
-        print(json.dumps({"variant": ctx.variant, "gates": results, "next": nxt and nxt["gate"],
-                          "counts": counts(ctx)}, indent=2, ensure_ascii=False))
+        doc = {"variant": ctx.variant, "gates": results, "next": nxt and nxt["gate"], "counts": counts(ctx)}
+        if a.before_frames:
+            early = [r["gate"] for r in results[:6] if r["status"] not in ("pass", "not needed")]
+            doc["beforeFrames"] = {"shots": a.before_frames, "openGates": early,
+                                   "cameraProblems": c_cameras(ctx, a.before_frames)}
+        print(json.dumps(doc, indent=2, ensure_ascii=False))
     else:
         print(f"{ctx.pj.get('title', '?')} · variant {ctx.variant} · kind {ctx.kind}\n")
+        if nxt:
+            print(f"Next gate: {nxt['gate']} {nxt['name']}.")
+            if nxt["checkpoint"] and not nxt["checkpointAnswered"]:
+                print(f"The director owes {OWES[nxt['checkpoint']]}.")
+            elif nxt["checkpoint"]:
+                print(f"The director's {nxt['checkpoint']} answer is recorded; see outstanding checks below.")
+            else:
+                print("No director checkpoint at this gate.")
+        else:
+            print("Every gate passes.")
         for r in results:
             print(f"{r['gate']:<4}{r['name']:<42}{r['status']}")
             if r["status"] not in ("pass", "not needed") and r is nxt:
@@ -763,16 +863,6 @@ def main():
                 if len(r["problems"]) > a.max_problems:
                     print(f"      - ... {len(r['problems']) - a.max_problems} more (--max-problems)")
         print()
-        if nxt:
-            print(f"Next gate: {nxt['gate']} {nxt['name']}.")
-            if nxt["checkpoint"] and not nxt["checkpointAnswered"]:
-                print(f"The director owes {OWES[nxt['checkpoint']]}.")
-            elif nxt["checkpoint"]:
-                print(f"The director's {nxt['checkpoint']} answer is recorded; the files above are what is missing.")
-            else:
-                print("No director checkpoint at this gate.")
-        else:
-            print("Every gate passes.")
         c = counts(ctx)
         print("\nDepth, this project beside film 7 (a reference, not a quota):")
         for k, ref in FILM7:

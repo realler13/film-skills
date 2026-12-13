@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """apply_review: write the director's location review back into the blockout scene files.
 
-The review page (locations.html) never writes files. The director exports his marks as JSON (schema
-film-blockout-review/1; film 7's human-blockout-review/1 is read too) and this script applies them:
+The editor never writes files. The director exports camera choices as JSON (schema
+film-blockout-review/1; an older schema name is read too) and this script applies them:
 
-  apply_review.py EXPORT.json [PROJECT]            apply, re-render the touched shots, rebuild the page
-  apply_review.py EXPORT.json --dry-run            print what would change; write nothing
-  apply_review.py EXPORT.json --no-render --no-page
+  python3 scripts/apply_review.py EXPORT.json [PROJECT] --dry-run
+  python3 scripts/apply_review.py EXPORT.json [PROJECT] --no-render --no-page
+
+Use both flags where there is no display (an agent's sandbox): without them the script renders in Chromium
+and rebuilds locations.html. The lead then renders and rebuilds the page.
 
 For every shot in the export:
   - it REFUSES the shot (changes nothing for it) when the export's cameraFrom, the scene camera when the page was
@@ -18,18 +20,18 @@ For every shot in the export:
     file name and time. "cameraApproved" holds the camera the director said right to; check_cameras.py compares it
     with the current camera, so an approval does not survive a later camera change.
   - an answer whose id is another shot (for example "S070-ALT" on S070: use the other camera) is recorded but not
-    acted on: the script lists it under "needs a decision" for Claude to apply by hand, as a decision.
+    acted on: the script lists it under "needs a decision" for the lead to resolve before a new review.
   - a shot already applied from the same export is skipped, so running it twice changes nothing.
 Geometry is never touched. Each file is written beside itself and renamed into place, keeping its indent.
 
 Then it saves the export, unedited, as <reviews>/LOCATIONS-YYYYMMDD-HHMM.json (unless it already lives in the
-reviews folder), writes a summary <reviews>/LOCATIONS-YYYYMMDD-HHMM-applied.md (applied, refused with the reason,
-needs a decision, a line for DECISIONS.md), re-renders each shot whose camera changed (render.mjs <L##> --shot
-<ID>) and rebuilds the page (build_page.py). Paths come from the film's project.json "paths" (blockouts,
+reviews folder). It adds a suffix on a name collision and writes <reviews>/<name>-applied.md (applied, refused with the reason,
+needs a decision, a line for DECISIONS.md). Paths come from the film's project.json "paths" (blockouts,
 productionReviews), else 06-production/blockouts and 06-production/reviews.
 
 Exit 0 when every shot applied or was skipped, 1 when at least one was refused, 2 on a usage error, 3 when a
-render or the page build failed. Standard library only; this file stands alone so it can be copied into a film.
+render or the page build failed. Standard library only; this file stands alone so it can be copied into a film. Without --no-render it runs
+node render.mjs (Node, playwright-core and Chromium); without --no-page it runs build_page.py.
 """
 import argparse
 import datetime
@@ -171,9 +173,14 @@ def main():
         if root:
             render_cmd += ["--project", str(root)]
             page_cmd += [str(root)]
+        if a.blockouts and not a.scenes:   # a blockouts folder outside the default must reach both rebuilds
+            render_cmd += ["--blockouts", a.blockouts]
+            page_cmd += ["--blockouts", a.blockouts]
         if a.scenes:
             render_cmd += ["--scenes", a.scenes, "--out", str(Path(a.scenes).parent / "renders")]
             page_cmd = None  # no film page for loose one-file scenes
+        elif not root:
+            page_cmd = None  # outside a project build_page.py needs --out: run it by hand (said after the summary)
         cwd = str(root) if root else None
 
     exp_path = Path(a.export).resolve()
@@ -200,6 +207,15 @@ def main():
     kept = exp_path if in_reviews else reviews / f"{name}.json"
     if in_reviews:
         name = exp_path.stem
+    if not in_reviews and kept.exists() and kept.read_bytes() != exp_path.read_bytes():
+        # Two exports in one minute must not share an approval id or a summary.
+        suffix = 2
+        while True:
+            kept = reviews / f"{name}-{suffix}.json"
+            if not kept.exists() or kept.read_bytes() == exp_path.read_bytes():
+                name = kept.stem
+                break
+            suffix += 1
     today = datetime.date.today().isoformat()
     applied, refused, skipped, decide, rerender = [], [], [], [], []
 
@@ -212,6 +228,11 @@ def main():
         src, sh = hits[0]
         cur = sh.get("camera")
         rv = sh.get("review") or {}
+        if (not e.get("verdict") and not (e.get("note") or "").strip() and not e.get("camera")
+                and (e.get("answer") or {}).get("byDefault")):
+            # an untouched shot carries only its pre-ticked default: it must not overwrite an earlier review
+            skipped.append((sid, src.location, "untouched: only the pre-ticked default"))
+            continue
         new = e.get("camera")
         if rv.get("export") == name and (not new or cam_same(new, cur)):
             skipped.append((sid, src.location, "already applied from this export"))
@@ -232,26 +253,35 @@ def main():
             sh["camera"] = clean_cam(new)
             rerender.append((src.location, sid))
         ans = e.get("answer")
+        if ans and ans.get("byDefault") and (rv.get("answer") or {}).get("id") and not (rv.get("answer") or {}).get("byDefault"):
+            ans = rv["answer"]   # an untouched pre-tick (a fresh browser) never replaces the director's earlier answer
         review = {"verdict": e.get("verdict"), "answer": ans, "note": (e.get("note") or "").strip(),
-                  "camera": "director" if changed else "blockout", "export": name,
+                  "camera": "director" if changed else rv.get("camera", "blockout"), "export": name,
                   "exported": exp.get("exported"), "markedAt": e.get("at"), "applied": today}
-        if e.get("verdict") == "right":
+        other_camera = bool(ans and ans.get("id") in index and ans["id"] != sid)
+        if e.get("verdict") == "right" and not other_camera:
             review["cameraApproved"] = sh["camera"]
+        elif (e.get("verdict") is None and not changed and not other_camera and rv.get("cameraApproved")
+              and cam_same(rv["cameraApproved"], sh["camera"])):   # never carry an approval to another view
+            review["cameraApproved"] = rv["cameraApproved"]   # a note alone keeps an earlier approval
+            if rv.get("verdict") == "right":
+                review["verdict"] = "right"                       # approved() needs the verdict too
         sh["review"] = review
         if not hist:
             sh.pop("history", None)
         src.dirty = True
-        if ans and ans.get("id") in index and ans["id"] != sid:
+        if other_camera:
             decide.append((sid, src.location, ans))
-        applied.append((sid, src.location, e, changed))
+        applied.append((sid, src.location, dict(e, verdict=review["verdict"], answer=ans), changed))   # as written
 
     # summary
-    lines = [f"# {name}: location review applied", "",
-             f"<!-- generated by film-blockout scripts/apply_review.py from {kept.name}; do not edit -->", "",
-             f"Export `{kept.name}` (exported {exp.get('exported')}, page built {exp.get('built')}), applied {today}"
-             f"{' (dry run: nothing written)' if a.dry_run else ''}.", "",
-             f"{len(exp['shots'])} shots in the export: {len(applied)} applied, {len(refused)} refused, "
-             f"{len(skipped)} already applied, {len(decide)} need a decision, {len(rerender)} cameras changed.", ""]
+    lines = [f"# {name} location review", "",
+             f"{len(applied)} applied, {len(refused)} refused, {len(skipped)} skipped (already applied or untouched), "
+             f"{len(decide)} need a decision and {len(rerender)} cameras changed."
+             f"{' Dry run only. Nothing written.' if a.dry_run else ''}", "",
+             f"<!-- generated by film-blockout scripts/apply_review.py from {kept.name}, do not edit -->", "",
+             f"Export `{kept.name}` ({len(exp['shots'])} entries, exported {exp.get('exported')}, "
+             f"page built {exp.get('built')}). Reviewed {today}.", ""]
     if applied:
         lines += ["## Applied", "", "| Shot | Location | Verdict | Camera | Answer | Note |", "|---|---|---|---|---|---|"]
         for sid, loc, e, changed in applied:
@@ -266,27 +296,25 @@ def main():
     if decide:
         lines += ["## Needs a decision (answer names another camera)", ""]
         lines += [f"- {sid} ({loc}): \"{ans.get('label')}\" (id {ans.get('id')}). Apply by hand: copy that camera, retire "
-                  f"one of the two, or record why both stay; then add a DECISIONS.md row." for sid, loc, ans in decide]
+                  f"one of the two, or record why both stay. Rebuild and confirm the chosen angle with the director." for sid, loc, ans in decide]
         lines.append("")
     if skipped:
-        lines += ["## Already applied", ""] + [f"- {sid} ({loc})" for sid, loc, why in skipped] + [""]
-    rights = [sid for sid, loc, e, ch in applied if e.get("verdict") == "right"]
-    wrongs = [sid for sid, loc, e, ch in applied if e.get("verdict") == "wrong"]
+        lines += ["## Skipped", ""] + [f"- {sid} ({loc}): {why}" for sid, loc, why in skipped] + [""]
     lines += ["## For DECISIONS.md", "",
-              f"| {today} | Blockout cameras | Right: {', '.join(rights) or 'none'}. Wrong: {', '.join(wrongs) or 'none'}. "
-              f"Cameras changed: {', '.join(s for _, s in rerender) or 'none'}. | the director | `{kept.name}` |", ""]
+              "Complete the question, verbatim answer and superseded decision for each resolved shot.", "",
+              f"| {today} | Blockout cameras (the camera half of the sheets checkpoint) | `{kept.name}` | <question> | <director's exact words> | <earlier decision or none> |", ""]
     summary = "\n".join(lines)
     print(summary)
     if a.dry_run:
         return 1 if refused else 0
 
+    if skipped and not applied and not refused:
+        return 0  # keep the original summary on an unchanged replay
     for src in sources:
         if src.dirty:
             write_json(src.path, src.doc, src.indent)
     reviews.mkdir(parents=True, exist_ok=True)
     if not in_reviews:
-        if kept.exists() and kept.read_bytes() != exp_path.read_bytes():
-            kept = reviews / f"{name}-{datetime.datetime.now().strftime('%H%M%S')}.json"
         if not kept.exists():
             tmp = kept.with_name(kept.name + ".tmp")
             tmp.write_bytes(exp_path.read_bytes())
@@ -303,6 +331,8 @@ def main():
             cmd = [c.format(location=loc, shot=sid) for c in render_cmd]
             r = subprocess.run(cmd, cwd=cwd)
             failed += r.returncode != 0
+    if not a.no_page and not page_cmd and not a.scenes and (applied or rerender):
+        print("no film project: rebuild the page with build_page.py --blockouts DIR --out FILE.html")
     if not a.no_page and page_cmd and (applied or rerender):
         r = subprocess.run(page_cmd, cwd=cwd)
         failed += r.returncode != 0

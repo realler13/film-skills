@@ -1,10 +1,10 @@
 """shotbook: from the shot book and the line table to what you pay for: each shot's window, its gated voice, its
 prompt and a provider-neutral job file. Then lint all of it before anything is submitted.
 
-  python -m claudia_kit shotbook build BOOK.json [IDS]    # <build>/jobs/<id>.json + <build>/windows/<id>.wav, and a check
-  python -m claudia_kit shotbook show BOOK.json ID        # print one prompt
-  python -m claudia_kit shotbook lint BOOK.json [IDS]     # exit code 1 on any error
-  python -m claudia_kit shotbook board BOOK.json OUT.jpg  # contact sheet of first frames (needs Pillow)
+  python3 -m claudia_kit shotbook build BOOK.json [IDS]    # <build>/jobs/<id>.json + <build>/windows/<id>.wav, and a check
+  python3 -m claudia_kit shotbook show BOOK.json ID        # print one prompt
+  python3 -m claudia_kit shotbook lint BOOK.json [IDS]     # exit code 1 on any error
+  python3 -m claudia_kit shotbook board BOOK.json OUT.jpg  # contact sheet of first frames (needs Pillow)
 
 Adapted for any performer (see ADAPTED.md beside the kit). The book's "character" is required; "pronouns" ("she",
 "he", "they" or a dict; default "she") and "delivery" ("sung" or "spoken"; default "sung"; also a shot key) are new.
@@ -23,7 +23,7 @@ posture rules in a performance (the performer reads frozen): write movement into
 warm by default; and a full stop between words performed straight through becomes a pause in the take, so those are
 written with commas.
 
-The book's "video_model" picks the form. Seedance 2.5 (the default) gets the structured form above, with the sheet and
+The model ids below are November 2026 kit settings. The book selects the prompt form. Seedance 2.5 (the default) gets the structured form above, with the sheet and
 the voice as inputs. Any other model (e.g. "grok-imagine-video-1.5") is taken to read a first frame and nothing else: it
 gets a short plain-prose prompt (the action in each whole second, the words in quotes, the camera in one line, the look
 as in the first frame), no reference sheet and no audio. Its window still sets the take's length and where it sits on
@@ -59,8 +59,8 @@ PULLBACK = (r"\bpull(s|ing|ed)?[ -]?(back|out|away)\b|\bdoll(y|ies|ying)[ -]?(ou
 
 
 def name(P):
-    """the performer's name as the prompts use it. Upstream falls back to its own character's name; here it is required."""
-    return P.book.get("character") or sys.exit('the book needs "character": the name the prompts use for the performer')
+    """The descriptive role used in prompts. Story names caused unwanted lettering."""
+    return P.book.get("character") or sys.exit('the book needs "character": a short role, without a story name')
 
 
 class Words:
@@ -85,6 +85,11 @@ class Words:
     def manner(self, P, s):
         return s.get("manner", P.book.get("manner") or (f"warm and open: {self.subj} {self.v('enjoys', 'enjoy')} singing to us"
                                                           if self.delivery == "sung" else "calm and natural"))
+
+
+def one(nm):
+    """'the singer' -> 'singer', so "Only one singer appears." reads as English."""
+    return re.sub(r"(?i)^(the|a|an)\s+", "", nm)
 
 
 def video_model(P): return P.book.get("video_model") or "seedance-2.5"
@@ -208,9 +213,12 @@ def gated(P, s, w0, D, sr=48000):
         if not mine: continue
         if who == "group" and not P.audio("group", False): sys.exit(f"{s['id']}: a group line needs audio.group")
         a, b = mine[0]["t0"], mine[-1]["t1"]
-        before = max((x["t1"] for x in others if x["t1"] <= a + 0.02), default=-9)
-        after = min((x["t0"] for x in others if x["t0"] >= b - 0.15), default=1e9)
-        a, b = max(w0, a - min(0.07, max(0.03, a - before - 0.01))), min(w0 + D, b + min(0.25, max(0.03, after - b - 0.02)))
+        neighbours = [x for x in others if x["who"] == who]
+        if any(x["t0"] < b and x["t1"] > a for x in neighbours):
+            sys.exit(f"{s['id']}: another {who} line overlaps the gate. Check the lines or isolate the voice")
+        before = max((x["t1"] for x in neighbours if x["t1"] <= a), default=-9)
+        after = min((x["t0"] for x in neighbours if x["t0"] >= b), default=1e9)
+        a, b = max(w0, a - min(0.07, max(0.0, a - before - 0.01))), min(w0 + D, b + min(0.25, max(0.0, after - b - 0.02)))
         x = load_audio(P.audio(key), sr, 2, w0, D); x = np.vstack([x, np.zeros((max(0, D * sr - len(x)), 2), np.float32)])[:D * sr]
         g = np.zeros(D * sr, np.float32); i0, i1, r = int((a - w0) * sr), int((b - w0) * sr), int(0.02 * sr); g[i0:i1] = 1
         g[i0:i0 + r] *= 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, r)); g[i1 - r:i1] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, r))
@@ -243,7 +251,7 @@ def prompt(P, s, segs, D):
     manner = W.manner(P, s)
     if kind == "silent":
         return "\n\n".join([f"【Generation Goal】 {s['goal']} {W.Poss} manner is {manner}.", "【Reference Asset Roles】\n" + "\n".join(roles),
-                            f"【Subject】 {who}. Only one {nm} appears.", f"【World】 {P.book.get('world', '')}",
+                            f"【Subject】 {who}. Only one {one(nm)} appears.", f"【World】 {P.book.get('world', '')}",
                             "【Performance Timeline】\n" + "\n".join(s["events"]), f"【Camera】 {s['camera']}",
                             "【Core Requirements】\n" + "\n".join(f"{i}. {r}" for i, r in enumerate(
                                 [f"Nobody sings or speaks: {W.poss} lips stay closed (a smile is fine)."] + req, 1))])
@@ -257,7 +265,7 @@ def prompt(P, s, segs, D):
            "closed while @Audio1 is silent."] + req
     if any(x[2] == "group" for x in segs): req.append(f"The group's voices in @Audio1 are never {W.own}: while the group sings, {W.poss} lips stay closed.")
     return "\n\n".join([f"【Audio Policy】 {POLICY.format(redo=W.redo)}", f"【Generation Goal】 @Image1 {W.goal} @Audio1: {s['goal']} {W.Poss} manner is {manner}.",
-                        "【Reference Asset Roles】\n" + "\n".join(roles), f"【Subject】 {who}. Only one {nm} appears.",
+                        "【Reference Asset Roles】\n" + "\n".join(roles), f"【Subject】 {who}. Only one {one(nm)} appears.",
                         f"【World】 {P.book.get('world', '')}",
                         "【Performance Timeline】 What @Audio1 contains, and what happens at that moment:\n" + "\n".join(T),
                         f"【Camera】 {s['camera']}", "【Core Requirements】\n" + "\n".join(f"{i}. {r}" for i, r in enumerate(req, 1))])
@@ -278,7 +286,7 @@ def prompt_ff(P, s, segs, D):
                                          "and never melt or morph. No people and no faces appear. No on-screen text.", s.get("keep", "")] if x))
     manner = W.manner(P, s)
     her = (f"{nm} looks as in the first frame" + (f", {look.rstrip('.')}" if look else "") + "; natural anatomy, five fingers on each "
-           f"hand. Only one {nm} appears. No on-screen text.")
+           f"hand. Only one {one(nm)} appears. No on-screen text.")
     if kind == "silent":
         return fix("\n".join([f"{s['goal']} {W.Poss} manner is {manner}.", *s["events"],
                               f"Nobody sings or speaks: {W.poss} lips stay closed (a smile is fine).", f"Camera: {s['camera']}", her]))
@@ -328,7 +336,7 @@ def voice_edges(y, sr=48000, rel=-19.0):
 def lint(P, ids):
     """everything that has cost a take before: -> [(shot, level, message)]"""
     out = []; frames = {}; names = (P.book.get("lint") or {}).get("names", []) + BRANDS
-    allow = set((P.book.get("lint") or {}).get("allow", [])) | {name(P)}
+    allow = set((P.book.get("lint") or {}).get("allow", []))
     beats = jload(P.build / "beats.json", {}).get("beats"); vm = video_model(P); ff = first_frame_only(vm); grok = "grok" in vm.lower()
     if ff: out.append(("book", "info", f"{vm} reads a first frame and cannot hear the song: its takes are placed by the lips (sync "
                                        "align --face-model), which is approximate; frame the close singing shots to hide it"))
@@ -341,7 +349,7 @@ def lint(P, ids):
         if ff and nw > 150: add("info" if nw <= 200 else "warn", f"{nw} words: about 80-150 suit a first-frame model, which is not tuned "
                                                                  "for long structured prompts; say the action, the words and the camera once")
         elif kind == "sung" and nw > 450: add("info", f"{nw} words: about 200-400 suit a sung take; say each thing once and keep only what matters")
-        if grok and job.get("last_frame"): add("ERROR", "Grok Imagine takes a first frame only: take the last frame out (or make this shot on Seedance)")
+        if ff and job.get("last_frame"): add("ERROR", f"{vm} takes a first frame only: take the last frame out (or make this shot on Seedance)")
         if grok and re.search(PULLBACK, s.get("camera", ""), re.I):
             add("warn", "a pull-back: Grok Imagine has pushed in when asked to pull back, and redrew a painted frame as it pulled "
                         "back; start wide and push in, or cut to the wider view")
@@ -363,7 +371,7 @@ def lint(P, ids):
         for nmx in names:
             if re.search(r"\b%s\b" % re.escape(nmx), p) and nmx not in allow:
                 add("warn", f'"{nmx}": a real name or a brand in the prompt pulls a real likeness or a logo into the picture')
-        refs = set(re.findall(r"@(Image|Audio|Video)(\d)", p)); has = {("Image", str(i + 1)) for i in range(len(job["images"]))} | \
+        refs = set(re.findall(r"@(Image|Audio|Video)(\d+)", p)); has = {("Image", str(i + 1)) for i in range(len(job["images"]))} | \
             {("Audio", str(i + 1)) for i in range(len(job["audio"]))}
         for r in sorted(refs - has): add("ERROR", f"the prompt names @{r[0]}{r[1]} but the job has no such input")
         for r in sorted(has - refs): add("ERROR", f"input @{r[0]}{r[1]} has no role in the prompt")

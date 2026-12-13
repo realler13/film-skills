@@ -1,4 +1,4 @@
-#!/usr/bin/env -S uv run --script
+#!/usr/bin/env python3
 # /// script
 # requires-python = "==3.12.*"
 # dependencies = ["numpy<2.2", "opencv-python-headless"]
@@ -6,7 +6,7 @@
 """A second witness for a wall's track (cut v3i): features of the plate followed by optical flow against what the
 track predicts.
 
-    uv run --script qc-lk.py AT F0 F1 [--x0 760] [--track FILE ...]
+    python3 qc-lk.py AT F0 F1 [--x0 760] [--track FILE ...]
 
 Corners in the wall (x >= --x0, outside the cast) are picked on take frame F0 and followed frame to frame to F1
 (Lucas-Kanade, forward-backward checked; a feature that the cast reaches is dropped). For the moment's own track (or
@@ -18,6 +18,7 @@ head, a bench) make the reading useless: keep --x0 on the wall.
 import argparse
 import json
 import sys
+sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 from pathlib import Path
 
 import cv2

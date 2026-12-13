@@ -1,15 +1,15 @@
 """lyric: how each lyric line sits on a 4/4 grid, how the lines ring together, and a loop that ranks rewrites.
 
-  python -m claudia_kit lyric score LYRIC.txt [--section NAME] [--mode sung] [--bpm 120] [--grid]
-  python -m claudia_kit lyric line "a line of lyric" [--mode spoken|sung|chant] [--grid]
-  python -m claudia_kit lyric rewrite-loop LYRIC.txt --line N [--candidates FILE | --llm-cmd CMD] [--rounds 3] [--rhyme "partner"]
-  python -m claudia_kit lyric fetch-dict          # download CMUdict (BSD licence) into ~/.cache/claudia-kit/
+  python3 lyric_score.py score LYRIC.txt [--section NAME] [--mode sung] [--bpm 120] [--grid]
+  python3 lyric_score.py line "a line of lyric" [--mode spoken|sung|chant] [--grid]
+  python3 lyric_score.py rewrite-loop LYRIC.txt --line N [--candidates FILE | --llm-cmd CMD] [--rounds 3] [--rhyme "partner"]
+  python3 lyric_score.py fetch-dict          # download CMUdict (BSD licence) into the local cache
 
 The model of a line:
-  1. pronunciation: CMUdict, then a pron.json beside the lyric ({"word": "W ER1 D"}) for words it lacks; spaced capitals
+  1. pronunciation: pron.json beside the lyric ({"word": "W ER1 D"}) overrides CMUdict; spaced capitals
      are letter names ("A I"), digits are read as words; anything else is guessed from spelling and flagged
   2. prominence per syllable: lexical stress, function words demoted, the last content word of each phrase accented
-  3. text-setting: dynamic programming puts every syllable on the 16th-note grid of 1-4 bars (plus a one-beat pickup),
+  3. text-setting: dynamic programming puts every syllable on the 16th-note grid around the estimated bar count (plus a one-beat pickup),
      minimising stress on weak slots, weak syllables on strong beats, and spans far from their natural length
   4. groove: short phrases that end on a stress, no long runs of weak syllables, no long spoken numbers
   5. assonance: each line end's best partner within four lines (rhyme, slant, shared vowel, consonance), and the
@@ -55,7 +55,7 @@ def cmu():
                 w, _, ph = ln.split("#")[0].strip().partition(" ")
                 if w and not ln.startswith(";;;") and "(" not in w: d.setdefault(w.lower(), ph.split())
             return d
-    print("lyric: CMUdict not found, so stresses are guessed from spelling (run: python -m claudia_kit lyric fetch-dict)",
+    print("lyric: CMUdict not found, so stresses are guessed from spelling (run: python3 lyric_score.py fetch-dict)",
           file=sys.stderr)
     return {}
 
@@ -78,7 +78,7 @@ def num_words(s):
     if 1100 <= n <= 2099 and len(s) == 4:                                   # read like a year
         hi, lo = divmod(n, 100); return two(hi) + (' hundred' if lo == 0 else (' oh ' + ONES[lo] if lo < 10 else ' ' + two(lo)))
     if n < 1000:
-        h, r = divmod(n, 100); return ONES[h] + (' hundred' if r == 0 else ' ' + two(r))
+        h, r = divmod(n, 100); return ONES[h] + (' hundred' if r == 0 else (' oh ' + ONES[r] if r < 10 else ' ' + two(r)))  # 404 = four oh four
     th, r = divmod(n, 1000); return num_words(str(th)) + ' thousand' + ('' if r == 0 else ' ' + num_words(str(r)))
 
 
@@ -102,11 +102,15 @@ def syllabify(word, n):
     if n <= 1: return [word]
     g = [m.start() for m in re.finditer(r'[aeiouyAEIOUY]+', word)][1:n]
     if len(g) < n - 1: k = max(1, len(word) // n); g = [k * i for i in range(1, n)]
-    cuts = [0] + [max(1, c - 1) if c - 1 > 0 and word[c - 1].isalpha() and word[c - 1] not in 'aeiouy' else c for c in g] + [len(word)]
+    cuts = [0]
+    for c in g:   # move a cut back onto the consonant before the vowel, never onto or before the previous cut
+        c2 = c - 1 if c - 1 > cuts[-1] and word[c - 1].isalpha() and word[c - 1].lower() not in 'aeiouy' else c
+        cuts.append(max(c2, cuts[-1] + 1))
+    cuts.append(len(word))
     return [word[a:b] or '-' for a, b in zip(cuts, cuts[1:])]
 
 
-TOK = re.compile(r"[A-Za-z0-9’']+(?:[-.][A-Za-z0-9’']+)*|[.,!?;:…—–]+|\(|\)")
+TOK = re.compile(r"[A-Za-z0-9’']+(?:[-.][A-Za-z0-9’']+)*|[.,!?;:…\u2014–]+|\(|\)")
 MAJOR = set('.!?;:…')
 
 
@@ -114,16 +118,17 @@ def analyse(text):
     """-> (syllables, words). Each syllable: text, vowel v, stress st, prominence P (0-1), phrase boundary bnd (0, 1 comma,
     2 stop), backing (inside parentheses). Parenthesised words take time like any other: Suno sings them."""
     toks = TOK.findall(text.replace('...', '…')); words, back = [], False
+    mixed = text != text.upper()   # as in lint(): in a mixed-case line a capitals word is spelled (AI, API, USB)
     for i, t in enumerate(toks):
         if t in '()': back = t == '('; continue
-        if re.fullmatch(r'[.,!?;:…—–]+', t):
+        if re.fullmatch(r'[.,!?;:…\u2014–]+', t):
             if words: words[-1]['bnd'] = 2 if any(c in MAJOR for c in t) else max(words[-1]['bnd'], 1)
             continue
         caps = len(re.sub(r'[^A-Za-z]', '', t)) > 1 and t.upper() == t and re.search('[A-Z]', t) is not None
         near_letter = any(0 <= j < len(toks) and re.fullmatch(r'[A-Z]', toks[j]) for j in (i - 1, i + 1))
         for piece in filter(None, t.split('-')):
             if re.fullmatch(r'\d+(\.\d+)?', piece): parts = [(x, 'num') for x in num_words(piece).split()]
-            elif re.fullmatch(r'[A-Z]{2,5}', piece) and piece.lower() not in cmu(): parts = [(c, 'letter') for c in piece]
+            elif re.fullmatch(r'[A-Z]{2,5}', piece) and (mixed or piece.lower() not in cmu() or not re.search('[AEIOUY]', piece)): parts = [(c, 'letter') for c in piece]
             elif re.fullmatch(r'[A-Z]', piece) and (near_letter or piece not in 'AI'): parts = [(piece, 'letter')]
             else: parts = [(piece, '')]
             for p, kind in parts:
@@ -352,7 +357,8 @@ def lint(text):
     if re.search(r'\d', text):
         out.append(('warn', 'digits: write numbers as words (' + ', '.join(f'{d} = {num_words(d)}' for d in re.findall(r'\d+(?:\.\d+)?', text)) + ')'))
     for a in re.findall(r'\b[A-Z]{2,5}\b', text):
-        if a.lower() not in cmu() and a != text.strip(): out.append(('warn', f'acronym "{a}": spell it with spaces ({" ".join(a)})'))
+        # in a mixed-case line every capitals word is an acronym or shouting (API, CPU, USB are in CMUdict too)
+        if text != text.upper() and a != text.strip(): out.append(('warn', f'acronym "{a}": spell it with spaces ({" ".join(a)})'))
     if '[' in text: out.append(('warn', 'brackets inside a lyric line may be read aloud'))
     if re.search(r'[&%$#@/+=]', text): out.append(('warn', 'a symbol in a sung line: write it as a word'))
     out += [('info', f'homograph "{w}": check it is sung the way you mean') for w in re.findall(r"[a-z']+", low) if w in HOMOGRAPH]
@@ -485,7 +491,7 @@ def rewrite_loop(o):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog='claudia_kit lyric', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(prog='lyric_score.py', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--dict', help='path to a cmudict.dict file'); sub = ap.add_subparsers(dest='cmd', required=True)
     a = sub.add_parser('score'); a.add_argument('path'); a.add_argument('--section'); a.add_argument('--grid', action='store_true')
     a.add_argument('--mode', choices=list(MODES), help='one delivery for the whole file (default: from each section header)')
@@ -507,6 +513,10 @@ def main(argv=None):
     for name, mode, lines in secs:
         if getattr(o, 'section', None) and o.section.lower() not in name.lower(): continue
         rows, sc, asn, n = section_report(name, mode, lines, o.grid, o.bpm); out += rows; tot.append((n, sc, asn))
+    if not secs:
+        sys.exit(f'no lyric lines found in {getattr(o, "path", "the input")}')
+    if not tot:
+        sys.exit(f'no section matches --section {o.section!r}; the draft has: ' + ', '.join(sorted({s[0] for s in secs})))
     n = sum(t[0] for t in tot) or 1
     out.append('\nsong  SCANSION %d   ASSONANCE %d' % tuple(round(sum(t[0] * t[k] for t in tot) / n) for k in (1, 2)))
     print('\n'.join(out))

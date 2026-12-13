@@ -16,7 +16,7 @@ files read-only.
 | Addition | Why |
 |---|---|
 | **Two passes**, `over` (alpha) and `light` (additive on black) | glows and blooms cannot be added by an alpha overlay; the export screen-blends light, then lays over on top |
-| **A generated shot map** (`shotmap.py`, with `--check`) | film 1's hand snapshot went stale; the generator refuses a timeline with a gap, and signs each shot's cut |
+| **A generated shot map** (project generator with `--check`) | film 1's hand snapshot went stale; the generator refuses a timeline with a gap, and signs each shot's cut |
 | **A plate hash in every track and bake** | a re-cut shot fails the check until it is measured again |
 | **A quad tracker** for flat surfaces, a box and point tracker, a lamp-onset reader | screens are drawn in code on tracked quads instead of baked into plates |
 | **Bakers** for glass highlights, finger mattes and wall plates | a drawn screen has to sit under the take's own reflections and fingers |

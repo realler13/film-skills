@@ -1,14 +1,13 @@
-# Codex task: lyrics and first treatment for {{FILM_TITLE}}
+# Lyrics and first treatment for {{FILM_TITLE}}
 
-Written by Claude for Codex. Codex drafts with the director; Claude reviews each draft before it goes to the song
-service. Runs on the director's subscription, no cost limit.
+Draft with the director. Return the draft for independent review. This is writing work only.
 
 ## Read first
 
 In the project (the numbered layout of film-project, `LAYOUT.md`): `05-research/RESEARCH.md` (the facts you may
 use), `DECISIONS.md` (every answer so far), `00-brief/brief.md`, and any earlier draft in `01-song/SONG.md`,
-`02-treatment/words/` or `02-treatment/treatment.md`. Do not read or copy anything outside the project root, and
-write only the files listed under Deliver; never create a new top-level folder.
+`02-treatment/words/` or `02-treatment/treatment.md`. Do not read or copy anything outside the project root. Write only the files listed
+under Deliver. Do not create a new top-level folder.
 
 ## The subject, and why now
 
@@ -34,37 +33,33 @@ the subject is not finished.
 
 ## Structure
 
-- Length about {{SECONDS}} s; tempo {{BPM}} in {{METRE}}; one {{VOICE}} lead.
+- Target about {{LENGTH}} at {{BPM}} BPM in {{METRE}}, with {{VOICE}}. See `film-ideation/references/sound-stage.md` section 5.
 - Sections in order, each as a bracketed tag that carries its arrangement note, for example
   `[Pre · stop-time]`, `[Post · five short band hits]`, `[Coda · band out, dry solo voice]`:
   {{SECTION_LIST}}
 - Where the band drops out, where the hook lands, how it ends.
 
-## Singability rules (the lyric score, film-text)
+## Singability
 
-- Numbers written as words. No acronym the singer must spell, unless the spelling is the hook.
-- A breath in every line; no run of more than about twelve syllables without one.
-- Stresses on strong beats; read each line aloud on the grid before keeping it.
-- No rare word a listener will mishear. Lines in another language are allowed; say so, they are checked by ear.
-- Line ends that ring where the section wants them to.
+Apply `film-text` section 2. Flag any line that cannot be sung on the beat or needs a language check.
 
 ## Deliver
 
 1. `01-song/SONG.md`, draft {{NN}}, with the lyric also saved as `02-treatment/words/lyrics-v{{NN}}.md`: a title
    line with the draft number; one paragraph on the song's idea; `## Lyrics` as one fenced text block with the
-   bracketed section tags; `## Suno style field` as one paragraph (genre, tempo, metre, length, voice, instrument
-   entries, what happens on which words, the ending).
+   bracketed section tags; `## Suno style field` as one paragraph (genre, tempo, metre, voice, instrument
+   entries, arrangement shifts in plain words, the ending; a cue on a particular word goes in a bracketed lyric tag).
 2. `02-treatment/treatment.md`, pass {{N}} (the earlier pass moved to `02-treatment/history/treatment-vNN.md`): an
    opening paragraph; the world (each person or faction with a motive); the one repeated set piece; the rules of the
    film against the song (who may speak, lip sync or not); a table `Target | On the record (lyric) | On screen` with
    guessed times (the master replaces them); what the references contribute.
 3. In your notes: each factual line with its RESEARCH.md id, and any fact you need that is not listed.
 
-Do not generate a song, an image or a video in this task.
+Include the chapter map, plants, payoffs and unresolved questions. No generation in this task.
 
 ## The director's decisions ({{DATE}})
 
-These override anything above.
+These take precedence over earlier creative directions.
 
 1. {{DECISION_VERBATIM}}
 2. {{DECISION_VERBATIM}}

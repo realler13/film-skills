@@ -6,8 +6,7 @@
 
 Every EDL segment becomes one literal <Sequence key="seg-NNN" name="S070 own" from={..} durationInFrames={..}
 trimBefore={..} playbackRate={..}> on one <Track> (one timeline row), so Remotion Studio's timeline can move and
-trim it and save the numbers back into the .tsx. Remotion 4.0.545 timing (checked in node_modules/remotion
-Sequence.js): durationInFrames and trimBefore count frames of the child clock, so
+trim it and save the numbers back into the .tsx. Remotion 4.0.545 timing (observed in the December 2026 project): durationInFrames and trimBefore count frames of the child clock, so
   from             = inFrame
   durationInFrames = (outFrame - inFrame) * speed
   trimBefore       = srcIn * fps
@@ -15,14 +14,15 @@ Sequence.js): durationInFrames and trimBefore count frames of the child clock, s
 The edit file is the director's once written: this tool refuses to replace an edit that differs from what it would write
 (read it back first with remotion_to_edl.py, or write a new one with --as).
 
-Media is never copied or moved: public/cut-editor/<repo folder> is a symlink to the repo folder (Remotion forwards
-symlinks into its bundle). Root.tsx [gen] is rebuilt from every edits/*.tsx.
+Media is never copied or moved. public/cut-editor/<repo folder> links to the media folder.
+The tool rebuilds Root.tsx from edits/*.tsx.
 """
 import argparse
 import json
 import os
 import re
 import sys
+sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -60,9 +60,8 @@ def component_name(name):
 
 
 def link_media(paths):
-    """Symlink each media file's folder (not the file) under public/cut-editor/. Remotion's render server answers
-    404 for a symlinked file (serve-handler lstat), but serves a real file reached through a symlinked folder;
-    its bundler forwards symlinks instead of copying, and Studio's asset scan does not descend into them."""
+    """Link each media folder under public/cut-editor/. In the December 2026 project, the server
+    returned 404 for file links and served the files reached through folder links."""
     for p in sorted(set(paths)):
         if not (er.REPO / p).exists():
             print("WARNING: missing media", p)
@@ -93,7 +92,7 @@ def link_media(paths):
 
 def label_parts(x):
     """The fixed parts of a segment's label: take, supplier and line 2 (line 1's speed and frame range are drawn
-    live in parts.tsx). The supplier is read from the source path (a folder named seedance, flow or veo); "label"
+    live in parts.tsx). The supplier is read from the source path (seedance or flow, including the legacy veo folder alias); "label"
     on the segment, if present, is used as line 2 as it is."""
     src = x.get("raw") or x["source"]
     low = "/" + src.lower()
@@ -246,7 +245,7 @@ def main():
     media = [s["source"] for s in edl["segments"] if not is_black(s)] + [edl["audio"]]
     n = link_media(media)
     print(f"media: {len(set(media))} files through folder links under public/cut-editor/ ({n} new)")
-    print("open it: npx remotion studio   (composition", name + ")")
+    print("Give the lead the Studio entry", rel(PIECE / "index.ts"), "and composition", name)
 
 
 if __name__ == "__main__":

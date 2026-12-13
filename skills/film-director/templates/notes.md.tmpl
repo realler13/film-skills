@@ -1,7 +1,7 @@
 # Notes on <cut name>, {{DATE}}
 
-<!-- Save as 12-notes/parse-vNN.md, beside the director's 12-notes/NOTES-vNN.md (never edited). The check table
-     at the end may instead go in 12-notes/CHECK-vNN.md. -->
+<!-- vMM is the watched version, vNN the version that answers it. Save as 12-notes/parse-vMM.md, beside the
+     director's 12-notes/NOTES-vMM.md (never edited). The check table may instead go in 12-notes/CHECK-vNN.md. -->
 
 ## The note, verbatim
 
@@ -17,7 +17,8 @@ director before anything is changed. Change only what was flagged.
 
 Kinds and where they go: edit (film-conform), still (film-stills), take (film-takes, the regeneration list,
 citing this note's id), code (film-code), graphics (film-graphics), text (film-text), or a question back. The kind
-and the route are copied into film-conform's response file for this version (12-notes/response-vNN.json).
+and the route are copied into film-conform's response file of the answering version (12-notes/response-vNN.json);
+a question is recorded there with status SEEN under the kind it would become.
 
 | # | The director's words (quoted) | Shots | What it means, in one line | Kind (edit / still / take / code / graphics / text / question) | Routed to | Cost (paid seconds or none) | Status |
 |---|---|---|---|---|---|---|---|
@@ -25,14 +26,14 @@ and the route are copied into film-conform's response file for this version (12-
 
 ## Questions back to the director
 
-Numbered, each with a default, all in one message, with the pictures.
+Group the questions. Put each recommended answer beside its picture on the review page.
 
 1. <question> Default: <default>.
 
 ## Check against the notes
 
 Filled in by someone who did not make the changes: for each point, the moment rendered before, at and after, and
-"done" or "not done" with what was seen. The checker edits nothing.
+"done" or "not done" with what was seen. The checker reports findings without changing the cut.
 
 | # | Frames looked at | Done? | What was seen |
 |---|---|---|---|

@@ -2,23 +2,28 @@
 
 The review ends in a segment the edit can apply: `{take, inFrame, outFrame, frames, speed}`
 (source frames, out exclusive; `frames` is the shot's film length). This file says how to
-get there. Applying it (the conform, the edit files, checkpoints) is film-conform.
+get there. Applying it (the conform, the edit files, checkpoints) is film-conform. For sung shots the director
+normally places the takes on the lip-sync timeline (`film-conform/references/lipsync-timeline.md` section 2);
+a measured placement is a proposal, marked pending, unless the director asks for one.
 
 ## 1. Speed rules
 
 | Kind of shot | Rule | Source |
 |---|---|---|
-| Sung or spoken, while the mouth forms words | 1.0x | Claudia films: "a sung take stays at 1x while singing" |
+| Sung or spoken, while the mouth forms words | start at 1.0x | Claudia films: "a sung take stays at 1x while singing" |
 | Sung, house tolerance when 1.0x cannot land it | 0.9x to 1.15x at most | film 2, by round 3 |
 | A gesture that must land on a beat | 1.0x; move the in-point | film 2: "the fix is a new in-point, never a retime: a retimed hand smears" |
-| Other motion | up to about 1.3x so an action lands on its sound | Claudia films |
+| Other motion | aim for 1.0x, check the edit limit before speeding up | Claudia films |
 | Anything below 1.0x | avoid: frames repeat or are interpolated, motion steps or smears | both |
 
-Speed = (outFrame - inFrame) / frames. What film 2's conform did at each speed (yours may
-differ; check film-conform): between 0.84x and 1.0x it repeated frames (57 stretched to 61
+Speed = ((outFrame - inFrame) / take fps) / (frames / film fps). What film 2's conform did at each speed (yours may
+differ, so check `film-conform` before placing): between 0.84x and 1.0x it repeated frames (57 stretched to 61
 is 4 repeats); below 0.84x it interpolated; above about 1.25x fast-forward showed, above
 1.5x it was obvious on a singing face. One 0.505x segment stayed in as "a stop-gap outside
 the rule", labelled as such.
+
+The reviewer can flag a candidate up to 1.3x. The rough cut checker can be stricter.
+Use the narrower range for delivery and review any exception in motion.
 
 When a take cannot fill its shot inside these rules, the answers are, in order: another
 in-point, another take, a cutaway or insert over the bad stretch, a new take. Not a slower
@@ -63,9 +68,9 @@ A dropped frame in a pause is invisible; a repeated frame on a consonant is not.
 
 ## 4. In-points
 
-- Never the take's first two frames. Leave before the take holds or resets.
-- Stay inside the usable window from the review (`verdict-shapes.md`).
-- For a take continuing another, the in-point is the frame it was started from.
+- Use the clean window in `data-files.md` section 3. For a continuation, distinguish the
+  frame extracted from the earlier take from the new take's in-point. The dissolve can
+  mask a sharp opening (`film-motion/references/joins.md` section 4).
 - Give the frame mapping in the note: "film = src + 711, so film 735 is src 24 and film
   795 is src 84".
 - Check the first and last chosen frame at full size, and the cut against both neighbours.

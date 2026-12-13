@@ -1,45 +1,26 @@
 #!/usr/bin/env python3
-"""codex_lines: per shot, the blockout part of an image prompt for Codex, ready to paste: what to attach and in
-which order, the guide render, the fixed guide sentence, the layout in words, the props fixed for the setup, the
-director's answer, and which approved shot to make first when cameras are shared.
+"""Prepare the geometry and attachment order for a Flow still card. Write text only.
 
-  codex_lines.py [PROJECT] S070 S080          print the blocks for these shots
-  codex_lines.py [PROJECT] --location L01      every shot of a location
-  codex_lines.py [PROJECT] --approved          every approved shot
-  codex_lines.py [PROJECT] S070 --write        also write 08-frames/prompts/S070-blockout.md
-  codex_lines.py [PROJECT] S070 --draft        a block for a shot not yet approved (marked DRAFT: do not make)
+  python3 scripts/codex_lines.py [PROJECT] S070 S080
+  python3 scripts/codex_lines.py [PROJECT] --location L01
+  python3 scripts/codex_lines.py [PROJECT] --approved
+  python3 scripts/codex_lines.py [PROJECT] S070 --write
+  python3 scripts/codex_lines.py [PROJECT] S070 --draft
 
-It refuses a shot whose camera is not approved (a review with verdict "right" whose cameraApproved equals the
-camera in the file, written by apply_review.py), or whose guide render is missing or stale (render.mjs), unless
---draft. Blocks come out in a safe order: a shot whose camera repeats another shot's (the same numbers, or
-"sameCameraAs") comes after it, with "Make after: <that shot> is approved".
-
-Per block, from the scene files, out/<L##>/layout.json (render.mjs), catalog.json and shot-inputs.json:
-  Attach, in order: (1) the place sheet: the wall view the lens looks at (07-sheets/out/walls/<SET>-<N|E|S|W>.webp,
-  from the camera bearing; a catalog set's "wallSheets" map overrides), (2) the guide render with the fixed
-  sentence, (3) the cast sheets of the people in frame, (4) the prop sheets of the row's props. Never the card,
-  never a measuring sheet (neverAttach), never a faulty earlier try.
-  Layout (paste into the prompt): the camera line, one line per person (place, facing, the side the camera sees,
-  which picture side the anatomical right hand is on), then the blockout notes (left out once the director's
-  camera has replaced the blockout camera, since they describe the old one).
-  Props for this setup: every setup or shot override with its position in the location's frame.
-  Open question and the director's answer.
-Occlusion is not computed: the words list a person or prop even when furniture hides it; the block says so.
-Exit 0 when every block was written, 1 when a shot was refused, 2 on a usage error. Standard library; imports
-blockout_data.py from its own folder.
+Read camera review, guide, layout, catalog and shot rows. Check the first-frame batch
+with film-project before use. --draft previews held shots without writing their blocks.
+Shared cameras name the earlier shot to approve first. Verify visible subjects in the
+guide because the layout does not compute occlusion. See references/codex-lines.md.
+Exit 0 on success, 1 if refused, 2 on bad arguments.
 """
 import argparse
 import json
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True   # read-only runs leave no __pycache__ in the skill folder
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blockout_data as B  # noqa: E402
-
-
-def approved(sh):
-    rv = sh.get("review") or {}
-    return rv.get("verdict") == "right" and B.cam_same(rv.get("cameraApproved"), sh.get("camera"))
 
 
 def same_numbers(a, b):
@@ -75,10 +56,12 @@ def main():
         for sh in L.shots:
             shots.append((L, sh))
     by_id = {sh["id"]: (L, sh) for L, sh in shots}
+    if len(by_id) != len(shots):
+        ap.error("duplicate shot id in camera files, run check_cameras.py")
     if a.location:
         want = [sh["id"] for L, sh in shots if L.key == a.location]
     elif a.approved:
-        want = [sh["id"] for L, sh in shots if approved(sh)]
+        want = [sh["id"] for L, sh in shots if B.approved(sh, by_id) and rows.get(B.base_id(sh["id"]), {}).get("stillPlanned") is not False]
     else:
         want = rest
     if not want:
@@ -92,6 +75,14 @@ def main():
         first = min([sh["id"]] + twins, key=B.id_key)
         return None if first == sh["id"] else first
 
+    def resolve(sid):   # the director may have approved a variant (S070-ALT) of this shot: use that camera,
+        if sid in by_id and not B.approved(by_id[sid][1], by_id):   # as check_cameras.py accepts
+            alts = [v for v in by_id if v != sid and B.base_id(v) == B.base_id(sid) and B.approved(by_id[v][1], by_id)]
+            if len(alts) == 1:
+                return alts[0]
+        return sid
+
+    want = list(dict.fromkeys(resolve(i) for i in want))   # resolved before sorting; base and variant give one block
     order = sorted(want, key=lambda i: (B.id_key(master(*by_id[i]) or i) if i in by_id else ("~", 0, ""), B.id_key(i)))
     layouts, refused, blocks = {}, [], []
     for sid in order:
@@ -106,27 +97,43 @@ def main():
         lay = layouts[L.key].get(sid)
         guide = out / f"{sid}-guide.png"
         why = []
-        if not approved(sh):
-            why.append("camera not approved by the director")
+        base = B.base_id(sid)
+        row = rows.get(base, {})
+        if not sh.get("camera"):
+            refused.append(f"{sid}: missing camera data")
+            continue
+        if row.get("stillPlanned") is False:
+            why.append("no first frame planned")
+        if not B.approved(sh, by_id):
+            why.append("camera not approved by the director for this angle")
+        if B.open_question(sh):
+            why.append("unanswered camera question")
+        shared = sh.get("sameCameraAs")
+        if shared and (shared not in by_id or not same_numbers(sh["camera"], by_id[shared][1].get("camera"))):
+            why.append(f"shared camera {shared} missing or different")
         if not lay or not guide.is_file():
-            why.append(f"no guide render (render.mjs {L.key} --shot {sid})")
+            why.append(f"no guide render (bash scripts/blockout.sh render {L.key} --shot {sid})")
         elif lay.get("sceneHash") != B.shot_hash(L.geo, sh):
-            why.append(f"guide render is stale (render.mjs {L.key} --shot {sid})")
+            why.append(f"guide render is stale (bash scripts/blockout.sh render {L.key} --shot {sid})")
         if why and not a.draft:
             refused.append(f"{sid}: {'; '.join(why)}")
             continue
-        base = B.base_id(sid)
-        row = rows.get(base, {})
         A = B.angles(sh["camera"])
         set_id = row.get("set") or next((s for s in L.sets() if base in (entries.get(s, {}).get("shots") or [])), L.sets()[0])
         side = None if A["top"] else B.compass_side(A["bearing"])
         st = entries.get(set_id, {})
+        banned = set(catalog.get("neverAttachFiles") or [])
         if side:
-            wall = (st.get("wallSheets") or {}).get(side) or B.WALL_VIEW.format(set=set_id, side=side)
+            wall = (st.get("wallViews") or st.get("wallSheets") or {}).get(side) or proj.rel("wallPattern", id=set_id, d=side)
+            place_file = wall
             place = f"{wall}  (the {side} wall view of {set_id}: the lens looks {round(A['bearing'])} degrees)"
         else:
-            sheet = st.get("sheet") or st.get("source") or f"the {set_id} set sheet"
+            sheet = st.get("sheet") or st.get("source") or proj.rel("sheetPattern", group="sets", id=set_id)   # as attachments.py
+            place_file = sheet
             place = f"{sheet}  (straight down: the set sheet, no wall view)"
+        if st.get("retired") or st.get("neverAttach") or st.get("replacedBy") or place_file in banned:
+            refused.append(f"{sid}: unusable place sheet, check the catalog")
+            continue
         lines = [f"## {sid}{'  DRAFT: do not make (' + '; '.join(why) + ')' if why else ''}", "",
                  f"Location {L.key} ({L.geo.get('name', '')}), set {set_id}, setup {sh.get('setup') or '-'}.", ""]
         m = master(L, sh)
@@ -135,20 +142,28 @@ def main():
         lines += [f"Guide render: `{proj.relpath(guide)}`", "", "Attach, in this order:", f"1. {place}",
                   f"2. `{proj.relpath(guide)}`, with this sentence in the prompt: \"{B.GUIDE_SENTENCE}\""]
         n = 3
-        people_in = [p for p in (lay or {}).get("people", []) if p.get("inFrame")]
-        seen = set()
-        for p in people_in:
-            e = entries.get(p["id"])
-            if not e or e.get("neverAttach") or p["id"] in seen:
-                continue
-            seen.add(p["id"])
-            lines.append(f"{n}. {e.get('sheet') or e.get('source') or p['id'] + ' sheet'} ({p['id']}, cast)")
-            n += 1
-        for pid in row.get("props") or []:
-            e = entries.get(pid)
-            if e and not e.get("neverAttach"):
-                lines.append(f"{n}. {e.get('sheet') or e.get('source') or pid + ' sheet'} ({pid}, prop)")
+        people_in = ([p for p in lay.get("people", []) if p.get("inFrame")] if lay
+                     else [p for p in sh.get("people") or [] if p.get("id")])   # --draft before a render: the camera file's people
+        seen, skipped = set(), []
+        groups = (("cast", [p["id"] for p in people_in]), ("looks", row.get("looks")), ("props", row.get("props")))
+        for group, ids in groups:
+            for ident in ids or []:
+                e = entries.get(ident)
+                if not e or e.get("neverAttach") or e.get("retired") or e.get("replacedBy"):
+                    skipped.append(ident)   # said aloud below: resolve with film-project's attachments.py
+                    continue
+                path = e.get("sheet") or e.get("source") or proj.rel("sheetPattern", group=group, id=ident)
+                if path in banned:
+                    skipped.append(ident)
+                    continue
+                if path in seen:
+                    continue
+                seen.add(path)
+                lines.append(f"{n}. {path} ({ident}, {group.rstrip('s')})")
                 n += 1
+        if skipped:
+            lines.append("Left out (unknown, retired, replaced or never-attach; resolve with film-project/scripts/attachments.py "
+                         "before publishing): " + ", ".join(skipped))
         lines += ["Never attach the card, a measuring sheet or a faulty earlier try.", ""]
         if lay:
             words = lay.get("words") or []
@@ -167,6 +182,9 @@ def main():
             over[k] = {**over.get(k, {}), **v}
         if over:
             objs = {o.get("id"): o for o in L.geo.get("objects") or []}
+            for room in L.geo.get("rooms") or []:      # openings (doors, windows, shutters) take overrides too
+                for op in room.get("openings") or []:
+                    objs.setdefault(op.get("id"), op)
             lines += [f"Props fixed for setup {sh.get('setup') or '-'} (location frame: x east, y north, metres, origin "
                       f"{L.geo.get('originShort') or L.geo.get('origin') or '(0, 0)'}):", ""]
             for k, v in over.items():
@@ -180,6 +198,8 @@ def main():
                     bits = [o.get("label") or k, "not in this shot"]
                 if "open" in v:
                     bits.append(f"open {v['open']} degrees")
+                if "shutterBottom" in v:
+                    bits.append(f"shutter bottom rail at {f2(v['shutterBottom'])} m")
                 lines.append(f"- {k}: " + ", ".join(bits) + ".")
             lines.append("")
         rv = sh.get("review") or {}
@@ -195,9 +215,9 @@ def main():
         block = "\n".join(lines)
         blocks.append(block)
         if a.write and not why:
-            dst = proj.p("frames") / "prompts" / f"{sid}-blockout.md"
+            dst = proj.p("blockoutPromptPattern", id=sid)
             dst.parent.mkdir(parents=True, exist_ok=True)
-            tmp = dst.with_name(dst.name + ".tmp")
+            tmp = dst.with_name(dst.name + ".part")
             tmp.write_text(f"<!-- generated by film-blockout scripts/codex_lines.py from {proj.relpath(L.cam_path or L.geo_path)} "
                            f"and out/{L.key}/layout.json; do not edit -->\n\n" + block, encoding="utf-8")
             tmp.replace(dst)

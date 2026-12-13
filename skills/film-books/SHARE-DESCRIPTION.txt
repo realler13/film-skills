@@ -1,1 +1,1 @@
-Build the HTML pages a director decides from: shot list page, production page, review page for a cut, contact sheets, page checks. Use for "build the review page".
+Build and check local director pages with pagekit, including shot books, runnable prompt cards, boards, lip-sync picks, cut reviews, contact sheets and decision exports.

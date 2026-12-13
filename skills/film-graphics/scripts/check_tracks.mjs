@@ -4,10 +4,10 @@
 //   node check_tracks.mjs [PICKS.json] --tracks=DIR [--shots=SHOTMAP.json] [--size=1280x720] [--safe=L,T,R,B]
 //        [--range=IN,OUT] [--max-at-once=4] [--min-frames=12] [--frames=DIR] [--allow-unknown] [--strict]
 //
-//   node check_tracks.mjs --tracks=src/vfx/data/tracks --frames=11-cut/out/base-v01-frames          the tracks alone
+//   node check_tracks.mjs --tracks=src/vfx/data/tracks --frames="$SCRATCH/base-v01-frames"          the tracks alone
 //   node check_tracks.mjs src/vfx/data/picks.json --tracks=src/vfx/data/tracks --shots=src/vfx/data/shot-map.json \
-//        --size=1280x720 --safe=64,75,1216,636 --frames=11-cut/out/base-v01-frames
-// (Paths follow film-project's numbered layout: data in src/vfx/data/, base frames in 11-cut/out/.)
+//        --size=1280x720 --safe=64,75,1216,636 --frames="$SCRATCH/base-v01-frames"
+// (Paths follow film-project's numbered layout: data in src/vfx/data/, base frames in disk scratch.)
 //
 // Errors are entries the layer cannot draw as written (no track, a range outside its track, a mark across a
 // cut, a track whose picture has changed); warnings are things that will draw but are probably not what was
@@ -89,14 +89,17 @@ for (const name of fs.readdirSync(opts.tracks).filter((n) => n.endsWith('.json')
   const id = name.slice(0, -5);
   let t;
   try { t = read(path.join(opts.tracks, name)); } catch (e) { err(`track ${id}`, `not JSON: ${e.message}`); continue; }
-  if (!isFrame(t.filmIn) || !isFrame(t.filmOut) || t.filmOut <= t.filmIn || !Array.isArray(t.boxes)) {
-    err(`track ${id}`, 'wants filmIn, filmOut (out > in) and boxes'); continue;
+  // track.schema.json allows boxes [x,y,w,h], quads [8 numbers] or points [x,y]; this checker accepted only boxes until 12 Dec 2026
+  const key = ['boxes', 'quads', 'points'].find((k) => Array.isArray(t[k]));
+  if (!isFrame(t.filmIn) || !isFrame(t.filmOut) || t.filmOut <= t.filmIn || !key) {
+    err(`track ${id}`, 'wants filmIn, filmOut (out > in) and boxes, quads or points'); continue;
   }
+  const n = { boxes: 4, quads: 8, points: 2 }[key], arr = t[key];
+  if (arr.length !== t.filmOut - t.filmIn) err(`track ${id}`, `${arr.length} ${key} for ${t.filmOut - t.filmIn} frames`);
+  if (arr.some((b) => !Array.isArray(b) || b.length !== n || b.some((v) => !Number.isFinite(v)))) err(`track ${id}`, `every entry of ${key} is ${n} finite numbers`);
+  if (Array.isArray(t.hex) && t.hex.length !== arr.length) err(`track ${id}`, `${t.hex.length} colours for ${arr.length} ${key}`);
   tracks.set(id, t);
   if (t.id !== undefined && t.id !== id) warn(`track ${id}`, `the file says its id is "${t.id}"`);
-  if (t.boxes.length !== t.filmOut - t.filmIn) err(`track ${id}`, `${t.boxes.length} boxes for ${t.filmOut - t.filmIn} frames`);
-  if (t.boxes.some((b) => !Array.isArray(b) || b.length !== 4 || b.some((v) => !Number.isFinite(v)))) err(`track ${id}`, 'every box is [x, y, w, h], four finite numbers');
-  if (Array.isArray(t.hex) && t.hex.length !== t.boxes.length) err(`track ${id}`, `${t.hex.length} colours for ${t.boxes.length} boxes`);
   if (size && Array.isArray(t.space) && (t.space[0] !== size[0] || t.space[1] !== size[1])) err(`track ${id}`, `measured in ${t.space.join('x')}, the layers draw in ${size.join('x')}`);
   const cut = crossed(t.filmIn, t.filmOut);
   if (cut) warn(`track ${id}`, `runs across the cut at film ${cut.out} (end of shot ${cut.id}); only use it on one side`);
@@ -188,7 +191,7 @@ for (const [i, p] of picks.entries()) {
   }
   if (p.value && (!Array.isArray(p.value.keys) || p.value.keys.length === 0)) err(id, 'value needs "keys": [[frame, number], ...]');
   if (p.timer && (!isFrame(p.timer.from) || p.timer.from >= p.out)) err(id, 'timer.from must be a film frame before "out"');
-  if (size) {
+  if (size && Array.isArray(t.boxes)) {
     const boxes = t.boxes.slice(Math.max(0, p.in - t.filmIn), Math.max(0, p.out - t.filmIn));
     if (boxes.some(([x, y, w, h]) => x + w < 0 || x > size[0] || y + h < 0 || y > size[1])) warn(id, 'the box is wholly out of frame on some frames');
   }

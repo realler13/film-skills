@@ -2,11 +2,11 @@
 
 One cross-checker runs after the reviewers. It gets the same preamble and material as the
 reviewers (the top of `review-brief.md` down to "Verdicts"), the reviewers' JSON, and the
-output of `check_verdicts.py`. It is the only agent that writes the project's review file.
+output of `check_verdicts.py`. Only the cross-checker writes the round JSON. This role may also write the specified scratch files.
 
 ---
 
-{{The reviewers' preamble and material, unchanged.}}
+{{Review material and checks. Replace the reviewer write restriction with the output path below.}}
 
 You are the cross-checker. The reviewers' findings:
 {{the reviewers' JSON}}
@@ -45,7 +45,7 @@ and rename it) and return the same JSON:
      "missing": ["shots with no take at all"],
      "warnings": ["anything the director or the editor must know"]}
 
-A shot with no usable take keeps its current plate: list it under `reroll`. Each `note`
+List a shot with no usable take under `reroll`. Cover its slot with a kept source or labelled gap. Each `note`
 says what you checked and how the film frame maps to the source frame ("film = src + 711").
 Possible legal or brand issues (a real logo, a real person's likeness) go under `warnings`
 for the director; do not decide them.

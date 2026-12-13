@@ -1,15 +1,11 @@
 # The audio window
 
-Contents: [What the model is given](#what-the-model-is-given) · [The recipe](#the-recipe) ·
-[The line table](#the-line-table) · [line_fixes](#line_fixes) · [Cutting a window](#cutting-a-window) ·
-[What goes wrong](#what-goes-wrong) · [After the take comes back](#after-the-take-comes-back)
-
 ## What the model is given
 
-`@Audio1` is the lead voice alone, with no music: the song service's own vocal stem when it exports one (it lines up
-with the mix to the sample), otherwise a separated stem (see film-takes for separation and its traps). The window is
-exactly as long as the take. The take's own soundtrack is thrown away afterwards and the song is laid back over the
-picture.
+Use the cleanest dry, de-reverberated lead for `@Audio1`. Verify its time relationship to
+the mix before cutting. Use `film-takes` section 5 for separation and word measurements.
+The window lasts exactly as long as the take. Retain the returned sound for measurement,
+then lay the original mix over the picture.
 
 Always check a stem's level before using it. On the machine film 2 was made on, a stem separator wrote all-zero files
 and exited 0 (the cause and the fix are in film-takes). `scripts/cut_window.py` refuses a silent stem.
@@ -19,26 +15,26 @@ and exited 0 (the cause and the fix are in film-takes). `scripts/cut_window.py` 
 | Step | Number | Why |
 |---|---|---|
 | Open the window before the first word, in silence | 0.7 s (0.5 to 1.0 copies best) | 0.26 s lost first words; 1.6 s lost the copy; opening inside a held note dropped whole words |
-| Run whole seconds | 4 to 15 | The model's range. The kit's length is the smallest whole number that reaches 0.9 s past the last word and 0.05 s past the end of the show span, at least 4. `cut_window.py` knows only the words: pass `--duration` when the cut shows the shot for longer |
-| Gate to this take's own lines | 20 ms fades; up to 0.07 s before the first word and 0.25 s after the last; never into a neighbouring line (at least 0.03 s of margin) | A take hears only what its timeline names; a neighbour's word in the window gets sung |
+| Run whole seconds | 4 to 15 | November 2026 kit range. See `routes-and-costs.md` for provider limits. The kit's length is the smallest whole number that reaches 0.9 s past the last word and 0.05 s past the end of the show span, at least 4. `cut_window.py` knows only the words: pass `--duration` when the cut shows the shot for longer |
+| Gate to this take's own lines | 20 ms fades; up to 0.07 s before the first word and 0.25 s after the last; reduce padding to zero for tight gaps. Isolate overlapping words on the same stem | A take hears only what its timeline names; a neighbour's word in the window gets sung |
 | One or two lines a take | One line for anything fast (4 s: silence, the line, a rest); two lines in 9 to 10 s for verses | Two-line takes were never worse than one-line takes in the Claudia films |
 | One take per job | | Read the result before paying for another |
 | Format | 48 kHz stereo 16-bit WAV; a 320 kb/s MP3 beside it for a site that refuses WAV | As the kit writes it and film 2's packs shipped it |
 
-The window's start in song time is `w0`. Everything later depends on it: clip time = song time − `w0`, before any
-sync map.
+`w0` is the window start on the **stem** clock. Before alignment, clip seconds equal stem
+seconds minus `w0`. Convert mix time to that stem clock first.
 
 ## The line table
 
-Line times come from the stem's level, not from speech recognition. A recogniser says which words are where; after a
+Use `kit.md` for setup. Measure line times on the stem. A recogniser says which words are where; after a
 pause it puts the next word early by up to 2 s, and a window cut on that time loses the first word. The kit's
 `songmap` sets its thresholds relative to the stem's working loudness (a pause is 18 dB under it), with no pause the
 boundary is the dip nearest the recogniser's own boundary, and close boundaries are checked by eye on a 50 ms profile:
 
 ```sh
-python -m claudia_kit songmap words BOOK      # optional word labels (faster-whisper); without them the table is a first guess
-python -m claudia_kit songmap all BOOK        # beats, hits, phrases, lines; prints the table
-python -m claudia_kit songmap prof BOOK 35.0 38.0 --stem lead     # the level from A to B, 50 ms a column
+python3 -m claudia_kit songmap words "$BOOK"      # optional word labels (faster-whisper); without them the table is a first guess
+python3 -m claudia_kit songmap all "$BOOK"        # beats, hits, phrases, lines; prints the table
+python3 -m claudia_kit songmap prof "$BOOK" 35.0 38.0 --stem lead     # the level from A to B, 50 ms a column
 ```
 
 Measured on one real song: without word labels about one line in five landed within 0.1 s; with them every line
@@ -78,7 +74,7 @@ times are wrong.
 Without a book, for one take:
 
 ```sh
-python3 scripts/cut_window.py 01-song/out/stems/lead.wav 09-takes/seedance/media/S22-vocal-window.wav \
+python3 "$S/cut_window.py" 01-song/out/stems/lead.wav 09-takes/seedance/media/S22-vocal-window.wav \
     --start 35.62 --end 37.42 --prev-end 35.40 --next-start 37.47 --mp3 --json
 ```
 
@@ -99,16 +95,11 @@ whole seconds. Checked against the kit on a demo line: the two windows differ by
 
 ## After the take comes back
 
-Placement is by measurement and belongs to film-takes; the short version:
+Follow `film-takes` section 6. Phrases came back 0.6 s early to 0.4 s late, sometimes 10 to 16%
+slower. A spectrogram once called a good take re-sung. Compare visible consonants and the
+full show span with the real mix. After three failed attempts propose an insert or cutaway.
 
-- **Sync is a path, not an offset.** Takes came back 0.6 s early to 0.4 s late, each phrase with its own offset, often
-  10 to 16% slower than the stem. `sync align` maps song time to clip time per phrase; `sync check` prints a cost per
-  phrase: 0.05 to 0.2 is a clean copy, 0.2 to 0.4 re-sung (look at it), above that it sang something else. Film 2's
-  thirteen takes scored 0.06 to 0.39, with one at 0.88 that was made again.
-- **The consonant check**: `sync lips` asks whether the lips are shut on every b, m and p.
-- **Never slow a sung take.** A map that runs a take below 1× repeats frames and the motion steps. Cut away, shorten
-  the show span or make the take again.
-- **The first two frames of a take are never shown**: the first is the input still, sharper than what follows, and it
-  pops.
-- **Judge by eye with the song laid over.** A spectrogram comparison called an in-sync take "re-sung". If a phrase
-  fails three times it becomes a cutaway or an insert.
+Film 8 exposed a clock error. The wet window used for measurement began 15 to 17 frames
+earlier than the dry one sent. The apparent +17-frame correction was an artefact. Never
+apply it globally or guess the sign. Rebuild timing from the exact submitted file, check
+which repetition of a lyric is visible, then verify each placement with the director.

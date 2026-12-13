@@ -1,8 +1,7 @@
 # Sheets: contact sheets, strips and grids
 
-A sheet is a still picture that shows many frames at once. It is how an agent looks at film (an agent reads a JPEG
-with its image tool; it cannot watch a clip) and how a director takes in a round at a glance. "A sheet nobody opened
-is not a review" (the Claudia method, claudia.gallery).
+Use a sheet to compare frames at a glance and to locate a fault precisely. Watch the relevant movement
+as well. A gap between sampled frames can hide a one-frame error.
 
 ## Which sheet for which question
 
@@ -52,15 +51,16 @@ strip per take in one picture); the tools here are for a single question and for
 Many tools want any film frame quickly. Split the film once into one JPEG per frame, zero-based:
 
 ```bash
-mkdir -p 11-cut/out/frames-v4 && ffmpeg -i 11-cut/out/film-cut-v4.mp4 -start_number 0 -fps_mode passthrough \
-        -q:v 3 11-cut/out/frames-v4/f%05d.jpg
-export BASE_FRAMES=11-cut/out/frames-v4
+export BASE_FRAMES="$scratch/base-frames-v04"
+bash "$SKILLS/film-conform/scripts/base_frames.sh" 11-cut/out/film-cut-v4.mp4 "$BASE_FRAMES"
 ```
 
-The folder is media for the cut stage (`11-cut/out/`, git-ignored); the commands here run from the film root.
+Use `film-conform` section 7: a fresh scratch folder on disk per revision, outside the project, with
+`base-frames.json` recording the film hash. The commands here run from the film root.
 
-- `-fps_mode passthrough` writes exactly one file per frame. The older spelling `-vsync 0` is refused by current
-  ffmpeg (checked on n9.1), which is how the Claudia kit's `cut sheets` command fails there.
+- `-fps_mode passthrough` passes frames with their timestamps (FFmpeg documentation checked 12 Dec 2026).
+  Verify the frame count against the delivered file. A November 2026 test on n9.1 reported that the old
+  `-vsync 0` spelling failed. Keep that report specific to the tested build.
 - Size: about 500 MB for 5,847 frames of 1280×720 (film 1). Put the folder on disk, not in a RAM-backed `/tmp`.
 - Split **the delivered picture**, the film the viewer gets, not the plates or a preview render. On film 1 the
   delivered base differed from the editor's preview by a 7 px shift and four reframed shots, and layout judged
@@ -72,29 +72,29 @@ The folder is media for the cut stage (`11-cut/out/`, git-ignored); the commands
 ### `scripts/take_strip.py`: frames of one clip
 
 ```bash
-python3 scripts/take_strip.py 09-takes/flow/out/S012-t02.mp4 09-takes/out/sheets/S012-t02.jpg          # 8 frames, one row
-python3 scripts/take_strip.py 09-takes/flow/out/S012-t02.mp4 09-takes/out/sheets/S012-used.jpg \
+python3 "$BOOKS/scripts/take_strip.py" 09-takes/flow/out/S012-t02.mp4 09-takes/out/sheets/S012-t02.jpg          # 8 frames, one row
+python3 "$BOOKS/scripts/take_strip.py" 09-takes/flow/out/S012-t02.mp4 09-takes/out/sheets/S012-used.jpg \
         --every 12 --cols 5 --used 30-126
-python3 scripts/take_strip.py 09-takes/seedance/out/S025-t01.mp4 09-takes/out/sheets/S025-mouth.jpg \
+python3 "$BOOKS/scripts/take_strip.py" 09-takes/seedance/out/S025-t01.mp4 09-takes/out/sheets/S025-mouth.jpg \
         --from 20 --to 44 --every 2 --crop 360:240:460:180 --width 360                  # the mouth, every 2nd frame
-python3 scripts/take_strip.py 11-cut/out/film-rough-v4.mp4 11-cut/out/sheets/shot-17.jpg \
+python3 "$BOOKS/scripts/take_strip.py" 11-cut/out/film-rough-v4.mp4 11-cut/out/sheets/shot-17.jpg \
         --from 595 --to 644 --frames 8 --cols 4 --width 640
 ```
 
-Standard library and ffmpeg. Frame numbers are counted, not derived from time, so they are right for a take at any
+Standard library, ffmpeg and ffprobe. Frame numbers are counted, not derived from time, so they are right for a take at any
 frame rate. It decodes up to the last frame of the range: for a long film use base frames.
 
 Review strips on film 2 showed every 6th or 12th frame of a take; its per-shot review sheet put the seed still and
 seven frames of the shot (labelled with film frames) above a strip of each take the shot used, used frames lit.
-Build that with two or three `take_strip.py` calls per shot and stack them (`magick a.jpg b.jpg -append out.jpg`).
+Build that with two or three `take_strip.py` calls per shot and stack them (`magick a.jpg b.jpg -append out.jpg`; ImageMagick 7).
 
 ### `scripts/film_sheet.sh`: film frames from the base-frames folder
 
 ```bash
-export BASE_FRAMES=11-cut/out/frames-v4
-scripts/film_sheet.sh 595 644 4 11-cut/out/sheets/s17.jpg               # A B STEP OUT [COLS=4] [W=426]
-scripts/film_sheet.sh 1450 1463 1 11-cut/out/sheets/strip.jpg 7 640     # consecutive frames, large
-CROP=480:300:0:380 scripts/film_sheet.sh 1451 1464 1 11-cut/out/sheets/press.jpg 7 480
+export BASE_FRAMES="$scratch/base-frames-v04"
+bash "$BOOKS/scripts/film_sheet.sh" 595 644 4 11-cut/out/sheets/s17.jpg               # A B STEP OUT [COLS=4] [W=426]
+bash "$BOOKS/scripts/film_sheet.sh" 1450 1463 1 11-cut/out/sheets/strip.jpg 7 640     # consecutive frames, large
+CROP=480:300:0:380 bash "$BOOKS/scripts/film_sheet.sh" 1451 1464 1 11-cut/out/sheets/press.jpg 7 480
 ```
 
 `B` is exclusive. It stops with the missing file's name if a frame is not in the folder. `PATTERN` sets another
@@ -103,9 +103,9 @@ file pattern, so it also reads a folder of composited preview stills.
 ### `scripts/grid.sh`: one frame with pixel coordinates
 
 ```bash
-BASE_FRAMES=11-cut/out/frames-v4 scripts/grid.sh 660 11-cut/out/sheets/f660-grid.jpg              # film frame 660, an 80 px grid
-BASE_FRAMES=11-cut/out/frames-v4 scripts/grid.sh 660 11-cut/out/sheets/f660-box.jpg 412 188 96 120  # with a box X Y W H
-GRID=100 scripts/grid.sh 08-frames/out/current/S012-start.png 08-frames/out/grids/S012-grid.jpg     # any image file
+BASE_FRAMES="$scratch/base-frames-v04" bash "$BOOKS/scripts/grid.sh" 660 11-cut/out/sheets/f660-grid.jpg              # film frame 660, an 80 px grid
+BASE_FRAMES="$scratch/base-frames-v04" bash "$BOOKS/scripts/grid.sh" 660 11-cut/out/sheets/f660-box.jpg 412 188 96 120  # with a box X Y W H
+GRID=100 bash "$BOOKS/scripts/grid.sh" 08-frames/out/current/S012-start.png 08-frames/out/grids/S012-grid.jpg     # any image file
 ```
 
 The picture is not scaled, so a coordinate read off it is the frame's own. Used on film 1 before tracking every

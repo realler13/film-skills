@@ -1,373 +1,157 @@
 ---
 name: film-books
-description: "Builds the pages a director decides from, each generated from data files: the pre-production pages (shot list with a paused player, production page with a card per shot, spaces with four wall views per set, sheets awaiting approval, round galleries, a generate-now page with its credit total), working books with copy buttons, boards, and the cut review page (paused player, clean and labelled cut, every segment with its source, each shot's history across versions, lip check, reuse, the clip pool, notes answered), plus contact sheets and a page check. Use when asked to 'build the shot list page', 'production page', 'spaces page', 'build the review page for this cut', 'make a board', 'make a contact sheet', 'make a page I can copy prompts from', 'make a page of what to generate now', 'check the pages', or 'send me pictures, not descriptions'."
+description: "Build local director pages with pagekit. Use for a timed shot list, production book, generation queue, storyboard, round gallery, lip-sync picks, cut review, notes, contact sheets, strips, grids or page checks. Put each decision with its picture and keep failed takes in logs."
 ---
 
 # Film books
 
-Folders: work inside the project layout of film-project (references/layout.md); this skill writes to the `pages/`
-folder of the stage a page serves (`06-production/pages/`, `09-takes/pages/`, `11-cut/pages/`, `12-notes/pages/`,
-`04-archive/pages/`, `13-final/wiki/`) and its sheets, strips, base frames and screenshots to that stage's `out/`
-(`11-cut/out/<version>/`, `11-cut/out/pool/`, `09-takes/out/sheets/`, `06-production/out/page-shots/`); never
-create new top-level folders; run check_layout.py before reporting done.
-Commands below run from the film root; `scripts/` and `templates/` in them are this skill's own folders.
+Show the director what is ready and which decision is needed. Build each page from the film's records.
+Editing a generated page loses the correction when files arrive and the page is rebuilt.
 
-A page is done only when its screenshots at desktop and 390 px, light and dark, have been looked at
-(`check_pages.py --render` writes those four per page; an interactive page such as film-blockout's locations page
-has its own acceptance run as well). In the look, check that every decision sits beside or directly under the
-picture or clip it is about, and that a choice between pictures has its control on each picture card. A check that passed is not a look: film 7's first camera page was shown
-without that look and the director rejected it.
+## 1. One format and one source
 
-A film made with image and video models is run by a person looking at pictures and pasting prompts. This skill makes
-what that person looks at: **pages** generated from one data file, and **sheets** that show many frames in one
-picture. It does not decide what goes on them: prompts come from `film-stills`, `film-flow` and `film-seedance`,
-verdicts from `film-takes`, the cut and its answers from `film-conform`, the shot data from `film-project`,
-checkpoints and spending rules from `film-director`. A page reads those files and computes no fact of its own.
+Use [pagekit](references/pagekit.md) for **every director page**, including project-specific builders.
+Different page designs made the director relearn the controls between films. Put the result or question first
+and fold technical detail. The page shows runnable work and kept material only. Failed takes remain in logs,
+including their names, prompts and thumbnails. Never hide a rejected clip inside a fold or a page's JSON.
+Show a moving option as a playing clip with its sound in each aspect, and a still as an image, never in a
+player: the director could not approve stills for a moving thing. Approved pieces stay visible, grouped by
+type, after their question is answered: the question goes, the record of what was chosen stays.
 
-The method comes from the AI music videos (film 1, "Arch, by the Way"; film 2, "Please Approve"; film 3, "Five
-Percent (Still Mine)"; film 4; film 6; film 7) and from the Claudia kit (MIT, claudia.gallery). They are worked examples. Nothing here assumes their character, models or frame
-rate; a documentary uses the same pages with provenance and label fields filled in.
+Work from the film root. Set `BOOKS` to this skill directory. Use `film-project`, `references/layout.md`
+for stage paths. Keep inputs in their owning stage, project builders in `tools/`, generated HTML in the stage's
+`pages/` and media in `out/`. Every builder, project ones too, has `--check` (validate, write nothing), fails on a
+broken local link, writes a sibling `.part` then renames, and never autoplays. Every page shows `built
+YYYY-MM-DD HH:MM PT` at the top and exports it as `pageBuilt` (director, 12 Dec 2026: a date alone could not tell
+two builds of one day apart); pagekit's `page()` does both, `check_pages.py` fails a date-only stamp. Keep links relative.
+One writer assembles the data so simultaneous changes cannot erase each other.
 
-## 1. The rule
+## 2. Choose the page
 
-**One data file is the source. The page is generated. Nobody edits the page.**
+| Decision or task | Source and builder |
+|---|---|
+| Pick the song by ear | `film-ideation` section 2. Update `01-song/pages/takes.html` in place, newest round first. Use the Suno embed iframe and download only the pick (checked 12 Dec 2026). |
+| Check timing against the song | `scripts/build_shot_list_page.py` reads `06-production/SHOT-LIST.md` and the master. Shot buttons pause and seek. |
+| Review cast, looks, props, walls, sheets and shots | `scripts/build_production_page.py` reads `06-production/shot-inputs.json` and `06-production/catalog.json`. See [preproduction](references/preproduction-pages.md). |
+| Approve cameras before first frames | `film-blockout`, locations page. One wall view hid the reverse angle. |
+| Run a round | Use section 4 or add `--generate-now 09-takes/generate-now.json` to the production page. |
+| Review a stills round | Use `film-stills`, “Review and file checks”, then a board of kept picks at full size. |
+| Pick sung takes or review a cut | Use section 3. |
+| Read research, review screens or trace sources | [Other page patterns](references/more-pages.md) includes `templates/screens.json.tmpl`, the hub, archive and wiki. |
+| Deliver videos | `film-launch` section 8, or `film-publish`, section 3 for the film. |
 
-**One format for every page (director, 11 Dec 2026).** Every page made for the director, in every project, is built
-with `scripts/pagekit.py` (with `pagekit.css` and `pagekit.js`): the format first built for one of the films. Cards with Copy
-prompt (the prompt's textContent) and full-size drag pictures (the img is the original file), Save as names, only the
-runnable cards with a folded "Later (waiting for: X)" list, every question pre-ticked with its marked default, Copy
-JSON and Save .json kept in localStorage, paused players, light and dark, a phone layout. A project builder imports
-the kit and keeps only its data and words; `references/pagekit.md` lists the functions, `scripts/pagekit_demo.py`
-builds an example of both pages.
-
-**A decision sits next to its picture (director, 11 Dec 2026):** "when you want a decision, that decision needs to come next to picture, I can't go up and down and up and down to get the number which you've decided to give to a picture." Every decision control sits beside or
-directly under its picture or clip (`choice`, `card(choice=)`, `review_card(choice=)`); a choice between pictures is
-a set of picture cards with the choice on each card (`pick`); there is no question list that refers to pictures by
-number or letter. The Decide section holds only questions with no picture.
-
-- Prompts, reasons, file names and checks live in one JSON file, relative paths only, in the stage folder it
-  serves (a regeneration book's data in `09-takes/`, a board's in `06-production/`).
-- A generator turns it into one HTML file in that stage's `pages/` folder (and a Markdown twin for agents and
-  searches). Its first line says `generated by <builder> from <inputs>; do not edit`.
-- A fix goes into the data file, then the page is built again. A fix typed into the page is lost at the next build.
-- Whoever assembles the data file writes `NAME.json.part`, checks that it parses, and renames it. The generator
-  writes its outputs the same way, so a page open in a browser is never half written.
+Build the books before generating images. Late books copied the first images' faults into later rounds.
+For `templates/book.html` (working book), `templates/board.html` (the storyboard: one drawn panel and notes per shot; it
+refuses placeholder panels, see [Storyboard panels](references/book-patterns.md#storyboard-panels-director-12-dec-2026))
+or `templates/review.html` (film, jumps and notes), use the same builder and [card schema](references/card-schema.md).
 
 ```bash
-# from the film root; writes 09-takes/pages/book-r2.html
-python3 scripts/build_book.py 09-takes/book-r2.json --root . --takes 09-takes/flow/out --text 09-takes/pages/book-r2.md
-python3 scripts/build_book.py 09-takes/book-r2.json --root . --check     # validate, print states, write nothing
+python3 "$BOOKS/scripts/build_book.py" 09-takes/book-r2.json --root . --check
+python3 "$BOOKS/scripts/build_book.py" 09-takes/book-r2.json --root . --text 09-takes/book-r2.md
+python3 "$BOOKS/scripts/build_book.py" 06-production/board-book.json --root . --template "$BOOKS/templates/board.html"
+python3 "$BOOKS/scripts/build_book.py" 12-notes/notes-v4.json --root . --template "$BOOKS/templates/review.html"
 ```
 
-`templates/example-book.json` is a small data file to start from; `templates/card.schema.json` is the shape;
-`references/card-schema.md` explains the fields, the states and how rounds are kept.
+The default page is `pages/<data-name>.html` beside the data. Use `--out` to choose another name.
+The template markers `<!--BOOK:TITLE-->` and `<!--BOOK:DATA-->` insert an escaped title and checked JSON.
+The builder supplies the pagekit document. [Book patterns](references/book-patterns.md) explain the design.
 
-## 2. Which page
+## 3. Cut review and lip-sync picks
 
-The pages follow the director's process. Step 4 (the package before any generation) and step 10 (the cut review
-rounds) have their own pages and builders; the working books serve steps 5 to 7.
+Use [cut review](references/cut-review.md) for `scripts/build_cut_review.py`, the clean and labelled cuts,
+notes, history, strips and verdicts. Keep a separate page for each version. A missing change is easiest to
+spot by opening the previous version at the same frame.
 
-| Stage | The director needs to | Page | Builder | Reads |
-|---|---|---|---|---|
-| 2 | pick the song by ear | **listening room** | `film-ideation` owns it | the Suno rounds |
-| 4 | read the timed plan against the song | **shot list page** (`06-production/pages/shot-list.html`): every table of the Markdown, a paused player, a button per shot that seeks its first frame, an anchor per shot id | `scripts/build_shot_list_page.py` | `06-production/SHOT-LIST.md` |
-| 4 to 7 | see every shot's inputs and status | **production page** (`06-production/pages/PRODUCTION.html`): per shot the first frame, timecode button, set and wall, the attachments in order, status, the take plan line, the prompt with a copy button, the post note | `scripts/build_production_page.py` | `06-production/shot-inputs.json`, `06-production/catalog.json` |
-| 4, 5 | approve sheets; see each set | **sheets awaiting approval**, **model book** tiles, **spaces** (each set with its four wall views and plan, the shots that use it; `06-production/pages/spaces.html` when on its own page) | the same builder | `06-production/catalog.json` |
-| 4 to 6 | see each shot's camera on the plan and approve it | **locations page** (`06-production/pages/locations.html`): live plan and camera view, drag to move and aim, height, tilt, roll and lens, wipe, onion and blink against the first frame, right or wrong, quick answers, notes, JSON export; the approval is the gate before that place's first frames | film-blockout `build_page.py` (acceptance run `review_check.mjs`) | `06-production/blockouts/<L##>/` |
-| 5, 6 | judge a round | **round gallery** (`07-sheets/pages/`, `08-frames/pages/`): each pick at full size, its tries, its SHA-256 | the round's publish step (`film-stills`) or `templates/board.html` | the round's `picks.json` |
-| 7 | run only what is needed now | **generate-now**: GO stills with no take yet (or the regeneration list's clips), with the credit total | `build_production_page.py --generate-now` | `09-takes/generate-now.json` (`film-flow`, `film-seedance`) |
-| 7, sung takes | keep or drop each sung take by eye and ear, frame by frame, before any cut uses them | **lip-sync pick page** (`09-takes/pages/lipsync-pick.html`) | `scripts/build_lipsync_pick.py` | the lip-sync takes file of film-conform (`references/lipsync-timeline.md`), word timings |
-| 10 | watch a cut and see where every frame came from | **cut review page** (section 3, `12-notes/pages/review-<ver>.html`) | `scripts/build_cut_review.py` | the edit, takes, verdicts, lip table, response, iterations |
-| any | know the pages work | **page check** | `scripts/check_pages.py` | the pages |
+For sung work pass a screened list from `film-conform`, `references/lipsync-timeline.md`. Remove failed and
+unreviewed takes first. Mark the suggested `recommend` as `keep` or `drop` per candidate. Only a returned
+choice is a pick. The lead checks the master, cut and word clock before interpreting a lag. Stems once put
+the same line 15 to 17 frames apart.
 
 ```bash
-# from the film root
-python3 scripts/build_shot_list_page.py 06-production/SHOT-LIST.md --master 01-song/media/master.wav --fps 30
-python3 scripts/build_production_page.py --inputs 06-production/shot-inputs.json --catalog 06-production/catalog.json \
-        --master 01-song/media/master.wav --shot-list 06-production/pages/shot-list.html \
-        --generate-now 09-takes/generate-now.json          # writes 06-production/pages/PRODUCTION.html
-python3 scripts/check_pages.py 06-production/pages/shot-list.html 06-production/pages/PRODUCTION.html \
-        --render 06-production/out/page-shots
+python3 "$BOOKS/scripts/build_lipsync_pick.py" "$TAKES" --words "$WORDS" \
+  --out 09-takes/pages/lipsync-pick.html --media 09-takes/seedance/out/pick --key film-lipsync-r01 --check
 ```
 
-Film 7's depth is the reference for step 4 (90 shots, 41 cast sheets, 66 props, 30 sets with four views each, 11
-graphics layers), not a quota. Its lesson: the pages and books exist before any image, because books written after
-the first images passed those images' faults on to every later one. The shot card field by field, the spaces grid
-and film 6's "Generate in Flow now": `references/preproduction-pages.md`.
+Set `TAKES` to the checked JSON and `WORDS` to word timings in master seconds. Omit `--words` and its value
+if absent. Remove `--check` to write previews with FFmpeg, ffprobe and fc-match. Use a fresh media folder
+when the lag or master changes because previews are reused. Step with comma and period, Shift for five frames,
+set IN and OUT (out exclusive), loop the range, mark sync, add notes and copy picks as JSON. Record take and
+film frames separately. If the director defers review until final, preserve his locks and mark provisional
+placements as the lead's choices awaiting review. A measured lag cannot approve a mouth movement.
 
-The general-purpose templates, for working books, boards and a light review page:
+## 4. Cards for work and decisions
 
-| The person needs to | Page | Template | Data it needs |
-|---|---|---|---|
-| work through takes by hand: see the still, copy the prompt, save the take | a **working book** (shot book, regeneration book) | `templates/book.html` | shots with `still`, `video`, `checks` |
-| upload several files per take in a fixed order, against a free allowance | an **upload-pack page** | `templates/book.html` | shots with `uploads`, `cost`; top-level `budget` |
-| approve a storyboard or a round of stills | a **board** | `templates/board.html` | shots with a picture (`frame` or `still.file`), `framing`, `moves` |
-| watch a cut and give notes by shot | a **review page** | `templates/review.html` | `film`, `fps`, shots with `film` ranges |
+Use `scripts/pagekit.py` from the skill or install its three files together beside the project builder.
 
 ```bash
-python3 scripts/build_book.py 06-production/board.json --root . --template templates/board.html \
-        --out 06-production/pages/board.html
-python3 scripts/build_book.py 12-notes/notes-v4.json --root . --template templates/review.html \
-        --out 12-notes/pages/notes-v4.html
+python3 "$BOOKS/scripts/pagekit.py" --install tools
+python3 "$BOOKS/scripts/pagekit.py" --version
 ```
 
-More pages that films 3 and 4 built with their own small generators, on the same rule (one data file, nothing typed
-into a page); shapes and lessons in `references/more-pages.md`:
-
-| The person needs to | Page | What drives it |
-|---|---|---|
-| generate only what is needed now, after a review | a **generate-now page**: just the clips on the regeneration list, each with its reason; clips waiting for a new still marked; a second page keeps the full list | `generate-now.json`, which `film-flow` and `film-seedance` write from the regeneration list (`film-takes`); this skill renders it |
-| see every screen in the picture and what goes on it | a **screens board** (`11-cut/pages/screens.html`): one row per screen moment (second, shot, where, kind, source id, credit, how it is set in, status), statuses and gaps at the top | one hand-kept file, `11-cut/motion/screens.json` (`templates/screens.json.tmpl`) |
-| know where the whole production stands | a **status board** (state worked out from the reviews) and a **production hub** (the root `index.html`) in tabs where nothing is typed: every row is read through the other builders, so the pages cannot disagree | the other pages' data |
-| post a batch of videos | a **delivery page**: players, covers, copy buttons with character counts, the schedule | `film-launch` |
-| read research, a treatment or a review | a **reading page** (in the `pages/` of the stage that owns the text, such as `03-review/pages/treatment.html`): light, serif body, one tab per document | Markdown files |
-| trace every source of the film | a **sources wiki** (`13-final/wiki/`), generated, with a machine-readable `film.json` | `04-archive/SOURCES.md`, the facts in `05-research/facts/`, the credits |
-| look through collected archive material | a **viewing room** (`04-archive/pages/watch.html`): one page over the archive folder, one cue file per source | `04-archive/` |
-
-All three templates are single files with no network requests, light and dark by the system setting. Any HTML file
-with the markers `<!--BOOK:TITLE-->` and `<!--BOOK:DATA-->` works as a template, so a project can restyle one
-without touching the generator. Six real pages and what each taught are in `references/book-patterns.md`.
-
-The pack folders of an upload pack (files named in upload order, `prompt.txt`, `settings.txt`) and a standalone page
-for them are written by `film-seedance/scripts/build_web_pack.py`. Use the upload cards here when those takes
-belong in the same book as the rest of the round.
-
-## 3. The cut review page
-
-One page per cut version, in `12-notes/pages/`, never overwritten by the next (films 4 and 6). It answers three
-questions: what did he say and what happened, where does every frame come from, and what is still open.
-`templates/review.html` stays for a quick per-shot notes page; this is the page for review rounds.
-
-- **One player, opened paused** (`preload="metadata"`, never autoplay); a **Clean / Labelled** switch that keeps
-  the playhead and the paused state; a readout of time and segment.
-- **Section and act jump buttons**; every jump pauses and seeks.
-- **Your notes as "You said / Answer"**, with status (FIXED, PARTLY FIXED, SEEN, OPEN), kind and where an open
-  note is routed, then "Not clean yet" and "Not checked yet": from film-conform's `12-notes/response-<ver>.json`.
-- **All segments**, click a row to jump: id, time, source take or clip id, layer, lyric, note, the take's verdict.
-- **History per shot**: each version's take, still (SHA-256) and code version, with dates, from `12-notes/iterations.json`.
-- **The lip check table** (film-takes), **reuse counts** with the rule a file at most 3 times and a moment at most
-  twice (film-conform's reuse table), **placeholders** and open slots.
-- **The pool**: every available clip with a six-frame strip, its verdict and where it is used, so a note can say
-  "swap segment 23 for S040-t02".
-- **A contact sheet per segment and the film at one frame per second** (`scripts/cut_sheets.py`).
-- **Notes by clicking on the frame (to build, not in `build_cut_review.py` yet, December 2026).** He pauses and
-  clicks on the picture; the click records the time code, the film frame, the segment and source, and the point
-  as x,y, and becomes a note row with his words. Rows stay in the browser and leave by a **Copy notes** button,
-  never over the network. `references/cut-review.md` section 6.
-
-```bash
-# from the film root
-python3 scripts/cut_sheets.py 11-cut/out/film-rough-v4b.mp4 11-cut/edit-decisions.json 11-cut/out/v4b
-python3 scripts/build_cut_review.py 11-cut/edit-decisions.json --film 11-cut/out/film-rough-v4b.mp4 \
-        --takes 09-takes/takes.json --verdicts 09-takes/verdicts.json \
-        --lip 12-notes/lip-table-v4b.json \
-        --response 12-notes/response-v4b.json --iterations 12-notes/iterations.json --reuse 12-notes/reuse-v4b.json \
-        --strips 11-cut/out/pool --sheets 11-cut/out/v4b --out 12-notes/pages/review-v4b.html
-```
-
-The page computes no fact: a wrong number is fixed in the file it came from. Every input but the edit and the film
-is optional, and a missing one is named on the page. The shapes belong to their writers:
-`film-conform/templates/iterations.json.tmpl` and `film-conform/templates/response.json.tmpl`;
-`film-takes/templates/take-verdicts.json.tmpl` and `film-takes/templates/lip-table.json.tmpl`. Part by part, with
-what films 4 and 6 taught: `references/cut-review.md`.
-
-## 4. What a card holds
-
-A card answers, in this order: which shot, why is it here, what does it look like now, what do I upload, what do I
-paste, what do I set, where do I save, what do I check.
-
-- **Header**: id, title, round, a status pill, a "done" tick.
-- **Meta**: action, frame range, timecode, seconds, "sung"; the line sung or spoken there.
-- **Why**: the fault found, with its evidence. A card without a reason gets re-argued later.
-- **Pictures side by side**: the shot as cut now, the new first frame, the new last frame; each opens at full size;
-  a "not made yet" box until the file exists.
-- **Settings line** and links to the frames to upload.
-- **The prompt in a box with a Copy button**, exactly as it will be pasted. Then the save name with its own copy
-  button, and which part of the take the cut wants.
-- **Folded**: the still prompts with attachments in order, alternative routes with their cost, the checks.
-- **For a documentary**: the provenance tag and the on-screen label the shot will carry.
-
-Around the cards:
-
-- **How to work through this page**, as numbered steps at the top. The lead says which filter to press.
-- **Filters** by state, by round, "not done yet", "sung".
-- **A budget bar**: ticked cards summed against an allowance (free seconds, credits, money), with the planned total
-  and the words "first passes only, add retries". Quote prices and allowances with their date; they change.
-- **Done ticks kept in the browser, keyed by id and round**, so a tick on round 3 does not mark the round 4 remake.
-  Ticks are the person's own record; the project's record is the files on disk and the decisions log.
-- **Cards that need nothing stay on the page** with their reason, greyed, so no shot goes missing.
-- **Links are relative paths**, so the page works from a local server and survives moving the folder.
+- On a generation page show the order, settings, original attachments in upload order, copyable prompt,
+  exact save name for a still (a video download keeps the supplier's name; ingest names the take, `film-takes`
+  section 1), usable range and checks. Explain the fault behind each change. Without evidence the
+  team argued the same repair again. Follow `film-director` section 4 for generation and spending.
+- Build new still and repair cards for the director in Flow per `film-stills`. For take packs use
+  `film-flow` sections 3 and 4 or `film-seedance` section 3. Keep units, first pass, retry ceiling and rate date
+  from the approved plan. A tick counts work and cannot authorise spending.
+- For choices use `choice` beside the picture or `pick` on each alternative. Only picture-free questions
+  go in `decisions`. A detached number made the director scroll back and lose track of which take he saw.
 
 ## 5. Status comes from disk
 
-A card is "made" when its file exists. Nobody sets a status by hand, and the page is built again whenever stills or
-takes arrive.
+Rebuild on arrival. Use [the state rules](references/card-schema.md) to distinguish missing inputs, runnable
+jobs, takes received, other routes and edit-only shots. An arrival does not prove quality. Check verdicts and
+hashes as well. A renamed download may need first-frame matching (`film-takes`, intake).
+Keep blocked work as dependency text under **Later**, without a runnable prompt or missing image.
+Use the internal Markdown list for planning. Record sign-off separately in the project decisions log.
 
-| State | Means |
-|---|---|
-| still to make | a still, a last frame or an upload the card names is not on disk |
-| ready to run | everything it needs is on disk |
-| take in | its take is in the takes folder |
-| made elsewhere | it is going by an alternative route |
-| edit only | nothing to generate |
+## 6. Present the decision
 
-Two things follow. Put the round in every save name (`R3-12-door.mp4`), or last round's take marks this round done.
-And "take in" is a fact about a file, not a verdict: whether the take is good is `film-takes`' answer. Takes saved
-under the site's own names are matched to shots by first frame there (`film-takes/scripts/match_takes.py`), then
-the matched file name is written into the card's `take` and the page is built again.
-
-## 6. One artefact, one question
-
-At each checkpoint the director gets **one artefact and one numbered question with a default**. Every pick the
-director owes goes in **one message, numbered, with the images**, ids on every tile. Pictures, not descriptions.
-
-```
-1. Shot 12, the door: take A (opens fully) or B (sharper, stops halfway)? Default: A.  [12-A.jpg] [12-B.jpg]
-2. Look "coat": is this the coat? Default: yes.  [look-coat.png]
-Nothing is running and nothing will be spent until you answer.
-```
-
-The board and review pages have a note box per shot and one button that copies all notes as `id: note` lines, so
-the answer comes back in one paste. What a documentary's review pages added, each from a director's note:
-
-- **One list, one page per reviewer, one link.** The same items build the director's local page and a remote
-  reviewer's shared page; nothing else is ever shared ("one exact connection, not 100500"). One item per screen:
-  the clips, one question, the choices under the clips; visuals on top, words beneath.
-- **A sticky left rail with the rubric**: sections, a tick per answered item and the current position, to jump
-  between items ("it needs a sticky menu and a rubric on the left"); on a phone it is a Contents overlay.
-- **Moving things are playing clips, still things are images.** Every option of a moving piece is a clip in each
-  aspect with its sound ("I can't approve stills for a moving thing"); a still is never wrapped in a video player.
-- **Only the kept image of a set of tries**; rejected tries of the same image leave the page.
-- **Approved pieces stay visible**, grouped by type, after their question is answered ("why can't she see what I
-  saw?"). Questions are temporary; the record of what was chosen stays.
-- **Only what the reviewer must decide, in the look already picked**: never work in a look that lost. Faults are fixed without asking; choices go to the director; money is its own
-item and never defaults to yes. Details, a table of which artefact serves which checkpoint, and what a browser will
-not do: `references/presenting-decisions.md`.
+[Presenting decisions](references/presenting-decisions.md) covers review, returning notes and approved
+external copies. Use `film-director` section 3 for checkpoint scope. Ask in one line (through the producer where the studio has one),
+with a pre-ticked recommendation. Money requires a separate explicit answer. A default recorded as a decision
+before the director saw the page had to be withdrawn.
 
 ## 7. Sheets
 
-| Question | Tool |
-|---|---|
-| a round of stills, side by side | `film-stills/scripts/contact_sheet.py` |
-| what happens in one take; which frames the cut uses | `scripts/take_strip.py CLIP OUT.jpg [--used A-B]` |
-| a shot as the cut shows it, eight frames 4 by 2 | `take_strip.py FILM OUT.jpg --from A --to B --frames 8 --cols 4 --width 640` |
-| frames across a cut point, or one region's motion | `BASE_FRAMES=DIR scripts/film_sheet.sh A B STEP OUT.jpg [COLS] [W]` (with `CROP=w:h:x:y`) |
-| a whole cut: one frame per segment, and one per second | `scripts/cut_sheets.py FILM EDIT OUTDIR` |
-| where something is, in pixels | `BASE_FRAMES=DIR scripts/grid.sh F OUT.jpg [X Y W H ...]` |
-
-Rules, each learned the hard way (`references/sheets.md` has the rest):
-
-- **Readable tiles.** A screen of 230 px thumbnails hid a third arm. A sheet is for overview and comparison; faces,
-  hands, lettering and corners are judged on single frames at full size (800 px or more across).
-- **Frame numbers on every tile**, and say which clock: the clip's frames or the film's (`--offset`).
-- **Used frames lit**, the rest dimmed, so the review is of what the viewer sees.
-- **Strips of consecutive frames of one region** to read motion: a press or a lip closure is a few frames long.
-- **A grid** before any number is typed for a crop, a tracked box or a word position.
-- Split the **delivered picture** into base frames once:
-  `ffmpeg -i FILM.mp4 -start_number 0 -fps_mode passthrough -q:v 3 DIR/f%05d.jpg` (`-vsync 0` is refused by
-  current ffmpeg), with DIR in the cut stage's ignored media (`11-cut/out/frames-<ver>/`). On disk, not in a
-  RAM-backed `/tmp`.
-- Sheets go in the judged stage's `out/` folder (`09-takes/out/sheets/`, `11-cut/out/sheets/`), never beside the
-  stills or takes they show.
-
-Agents look at the JPEGs with their image tool; the director looks at the HTML. A sheet nobody opened is not a
-review.
+Use [sheets, strips and grids](references/sheets.md) to inspect the delivered picture. Label each tile with
+the clock and frame number, light the used range, and inspect consecutive frames for movement. Use
+`scripts/take_strip.py` for a clip, `scripts/cut_sheets.py` for the cut, `scripts/film_sheet.sh` for a run
+of base frames and `scripts/grid.sh` before typing coordinates. Open each result. A third arm went unnoticed
+in a 230 px tile, so inspect hands, faces, props and text at full size.
 
 ## 8. Serving
 
 ```bash
-scripts/serve.sh --check 3104          # is something already listening?
-scripts/serve.sh . 3104                # from the film root: http://127.0.0.1:3104/ , this machine only, foreground
+bash "$BOOKS/scripts/serve.sh" --check 3104
+bash "$BOOKS/scripts/serve.sh" . 3104
 ```
 
-- **Check the port first.** A server from an earlier session is usually still there; `serve.sh` reports it and
-  exits with code 3 without touching it.
-- **Bind to 127.0.0.1 only.** The pages hold unreleased pictures, prompts and notes.
-- **Serve a common parent** of the page and everything it links to (the film root), and open the page by its path
-  under it (`/06-production/pages/PRODUCTION.html`).
-  `build_book.py` says how many links leave the page's folder. Do not build a farm of symlinks to reach folders
-  above the root: on film 1 that made every search return look-alikes.
-- **Keep to one address.** Ticks and notes are stored per address; `file://` and `http://127.0.0.1:PORT` are
-  different stores.
-- **Nothing autoplays and nothing opens by itself.** Audio is `preload="none"`, video `preload="metadata"`, and a
-  jump button seeks without playing. Print the address; the person opens it. While the director is away: render,
-  check, list paths; spend nothing, play nothing.
+Check for an existing server first. Exit 3 means the port is occupied. Never replace a running server.
+Serve the common film root on loopback only because working pages contain unreleased material. Link image
+files directly. One embedded board added 105 MB to searches and symlink mirrors returned each file twice.
+Keep a stable address and storage key between builds. Give the director one link. Never open it unasked or
+autoplay media. Use `preload="none"` or `metadata` and pause before seeking.
 
-## 9. Before a page leaves the machine
+## 9. Page checks
 
-A working page is private: it carries reasons, notes and paths.
+The lead handles browser work, rendering and screenshots. Codex never runs browsers in its sandbox.
+Open director pages in the director's browser when requested (Brave Origin in this studio). Use a working Chromium for screenshots, one browser at
+a time (studio setup checked 12 Dec 2026).
 
 ```bash
-python3 scripts/build_book.py 06-production/board.json --root . --template templates/board.html \
-        --out 06-production/pages/share/board.html --public --forbid "a personal name" --forbid "an account name"
+python3 "$BOOKS/scripts/check_pages.py" 06-production/pages/PRODUCTION.html
+python3 "$BOOKS/scripts/check_pages.py" 06-production/pages/PRODUCTION.html --render 06-production/out/page-shots
 ```
 
-`--public` turns private details into errors (a path under a home folder, an email address, any `--forbid` word)
-and leaves out the build time. Read the built page yourself before sending it, and copy the pictures it shows into
-the same relative places. A page showing a real person or a reconstruction of one goes only to people the consent
-covers, with the reconstruction label on its cards; a board of generated material must never read as archive
-(`film-director` has the rules for real people).
-
-Every builder, whatever page it makes, follows four rules: it has `--check` (validate and write nothing); it checks
-every local link against the disk and **fails on a broken one**; it writes `.part` then renames; nothing it writes
-autoplays. A wiki or any page meant for other eyes also fails on a private identifier: for a film that shows
-comments, on any commenter's id or permalink.
-
-**Dark for pictures, light for reading.** The board and the books are dark because pictures are judged on them. A
-page of text (research, a wiki, a review) is light: a serif body at about 19 px, sans headings and tables, pill
-tabs, tables that can be read, no network fonts and no scripts beyond the tabs. A director asked for both research
-page and wiki to be rebuilt that way.
-
-## 10. Images are files
-
-Never put pictures into a page or a script as base64. Film 1's shot board did, to get round `file://` download
-limits: 118 payload files, 105 MB, which then turned up in every text search of the project. Serve the folder and
-link the files. `build_book.py` reports a base64 image in the data and rejects a URL where a file path belongs.
-
-## Files in this skill
-
-| File | What it is |
-|---|---|
-| `scripts/pagekit.py`, `pagekit.css`, `pagekit.js` | the one page format: header, cards, attachments, Copy prompt, Save as, Later list, decisions with Copy JSON and Save .json, review cards, paused players, md(). Standard library; `--install <dir>` copies it into a project |
-| `scripts/pagekit_demo.py` | an example generate-now and review page built with the kit, from made-up data |
-| `references/pagekit.md` | the kit's functions, the rules each part keeps, the checks after a change |
-| `scripts/build_book.py` | data file plus template to one HTML page; states from disk; Markdown twin; write then rename. Standard library |
-| `scripts/take_strip.py` | frames of one clip in a row or grid, numbered, used frames lit, optional crop. Standard library and ffmpeg |
-| `scripts/film_sheet.sh` | contact sheet of film frames from a base-frames folder, numbered, optional crop. ffmpeg |
-| `scripts/grid.sh` | one frame or image at full size with a labelled pixel grid and optional boxes. ffmpeg |
-| `scripts/serve.sh` | port check, then a static server bound to 127.0.0.1. python3 |
-| `templates/book.html`, `board.html`, `review.html` | the three page templates |
-| `templates/card.schema.json`, `example-book.json` | the data file's shape and a worked example |
-| `references/book-patterns.md` | six real pages and their lessons, including two traps |
-| `references/more-pages.md` | the screens board, the status board and hub, reading pages, the sources wiki, the viewing room, what film 4's generate-now page added |
-| `scripts/build_shot_list_page.py` | `06-production/SHOT-LIST.md` to `06-production/pages/shot-list.html`: a paused player, a seek button and anchor per shot. Standard library |
-| `scripts/build_production_page.py` | `06-production/shot-inputs.json` and `catalog.json` (and `09-takes/generate-now.json`) to `06-production/pages/PRODUCTION.html`: shot cards, approval block, model book, spaces, graphics register. Standard library |
-| `scripts/build_cut_review.py` | the cut review page from the edit, takes, verdicts, lip table, response, iterations and reuse files. Standard library |
-| `scripts/build_lipsync_pick.py` | the lip-sync pick page: every sung take with the master cut at its measured lag, a frame counter in take and film frames, step buttons and keys, IN and OUT fields (whole frames, OUT exclusive), a loop, a numbered filmstrip, keep, drop, a sync call and a note per take, "Copy picks" as JSON. Nothing is rejected before the director has seen it; an earlier review's verdict is shown as a hint. Standard library, ffmpeg, ffprobe, fc-match. Tested on three takes of film 8 at 1280 and 390 px, light and dark |
-| `scripts/cut_sheets.py` | a cut's contact sheets: one frame per segment, and one frame per second. Standard library and ffmpeg |
-| `scripts/check_pages.py` | the page check: links, anchors, images, no autoplay, nothing from the network, no Decide list naming a picture by number, page weight; screenshots at 1440 and 390 px, light and dark, into the stage's `out/`. Standard library (Chromium for the screenshots) |
-| `references/preproduction-pages.md` | the step 4 pages, the shot card, the spaces section, the generate-now page, round galleries, the page check |
-| `references/cut-review.md` | the cut review page part by part, where each part comes from, what films 4 and 6 taught, notes by clicking on the frame (to build) |
-| `templates/screens.json.tmpl` | the screens board's hand-kept data file |
-| `references/card-schema.md` | fields, how states are decided, rounds and history, the builder's checks |
-| `references/sheets.md` | which sheet for which question, the rules, each tool with examples |
-| `references/presenting-decisions.md` | how to put a decision in front of the director and get notes back |
-
-Every script prints its help with `--help`.
-
-## Related skills
-
-- `film-blockout`: the interactive locations page, its builder and its acceptance run.
-- `film-project`: the package these pages show (`shot-inputs.json`, `catalog.json`, the model book, the gate checker).
-- `film-conform`: the edit, the labelled cut, `iterations.json`, the reuse table and the notes response the cut
-  review page reads.
-- `film-code`: proof pages of code-made pieces; a code segment shows on the cut review page with its version.
-- `film-director`: the checkpoints these pages serve, spending rules, the decisions log, rules for real people.
-- `film-ideation`: the listening room, `SHOT-LIST.md`, and what goes on a board (the shot list, pacing, the board audit). Its `board.json` is in seconds
-  with its own field names; `film-ideation/scripts/board_to_book.py` converts it to the card shape
-  `build_book.py` reads.
-- `film-stills`: still prompts, attachment order, the stills contact sheet.
-- `film-flow`, `film-seedance`: the video prompts, settings and upload packs the cards carry; `generate-now.json`.
-- `film-takes`: matching takes to shots, review sheets read by reviewers, verdicts, `takes.json`, the lip table.
-- `film-graphics`: previews of graphics over base frames; `film-workflows`: memory caps and scratch on disk.
-- `film-launch`: the delivery page for a batch of videos (players, covers, copy buttons, schedule).
+1. Run the static check after each build. Fix broken links and anchors, embedded images, remote assets,
+   autoplay and detached choices. Use `--suno` only on the listening page. Investigate size and preload warnings.
+2. The lead inspects screenshots at **1440 and 390 px, light and dark**, including lower sections, open folds,
+   tabs, filters, empty states, errors, decisions and the JSON export. Check clipping, legibility, spacing,
+   alignment and sticky controls. Verify original attachments, paused players, jumps, copy text, notes,
+   reload and reset. Static checks cannot catch overlap or a copy button wired to another card.
+   Headless Chromium does not scroll to an `#anchor` before the shot: to see a lower section, raise `--height`
+   or render a temporary copy with the other sections hidden, then delete it.
+3. Fix the source, rebuild, look again and report which views and states were checked. If a browser is
+   unavailable, record the missing review. A static pass alone never establishes visual approval.

@@ -1,1 +1,1 @@
-Build each location as a measured 3D grey box with an approved camera per shot before any image is generated. Use for "block out the set", "plan the cameras".
+Build measured 3D locations, review camera angles and blocking, apply exported decisions and check each first-frame batch against the approved layout.

@@ -2,17 +2,9 @@
 
 The detail behind SKILL.md sections 4 and 5. The rules come from the study of 4 Dec 2026: the Claudia canon
 songs (adapted from the Claudia kit, MIT, claudia.gallery), the director's own films 1 to 6, and film 8's three
-flat rounds. Read the canon songs in the installed `claudia` skill (`references/song.md`, `references/canon.md`),
-each film's `prompts-suno.md` there too. Each rule names the case that taught it. They are a checklist for writers
-and judges, not a formula: a song can break one and still hook, and the director's ear decides.
-
-## Contents
-
-1. Seven rules
-2. What killed film 8's hook
-3. The line-by-line read
-4. Words in a request that measured flat
-5. Style fields that worked
+flat rounds. Use the supplied canon songs and recorded requests. Cite each example. The rules are a checklist, not a formula:
+a song can break one and still hook, and the director's ear decides.
+A director may keep the genre or voice fixed. Test other variables in that case.
 
 ## 1. Seven rules
 
@@ -40,11 +32,11 @@ and judges, not a formula: a song can break one and still hook, and the director
 6. **One signature sound that is not the voice.** A chime (AIRPLANE MODE), a music box on the hook (FABLE), a
    singing-monk synth voice (THE CAKE IS NOT A LIE); the 4 Dec directions chose an alarm-clock beep, a rave piano
    riff and a talkbox. It doubles as the joke or the device when it can.
-7. **The genre is new each film and named concretely; the voice is free.** The canon lists ten different voices
-   (`canon.md`, "Voice and manner"); AIRPLANE MODE's author asked "don't condition it on the Claudia voice ... I
+7. **Vary genre and voice within the brief.** The ten canon songs used different voices.
+   AIRPLANE MODE's author asked "don't condition it on the Claudia voice ... I
    don't love the deadpan". The director said on 4 Dec: "I don't need the same voice, we can experiment here." Keep
    a clean lead for lip sync (`film-takes`), no artist names in the style, and no device reused from an earlier film
-   of the same character.
+   of the same character unless the director keeps it.
 
 ## 2. What killed film 8's hook
 
@@ -81,11 +73,10 @@ Read the lyric and the request together, one line at a time, and write what each
 - **Facts sung**: only from the verified list (`film-ideation`, `05-research/RESEARCH.md`); no counts that may
   change; no names a listener must know.
 - **The style**: genre and the signature sound first, concrete; the voice and how the verse and chorus differ; the
-  answer; when the vocal starts; the ending. Under 1000 characters (626 to 666 on 4 Dec; the cap the panel was
-  given, Suno's own limit not recorded). No artist names. No syllable-by-syllable directions or durations: rounds
+  answer; when the vocal starts; the ending. Use the budget in SKILL.md §4. No artist names. No syllable-by-syllable directions or durations: rounds
   1 to 3 spelled out "POST" and "QUAN-tum", asked for a full bar on "now" and got 0.24 to 0.37 s. The 4 Dec
-  directions also left out quoted lyric words; that is untested, and film 7's picked style named lyric words
-  (`film-ideation` `references/sound-stage.md` section 5).
+  directions omitted quoted lyric words. An earlier pick used them. Treat this as a warning
+  because the test changed several variables together.
 - **The exclude list**: does it ban the answer, the harmonies or the crowd the hook needs?
 - **The tags**: short. A long bracketed tag risks being sung; the round 1 to 3 chorus tags ran 15 to 19 words.
 - **Words Suno may split**: "Post! Quan! Tum! Now!" was respelled "Post! Quantum! Now!" so the word stays whole.
@@ -98,7 +89,7 @@ the words). In the exclude list: "backing singers", "crowd singing", "gang shout
 singer", "melismatic runs". Round 3 removed "melismatic runs" and "backing singers" and asked for "a singable
 melody with a wide range"; its takes still measured flat (+0.5 semitones), with the lyric, the late title and
 most of the banned answers unchanged. Tuning the words in the style and tags did not move the lift; the conclusion
-that night was to rewrite the song, which had not been tested when this was written.
+that night was to rewrite the song, tested the following day.
 
 The 4 Dec directions moved "deadpan" and "monotone" into the exclude list and asked plainly for what was wanted:
 "verses sung lower on a bouncing tune, chorus belted an octave higher", "fully sung, every word easy to hear",
@@ -118,5 +109,5 @@ The three directions of 4 Dec 2026 share one shape (each 626 to 666 characters):
 7. The bridge and the last chorus (half-time, then a whole step up).
 8. The ending ("Ends on a dead stop.").
 
-Whether these directions hook is for the cheap test and the director's ear; when this was written, none had been
-generated.
+On 5 Dec 2026 the director heard all three directions, picked Direction 1, take 1 and approved
+the WAV. That ended the fallback. The choice alone tells us nothing about the measured lift.

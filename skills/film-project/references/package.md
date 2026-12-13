@@ -1,25 +1,22 @@
 # The package: every document, its writer and its shape
 
-The package is what exists before any image, video or song credit is spent beyond the approved Suno round. The
-worked example is film 7, the deepest pre-production of the films so far (read 30 Nov 2026: steps 1 to 7
-done, first frames batch 01 reviewed, the Flow book priced and not run). Structures below are taken from its files
-with the film's content removed. Templates for each are in `templates/`. Every path is in the folder standard
-`numbered-v1` (`layout.md`): each file lives in the folder of the stage that writes it, and `init_project.py`
-puts each template there.
-
-**Writer rule.** Every document names its writer in its header line (Codex, Claude, the director's decision) and
-its date or pass. Film 7 recorded the writer only in commit trailers, so it had to be read from the git log. Every
-generated file names its builder and says "do not edit by hand".
+The lead checks the package against `references/gates.md`. Name the writer and source of each
+document in its header. Label generated outputs with the builder so a correction survives a rebuild.
 
 ## 1. Song and story (steps 1 and 2)
 
 | File | Purpose | Writer | Hand or generated |
 |---|---|---|---|
-| `01-song/SONG.md` | lyrics and the exact Suno style field; rounds; the pick | Codex with the director | hand |
-| `02-treatment/treatment.md` | the story, written before the master, signed off at C1; later passes `03-review/treatment-vNN.md` (film 7 reached a sixth) | Codex with the director | hand |
-| `05-research/RESEARCH.md` | every factual gag, reference and real clip with its source; why now; how the choice was made | Codex, then Claude for the subject research | hand |
-| listening page `01-song/auditions/auditions.html` | every Suno round with the prompt that made it, one card per take, the director's pick; nothing autoplays | Codex (film 7 built it by hand; film-books for a builder) | page |
+| `01-song/SONG.md` | lyrics and the exact Suno style field; rounds; the pick | writer with the director | hand |
+| `02-treatment/treatment.md` | the story, written before the master, signed off at C1; later passes `03-review/treatment-vNN.md` (film 7 reached a sixth) | writer with the director | hand |
+| `05-research/RESEARCH.md` | every factual gag, reference and real clip with its source; why now; how the choice was made | research lead | hand |
+| `01-song/pages/takes.html` | one listening page, newest round first, exact text and paused embed per candidate | lead using `film-books/scripts/pagekit.py` | generated |
 | `01-song/media/<slug>-<round>-<take>.wav` | the master, never edited or re-encoded | the director downloads it | file, git-ignored |
+
+Record `song.supplier` in `project.json` and use that name in the round decision. Follow
+`film-ideation` section 2 for text-only Suno auditions and the separately approved ElevenLabs
+Music API option (studio routes checked 12 Dec 2026). A word edit on the same Suno take can
+leave the old timing in the package. Preserve the lock and recheck timing after approval.
 
 **SONG.md shape.** A title line with the draft number; a paragraph on the song's idea; `## Lyrics` as one fenced
 block with bracketed section tags that carry arrangement notes (`[Pre · stop-time]`, `[Post · five short band
@@ -38,12 +35,12 @@ credit), because research is one file: there is no separate research JSON.
 
 | File | Purpose | Writer | Hand or generated |
 |---|---|---|---|
-| `03-review/analysis/CUES.md` | the master's clock and the vocal landmarks | Codex or Claude, from the WAV and Suno's data | hand |
+| `03-review/analysis/CUES.md` | the master's clock and the vocal landmarks | lead, from the WAV and Suno's data | hand |
 | `03-review/analysis/<suno-export>.json` | Suno's word aligner and beat grid (estimates) | Suno export | data |
-| `03-review/analysis/shot-list-rules.json` | the film's own rules for the checker | Claude | hand data |
-| `06-production/SHOT-LIST-BRIEF.md` | the brief the shot list is written from | Codex or Claude | hand |
+| `03-review/analysis/shot-list-rules.json` | the film's own rules for the checker | lead | hand data |
+| `06-production/SHOT-LIST-BRIEF.md` | the brief the shot list is written from | lead | hand |
 | `checkpoints/handoff-<to>-YYYYMMDD/` | a self-contained copy of brief, master, song, treatment, research, analysis, built on demand | copy | git-ignored |
-| `06-production/SHOT-LIST.md` | the edit and shoot plan on the master's clock | Claude | hand, checked by `scripts/check_shot_list.py` |
+| `06-production/SHOT-LIST.md` | the edit and shoot plan on the master's clock | lead | hand, checked by `scripts/check_shot_list.py` |
 | `06-production/pages/shot-list.html` | the same plan as a page with a paused player; a button per shot seeks to its first frame | film-books builder | generated |
 
 **CUES.md shape.** The WAV's length, sample rate, samples per channel, Suno song id, SHA-256. The planning format
@@ -71,15 +68,15 @@ adds its own section with a per-shot change table (film 7: "Action pass, 29 Nov"
 
 | File | Purpose | Writer | Hand or generated |
 |---|---|---|---|
-| `06-production/CAST-AND-PROPS.md` | briefs for every sheet to make, mapped to shots | Codex, edited by Claude | hand |
-| `06-production/cast/README.md`, `cast/NN-<role>.md` | one file per role in the shot list | Codex (film-characters templates) | hand |
-| `06-production/cast/SCALE.md` | heights and builds on one floor | Codex | hand |
-| `06-production/locations/README.md`, `NN-<place>.md`, `props.md`, `plans/<SET>.svg` | the location bible | Codex | hand |
-| `06-production/continuity/BIBLE.md` | sides of camera, light per hour, positions, prop states, lettering, timeline | Claude | hand |
-| `06-production/blockouts/<L##>/` | every location as a measured grey box: `<L##>.json` geometry (metres, x east, y north, every assumption listed), `cameras.json` one camera and the marks per shot; `review-choices.json` beside them. Part of the package for every film with locations; a set left out carries `"noBlockout": "<reason>"` in the catalog | Claude, with film-blockout | hand data |
-| `06-production/catalog.json` | the one source of every cast, look, prop, set and graphics entry | Codex, edited when decisions land | hand data |
+| `06-production/CAST-AND-PROPS.md` | briefs for every sheet to make, mapped to shots | writer and lead | hand |
+| `06-production/cast/README.md`, `cast/NN-<role>.md` | one file per role in the shot list | writer (film-characters templates) | hand |
+| `06-production/cast/SCALE.md` | heights and builds on one floor | writer | hand |
+| `06-production/locations/README.md`, `NN-<place>.md`, `props.md`, `plans/<SET>.svg` | the location bible | writer | hand |
+| `06-production/continuity/BIBLE.md` | sides of camera, light per hour, positions, prop states, lettering, timeline | lead | hand |
+| `06-production/blockouts/<L##>/` | every location as a measured grey box: `<L##>.json` geometry (metres, x east, y north, every assumption listed), `cameras.json` one camera and the marks per shot; `review-choices.json` beside them. Part of the package for every film with locations; a set left out carries `"noBlockout": "<reason>"` in the catalog | lead, with film-blockout | hand data |
+| `06-production/catalog.json` | the one source of every cast, look, prop, set and graphics entry | writer, edited when decisions land | hand data |
 | `06-production/MODEL-BOOK.md` | the written dimensions and view bible | `scripts/build_model_book.py` | generated |
-| `06-production/reviews/BOOK-REVIEW.md` | Claude's review of the written book for contradictions and missing entries | Claude | hand |
+| `06-production/reviews/BOOK-REVIEW.md` | lead's review of the written book for contradictions and missing entries | lead | hand |
 
 **CAST-AND-PROPS.md shape.** `## Principal cast` as `Reference | What must match | Views to make and why` (with the
 shot ids each view must support); `## Supporting cast` as `Group sheet | Coverage`; `## Props, graphics and
@@ -114,10 +111,10 @@ coverage line; `## Motion graphics register` as `Layer | Master | Placement`. Fi
 | `06-production/shot-inputs.json` | one row per shot: setup, set and wall, cast, looks, props, still prompt, post note, the `take` object | rows: film-project; still fields: film-stills; `take`: film-motion | hand data |
 | attachment lists | each shot's inputs in the fixed order, after the never-attach rules | `scripts/attachments.py` | generated |
 | `06-production/pages/PRODUCTION.html` | book approval block, budget, one card per shot (thumbnail, timecode, setup, set views, attachments, prompts with copy buttons, post note) | film-books builder | generated |
-| `06-production/pages/spaces.html` | sets with plates, the prop dimensions, the cast scale | film-books builder | generated |
+| `06-production/pages/PRODUCTION.html#spaces` (or its own `spaces.html`) | sets with plates, the prop dimensions, the cast scale | `film-books/scripts/build_production_page.py` | generated |
 | `06-production/pages/locations.html` | the interactive camera review: live plan and camera view, drag to move and aim, right or wrong, quick answers, notes, export; the director approves each camera here before its first frame | film-blockout `build_page.py` | generated |
 | take book (`09-takes/<supplier>/prompts/`, `09-takes/generate-now.json`) | what to paste per shot, priced | film-flow or film-seedance builders | generated |
-| first-pass reference list (optional) | the first reference sheets before the catalog settles, each with its brief and the setups it serves (film 7: `references.json`, 28 entries `id, category, title, setups, brief`; a superseded sheet is routed by a catalog entry's `replacedBy`, which `attachments.py` follows) | Codex | hand data |
+| first-pass reference list (optional) | written briefs before the catalog settles, each with its brief and the setups it serves (film 7: `references.json`, 28 entries `id, category, title, setups, brief`; a superseded sheet is routed by a catalog entry's `replacedBy`, which `attachments.py` follows) | writer | hand data |
 
 **shot-inputs.json in film 7**: 90 rows; always present `id, start, end, tc, place, camera, action, setup, cut,
 first, files, prompt, plate, lock, tries, seconds, post, flow, stillTries, backdrops, pictureStatus`. The template
@@ -138,14 +135,13 @@ film-motion owns. A row whose `files` list is written out by hand is still check
 | Graphics layers | 11 |
 | Active book entries | 137 |
 | Review stops | 12 |
-| Flow first pass, priced | 69 outputs, 304 generated seconds, 912 credits (Omni Flash 1.2, 720p, 3 credits per second; November 2026, re-check) |
+| Flow first pass, November 2026 plan | 69 outputs, 304 generated seconds, 912 credits at the recorded rate. For current 720p tiers see `film-flow/references/flow-facts.md`, “Credits” (checked 12 Dec 2026). |
 
-`check_gates.py` prints the project's own counts beside these. A small film needs fewer; the point is that every
+`check_gates.py` prints the project's own counts beside these. A small film needs fewer entries. The point is that every
 role, prop, set and graphic the shot list names has its entry before the first sheet.
 
 ## 6. Logs that start at step 5
 
-The standard has a home for each; the writing skill owns each. `07-sheets/reviews/FIX-LOG.md` and
-`08-frames/reviews/FIX-LOG.md` (decisions table and step reports), `07-sheets/picks.json` and
-`08-frames/picks.json` (attempt, file, SHA-256, every try's SHA-256, the check), `log.md` in each stage folder
-(every try linked, the pick in bold; every sheet and still job, film 7 logged 186). film-stills writes them.
+Use `film-stills`, “Review and file checks”, for the picks and job logs in the two image stages.
+Record repairs as in `references/consistency.md` section 6. A pick alone would have hidden
+the 186 jobs behind one project's sheets and stills.

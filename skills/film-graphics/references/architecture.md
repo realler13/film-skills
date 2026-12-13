@@ -7,7 +7,7 @@ Contents: 1 the folder · 2 clocks · 3 PlateSpace · 4 spans and the clock prop
 
 ```
 src/vfx/
-  film.ts  theme.ts  fonts.ts  PlateSpace.tsx  spans.tsx     shared; the integrator owns them
+  film.ts  fonts.ts  PlateSpace.tsx  spans.tsx     shared; the integrator owns them
   FilmVfx.tsx                                                the mount: paint order and switches
   <layer>/                                                   one folder per layer, one owner
   data/        hand-edited JSON, generated JSON, tracks/ID.json, the shot map
@@ -17,7 +17,7 @@ public/vfx/    hard links to the assets the layers load (images, baked mattes); 
                11-cut/out/ (made for the film) or a stage's media/ folder: public/ never holds the only copy
 public/fonts/  the shipped fonts, each beside its licence (tracked)
 11-cut/motion/ SPEC.md, reviews/ (check reports), out/ (stills, sheets, track sheets; git-ignored)
-11-cut/out/    base frames, base films, cuts, overlays (git-ignored)
+11-cut/out/    base films, cuts, overlays (git-ignored)
 ```
 
 This follows the numbered layout of `film-project` (`references/layout.md`): code in `src/`, scripts in `tools/`,
@@ -93,6 +93,7 @@ One component, several registrations:
 | picture only | every layer off | comparing |
 | **graphics only** | `picture: false` | transparent canvas, no audio: what the export and the previews render |
 
+The supplied `FilmVfx` is graphics-only. Add the picture switch only for a combined project.
 The graphics-only composition has the film's length and its frame N is film frame N.
 
 ## 7. Paint order
@@ -131,9 +132,9 @@ ships both passes as ProRes 4444.
 ## 9. The shot map
 
 The graphics need each shot's film range. Take it from the edit itself (`templates/spans.tsx` reads the
-`film-director` shot file: `id`, `startFrame`, `endFrame`), or generate a shot map from the edit decisions with a
-script that has a `--check` mode which exits 1 when the file is stale (film 2's `shotmap.py`: it also refuses a
-timeline with a gap or an overlap, and gives each shot a short signature of how it is cut, so a waiver or a track
+`06-production/shots.json` from `film-project/templates/shots.json.tmpl`: `id`, `startFrame`, `endFrame`), or generate a shot map from the edit decisions with a
+script that has a `--check` mode which exits 1 when the file is stale (film 2's generator also refused a
+timeline with a gap or an overlap, and gave each shot a short signature of how it is cut, so a waiver or a track
 can lapse when the shot is cut again). Film 1's shot map was a hand snapshot with no generator, and every card,
 cue and track held absolute film frames too: moving a shot moved the picture and not the graphics.
 
@@ -147,21 +148,27 @@ const context = import.meta.webpackContext('./data/tracks', {recursive: false, r
 const TRACKS = new Map(context.keys().map((key) => { const t = context(key); return [t.id, t]; }));
 ```
 
-(wrap it in `try` for tools that import the file outside the bundler; declare `import.meta.webpackContext` in an
-`env.d.ts`). A missing track is then simply undefined, so a layer can be built and benched before its track exists.
+(wrap it in `try` for tools that import the file outside the bundler; declare `import.meta.webpackContext` in a
+project declaration file). A missing track is then simply undefined, so a layer can be built and benched before its track exists.
 
 ## 11. Setting up
 
-```bash
-npm init -y && npm i -E remotion@4.0.545 @remotion/cli@4.0.545 react@19.3.1 react-dom@19.3.1
-npm i -D -E typescript@5.9.3 @types/react @types/react-dom @types/node
-```
+Remotion 4.0.549 and the exact package match rule were checked 12 Dec 2026.
+Use `film-code/references/engines.md` under Remotion for pins, project patches and upgrade checks.
+In a new project include `remotion`, `@remotion/cli`, `@remotion/bundler` and `@remotion/renderer`,
+React and React DOM, TypeScript and the React, React DOM and Node type packages.
+Keep an approved film on its lockfile. The November 2026 pins in `worked-example-film1.md`
+are historical. The sample install was never run.
 
-(Versions as the films used them in November 2026; take the current ones, but always exact and always the same
-for every `@remotion/*` package.) `tsconfig.json` needs `"jsx": "react-jsx"`, `"resolveJsonModule": true`,
-`"moduleResolution": "Bundler"`, `"strict": true`, `"noEmit": true`; `npm run check` is `tsc --noEmit`, and it
-type-checks imported JSON too. Copy the templates into `src/vfx/`, set the values marked EDIT in `film.ts`, list
-the fonts in `fonts.ts`, register `VfxCompositions` from the root file, and render one still through
-`scripts/preview.sh` before writing a layer. When the skill was written the templates were copied into a
-scratch project this way, type-checked, previewed and exported (against the films' installed packages; the two
-`npm` lines above were not run).
+1. Set the film's TypeScript config to `jsx: react-jsx`, `resolveJsonModule: true`,
+   `moduleResolution: Bundler`, `strict: true` and `noEmit: true`. Run `npx --no-install tsc --noEmit`.
+2. Copy `templates/film.ts`, `fonts.ts`, `PlateSpace.tsx`, `spans.tsx` and `FilmVfx.tsx` together
+   into `src/vfx/`. Copy `templates/provenance-label.tsx` to `src/vfx/labels/ProvenanceLabels.tsx`
+   and `templates/layer.entry.tsx` to `src/vfx/dev/layer.entry.tsx`.
+3. Fill film constants and tokens, register local fonts and point both shot imports at the same
+   project data. The example expects `06-production/shots.json` with a `shots` array.
+   Register `VfxCompositions` in the film's own Remotion root. Pass its entry via `ENTRY` for
+   export or `--entry` for previews if the project uses a different file from `src/index.ts`.
+4. For the optional cameo, supply beat frames, face margin, fade and track access from the
+   project as described in `cameos.md` §7. Type-check again and have the lead preview one
+   frame over the delivered picture before adding more layers.

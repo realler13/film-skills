@@ -1,5 +1,6 @@
 {
  "title": "<FILM>: sung takes",
+ "_modelNote": "November 2026 example id. Confirm the current model and mode before use.",
  "_where": "09-takes/seedance/book.json; every path is relative to this folder; build and takes keep the kit's media in out/, the spend ledger stays beside the book (tracked)",
  "lyric": "lyric.txt",
  "build": "out/build",
@@ -14,10 +15,10 @@
   "lead": "../../01-song/out/stems/<lead>.wav",
   "rest": "../../01-song/out/stems/<rest>.wav"
  },
- "character": "<NAME>",
+ "character": "<short role such as the singer, no story name>",
  "pronouns": "she",
  "delivery": "sung",
- "subject": "<NAME>: <the identity text, word for word, once: age, the build of the face, skin, hair, the two or three marks that never change>",
+ "subject": "<ROLE>: <the identity text, word for word, once: age, the build of the face, skin, hair, the two or three marks that never change>",
  "sheet": "../../07-sheets/out/cast/<C01>.png",
  "looks": {
   "<LOOK>": "wearing <every garment that can come into view; a worn microphone belongs here, not in the subject>"
@@ -26,7 +27,7 @@
  "manner": "<one mood, chosen on purpose>",
  "video_model": "seedance-2.5",
  "defaults": {"lead_in": 0.7, "resolution": "720p", "aspect_ratio": "16:9", "sound": true},
- "lint": {"names": ["<every real name and brand to keep out of prompts>"], "allow": ["<NAME>"]},
+ "lint": {"names": ["<every real name and brand to keep out of prompts>"], "allow": ["<ROLE>"]},
  "line_fixes": {},
  "line_fixes_why": {"how": "<how the edges were read off the stem, and the evidence for each line>"},
  "picks": {},

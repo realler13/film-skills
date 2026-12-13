@@ -1,16 +1,8 @@
 # Rendering the vertical (and horizontal) picture
 
-Shorts are **made from the film, not cropped from it**: the picture is reframed for a tall screen, and the words,
-hooks and title are set again for a phone. This page holds both routes the films used, the pieces that recur, and
-the checks on a delivered file. Platform notes are dated November 2026: re-check them.
-
-It began as `film-graphics`' promos page (film 1's first packs, rendered in Remotion) and was moved here when the
-Shorts got a skill of their own. Sections 8 to 11 are the later routes: ffmpeg windows from the 4K master (films 4
-and 5) and the real-footage cut.
-
-Contents: 1 the data · 2 three layouts · 3 reusing the film's graphics · 4 words on a tall frame · 5 safe area and
-length · 6 render, encode, check (Remotion) · 7 what stays out · 8 windows from the 4K master (ffmpeg) · 9 crops
-that follow the film's cuts · 10 two aspects · 11 real footage · 12 checks on every delivered file.
+Reframe the picture and reset words, hooks and titles for a phone. Sections 1 to 7 cover Remotion,
+8 to 10 cover crops from the approved master, 11 covers real footage and 12 checks the export.
+Recheck platform observations from November 2026 before delivery.
 
 ## Which route
 
@@ -23,41 +15,29 @@ that follow the film's cuts · 10 two aspects · 11 real footage · 12 checks on
 
 ## 1. The data
 
-One hand-edited file, one entry per Short (the shape, abridged from film 1; the window segment is illustrative, and
-that layout is no longer used for 9:16, section 2). In the folder standard the hand-kept data is the plan,
-`14-shorts/shorts.json` (these fields are its `bed` and `segments`); if the compositions in `src/shorts/` need
-their own copy, a builder in `tools/` writes it from the plan, and nobody keeps both by hand:
+Keep `14-shorts/shorts.json` as the single editable source. If `src/shorts/` uses a different shape,
+derive it in the film's `tools/`. Example fragment at 24 fps, with a 78-frame sting and bars every 48 frames.
 
 ```json
-{"id": "boot", "title": "…", "filmIn": 0, "filmOut": 639, "endFrames": 53, "cover": 200,
- "cta": "FULL VIDEO · LINK BELOW",
+{"id": "chorus", "bed": [4, 676], "end": "sting", "cover": 0, "frame0": "Singer at the microphone",
  "segments": [
-   {"in": 0, "out": 208, "layout": "boot"},
-   {"in": 208, "out": 286, "layout": "crop", "keys": [[208, 300], [244, 760], [285, 510]], "picks": false},
-   {"in": 286, "out": 340, "layout": "window"}
+   {"in": 4, "out": 196, "layout": "crop", "keys": [[4, 300], [100, 760], [195, 510]]},
+   {"in": 196, "out": 676, "layout": "stack"}
  ]}
 ```
 
-- `filmIn`, `filmOut`: **one continuous stretch of the film's sound**, so the music never jumps. All frames are
-  film frames, out exclusive. (The plan file of this skill calls this the `bed`.)
-- `segments` cover that range exactly, in order, with no gap. Cut segments on the picture's own cuts or on bar lines.
-- `endFrames`: an end card while the sound carries on and fades over its last 20 frames. Ending the card on a
-  downbeat feels finished.
-- `cta`: neutral (it goes on every platform) and short, about 24 characters.
-- `cover`: the frame that makes the best cover. No cover image is exported for a Short: feeds take the cover from the
-  video's own frames, so the frame is noted as a time in the Short's text file (the skill, section 12) and frame 0 is
-  made strong.
-- Bad data stops the render with a message naming the Short and the segment.
+Map `bed` to the composition's `filmIn` and `filmOut` and `sting.frames` to `endFrames`.
+Let sound fade over the final 20 frames and end on a downbeat. Keep any call to action neutral
+across channels and about 24 characters.
 
-Keep `14-shorts/edit-notes.md`, which says why each range, cut and key is where it is.
-
-## 2. Three layouts (Remotion route)
+## 2. Two layouts (Remotion route)
 
 | Layout | What | Use for |
 |---|---|---|
 | `crop` | a full-height 9:16 window of the plate (405 plate pixels wide of a 1280x720 plate), scaled to fill | people, action, anything that survives losing its sides |
-| `window` | the whole 16:9 frame at full width (1080 wide, at y 396 to 1004) on the film's dark, with a quiet title line | film 1's packs only; **not used for 9:16 any more** (8 Dec 2026, the skill, section 7): a wide composition becomes a `crop` or a stacked pair |
-| `boot` (a code-drawn scene) | graphics alone under the film's sound | an opening the picture cannot give a tall frame |
+| `stack` | crop each source to fill 1080x960 and stack the two panels | a comparison or two separated faces |
+
+If the opening needs graphics alone, use a full-height code scene (`boot`) under the film’s sound.
 
 Crop keys are `[film frame, window centre x in plate pixels]`. Between two keys the window eases (smoothstep);
 before the first and after the last it holds; the centre is clamped so the window never leaves the plate. One key
@@ -65,8 +45,7 @@ is a still crop; a key is a point where the window comes to rest.
 
 ## 3. Reusing the film's graphics
 
-- In a **window**, mount the film's own layer components at the window's scale, so a change to a film layer shows
-  in the Shorts.
+- Reuse the film's layer components at each panel's scale so later corrections propagate.
 - In a **crop**, opaque replacement screens are always drawn (the base film still has the old picture under them).
   Tracked marks are drawn only when the segment asks for them, and then only those whose tracked box is on average
   at least 70% inside the window, each starting on the first frame its box is inside and fading if it leaves.
@@ -87,13 +66,9 @@ width (film 1: 876 px; a 22-character row was 905). After the first look at a pa
 96 to 128 and 160 px) and karaoke that covered lips went back to its normal size. **Look at the still for faces**: a
 card set at the top can lie across eyes; move it (to a jacket, a wall) and ship the Short as a new version. A crop
 that holds one of two heads is reframed to keep both whole (a wider full-height crop or a stacked pair), never a
-letterboxed window (the skill, section 7).
+letterboxed window (the skill, section 2).
 
-**The sung words re-set big.** A film's own karaoke band does not survive a 9:16 crop. Film 4 set the whole line
-while it is sung, each word turning to the accent colour from its measured onset (the film's word data), and left
-the words off Shorts led by cards. Film 5 dropped a sung line that the Short's cut left under 36 frames rather than
-flash it. Never draw re-set words over a layout that shows the whole 16:9 frame: the film's own karaoke is already
-in that picture.
+Use the main skill's section 4 for sung lines. Film 5 dropped fragments under 36 frames to avoid a flash.
 
 **Sound off.** Feeds autoplay muted, so the words are burned in and the first frame is the hook. No caption file
 is needed for a Short cut from a music film; a talking-head Short decides captions per format (`14-shorts/FORMATS.md`).
@@ -102,40 +77,38 @@ is needed for a Short cut from a music film; a talking-head Short decides captio
 
 - Every word, title and call to action stays inside **x 64 to 940, y 240 to 1420** of the 1080x1920 frame: one
   app puts its buttons down the right edge and its title, channel and audio line over the bottom fifth; another
-  puts its controls along the bottom. Picture and boxes may run to the edges.
-- **About 30 s (28 to 34) including the end card** for a Short cut from the film. The first packs were planned at
-  15 to 25 s and the director called them "really... short"; one cut on every beat was "cut on cut on cut". The
-  rules that followed are the skill's section 4. A short hook loop is an extra, never one of the requested Shorts.
-  Real-footage Shorts keep the length range agreed for their format instead.
+  puts its controls along the bottom (not re-checked 12 Dec 2026: check the apps' overlays before delivery).
+  Picture and boxes may run to the edges.
+- Use the main skill's section 4 for duration, or the real footage format's `lengthRange`.
 
 ## 6. Render, encode, check (Remotion route)
 
-Two steps, new names only (`ID` is the Short's id, `COVER` its cover frame, `ENTRY` the file in `src/shorts/` that
-registers the compositions, `WORK` a scratch folder outside the repository, `OUT` the render's name without
-extension, `14-shorts/out/<slug>-short-NN-<name>-9x16-vNN`; the last line, a cover still, is only for a platform that takes an uploaded cover, which no Short of
-these films used):
+Have the lead run the browser renderer outside any sandboxed worker (such as Codex). Use new names. Set `ID` to the Short id,
+`ENTRY` to the composition entry in `src/shorts/`, `WORK` to a scratch folder and `OUT` to the extensionless
+`14-shorts/out/<slug>-short-NN-<name>-9x16-vNN` (or `-16x9-vNN`).
 
 ```bash
 npx --no-install remotion render $ENTRY Promo-$ID "$WORK/promo-$ID.mov" --codec=prores --prores-profile=hq --scale=1 --concurrency=4 --gl=swangle
 test -e "$OUT.mp4" && echo "$OUT.mp4 exists: use a new name" || {
-  ffmpeg -i "$WORK/promo-$ID.mov" -c:v libx264 -profile:v high -preset slow -crf 16 -pix_fmt yuv420p \
+  ffmpeg -n -i "$WORK/promo-$ID.mov" -c:v libx264 -profile:v high -preset slow -crf 16 -pix_fmt yuv420p \
     -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
+    -bsf:v h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1 \
     -c:a aac -b:a 192k -ar 48000 -ac 2 -movflags +faststart "$OUT.part.mp4" && mv "$OUT.part.mp4" "$OUT.mp4"
-  npx --no-install remotion still $ENTRY Promo-$ID "$OUT-cover.png" --frame=$COVER --scale=1 --gl=swangle
 }
 ```
 
-Each composition is `filmOut - filmIn + endFrames` frames, and its frame 0 is `filmIn`. A 23-second Short rendered
-in a few minutes. Render under the shared render lock with a capped concurrency (`film-workflows`).
+The bitstream filter writes the BT.709 tags even from an untagged source; the output options alone left them
+"unknown" (`film-finish/references/master.md`). Check them with ffprobe after the encode.
+
+Each composition is `filmOut - filmIn + endFrames` frames, and its frame 0 is `filmIn`.
+Use the shared render lock and cap concurrency per `film-workflows` section 7.
 
 Check stills first, at full size, from one bundle (`film-graphics` `scripts/stills.mjs` OUT 0 207 208 300
 --entry=$ENTRY --id=Promo-$ID): the first and last frame of every segment, every cut, frames on the words, every
 hook, a bright and a dark picture, the end card's first and last frames, the cover. Film 1's pack was reviewed by
 one reader per Short, with a second reader checking each finding before anything was changed.
 
-Posting advice recorded with that pack (November 2026): upload natively rather than posting a link, one video per
-post, the full film's link in the first comment or as the related video. A new pack gets new file names; never
-encode over a Short that has been posted.
+See [texts.md](texts.md) for the channel links and Related Video setting.
 
 ## 7. What stays out
 
@@ -156,21 +129,20 @@ inside `14-shorts/`), with `--check-only`
 (the plan's rules, writes nothing), `--ids`, `--preview` (a 1 fps contact sheet into scratch) and a refusal to
 render over a delivered file.
 
-Segment types (film 4's set; film 5's second pack used the first and a 2x2 grid for a turnaround):
+Use these source types in the builder. The plan's `layout` is the crop or stack, independent of the source.
 
 | Type | What | Note |
 |---|---|---|
 | `film` | a 9:16 window of the 4K master from film frame `src` (default: the segment's own in, so picture and sound stay in sync), centred at x (and y), zoom z, optionally panning to x1 | zoom 1 is full height, 1215x2160. Film 4 stopped the window above its own karaoke band (4K y 1690 to 1790) unless told "full height" |
-| `fit` | the whole 16:9 frame at full width over a blurred and darkened fill of itself | **not used for 9:16 any more** (director, 8 Dec 2026: letterboxed with blur "is not nice at all"); use `film` or `stack` |
-| `stack` | two 16:9 pictures, one above the other, filling the frame together | "first cut vs final", "generated vs in the film"; corner tags name each picture; no blurred band may show (the skill, section 7) |
-| `clip` | any video file from a start second, cropped or fitted | earlier cuts, raw takes, a guest tape |
-| `still` | an image, cropped with a slow push or fitted | stills, sheets, the making-of |
+| `stack` | two crops as in section 2 | "first cut vs final", "generated vs in the film"; corner tags name each picture; no blurred band may show (the skill, section 2) |
+| `clip` | any video file from a start second, cropped to fill | earlier cuts, raw takes, a guest tape |
+| `still` | an image, cropped to fill with a slow push | stills, sheets, the making-of |
 | `sting` | the shared end: the film's closing card with one line | the song keeps playing under it |
 
 - **Cards are drawn as images** in the film's own faces (film 4: Pillow), written to `14-shorts/out/cards/`, and
   overlaid on film frames: a title, a
   label chip, a credit chip under it, a caption box. Every card is held to the floor and stays inside one shot; the
-  small corner tags that name a picture across a synced stack are the one exception, and the checker skips them.
+  small corner tags that name a picture across a synced stack are the one exception, and keep them separate from `cards` and time them by eye.
 - **A montage piece** a frame or two shorter than its bars may play slightly slower, never under 0.75x (film 5).
 - **Window positions are 4K pixels.** Views are estimates until confirmed on stills at full size.
 - **Encode targets** (films 4 and 5): 1080x1920 at the film's rate, H.264 high, BT.709 tags, AAC stereo 48 kHz,
@@ -195,11 +167,8 @@ Segment types (film 4's set; film 5's second pack used the first and a 2x2 grid 
 
 ## 10. Two aspects from one edit file
 
-Every Short marked `horizontal: true` in the plan gets a 16:9 version from the same data: the same ranges, the same
-cards, set again for 1920x1080 (cards in the lower third, outside faces). For a Short cut from the film, the 16:9
-version of a range is the film itself, trimmed; it is mainly for X, where a film-excerpt Short may go as 16:9. For
-real footage `punch_in.py` writes both commands from one edit file, with optional per-key overrides for the 16:9
-crop. Never put a 16:9 player shrunk inside a 9:16 frame: choose the view the viewer needs, full frame.
+Follow the main skill's section 2. Trim the delivered film for a horizontal excerpt. Place cards in the
+lower third clear of faces. For real footage use `h` on individual crop keys for horizontal overrides.
 
 ## 11. Real footage
 
@@ -212,8 +181,10 @@ is 607x1080, upscaled 1.78 times before any punch-in. Bleeps and bars for a teas
 
 ## 12. Checks on every delivered file
 
+- Frames at full size with enlarged crops of hands, props, cards and the sting before the director sees
+  the Short (the contact sheets below are too small for hands).
 - `ffprobe`: size, rate, frame count as planned, length in its range; an AAC stereo track as long as the picture
-  and not silent (mean volume above -40 dB, film 4); loudness and true peak as above.
+  and audible (measure mean volume with FFmpeg `volumedetect`, above -40 dB in film 4). Check music levels per section 8 or agreed speech targets.
 - The dark-region scan on every file (`film-conform` `scripts/black_region_scan.py`; ranges where the film itself is
   dark are named in the plan with a reason): one pack shipped with the picture in the top half and black below, on
   a checking agent's PASS.
@@ -244,7 +215,7 @@ Then look at each picture and write the result in `14-shorts/reviews/QC-NN.md`:
 |---|---|
 | frame 0 | the character or the card is already there; not black, not a fade, not a half-formed take start |
 | safe zone | every word inside the red box on every card frame |
-| no letterbox | full height or a stacked pair filling the frame; no blurred or black band (the skill, section 7) |
+| no letterbox | full height or a stacked pair filling the frame; no blurred or black band (the skill, section 2) |
 | legibility | every card can be read on the 390 px copy within its hold; this can fail a card that met the size floor |
 | sound | loudness, true peak, not silent, no join over 6 dB (the skill, section 4), measured on this file |
 

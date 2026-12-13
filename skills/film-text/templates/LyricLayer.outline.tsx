@@ -23,7 +23,7 @@
 //     end fade, or apply the same opacity here.
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
-import {FilmSpan} from './PlateSpace';      // a named Sequence over [filmIn, filmOut) on the film clock
+import {FilmSpan} from './spans';      // a named Sequence over [filmIn, filmOut) on the film clock
 import {SAFE} from './film';                // {left, right, top, bottom} in plate pixels
 import cardData from './data/cards.json';
 import hookCards from './data/hookCards.json';

@@ -1,24 +1,47 @@
-# Three routes to the same model, and what each bills
+# Routes and costs
 
-Contents: [The three routes](#the-three-routes) · [Recorded prices](#recorded-prices-dated-re-check) ·
-[How to quote](#how-to-quote) · [Spending rules](#spending-rules) · [Refusals and blocks](#refusals-and-blocks) ·
-[Which provider for which take](#which-provider-for-which-take) · [When the site is down](#when-the-site-is-down)
+## Before each job
 
-Everything with a price, a quota or a model version here was recorded in October or November 2026. Treat none of it
-as current: print the provider's own quote on the day.
+Use `film-seedance` section 2 for resolution and individual approval. Follow
+`film-director/references/spending.md` for any active studio hold (the latest dated spending decision) and the quote. Stop if the director is away, complains about quality or
+has not approved the exact job.
 
-## The three routes
+1. Inspect the selected route, model, training terms and live quote (trust, in order: the provider's pricing page
+   or dashboard, the tool's own estimate for the exact job, a dry run with `--rate` set to the price just read). Record date, source,
+   currency, seconds, outputs and any input charges. Show first pass and retry ceiling separately.
+   Early planning used twice the edit length because two films generated 1.9x and 2.0x.
+2. Inspect **both** paid and cashback balances immediately before and after each cashback job.
+   Compare available cashback to the full quote before submitting. A future rebate cannot fund
+   the job. Stop on insufficient funds, an unreadable balance, an unexpected paid debit or an
+   unexplained change. Record both readings. Seven isolated jobs on film 8 used this procedure.
+3. Check the result before another request. Try an unfamiliar method once. A reshoot estimated
+   at $132.42 at list price was rejected in full. Quote actual spend from the provider record.
+   One ledger estimated $97.28 against a $93.15 bill.
 
-| Route | Who runs it | What it bills | Use it when |
-|---|---|---|---|
-| **The website, by hand** | The director, in a browser, from an upload pack (`web-pack.md`) | The plan's credits and its perks: promotional free seconds, "unlimited" on models where the plan includes it | A handful of takes; free seconds are available; the director wants to see each take as it lands |
-| **Plan credits by MCP or CLI** | An agent, signed in as the account (the higgsfield-generate skill covers the CLI) | **The same plan credits** as the website. Perks do not carry over: "unlimited" website benefits were recorded as not applying to CLI or MCP use | A batch that should run unattended and the plan has credits to spend |
-| **The API** | Code: the adapted kit's `run` (`kit.md`) | **A separate prepaid balance in US dollars**, per generation. The provider's help page (read 23 November 2026): a subscription and the API are "two separate products with separate billing" | Many takes, a ledger and a hard cap are wanted, or the plan's credits are gone |
+## Provider documentation, checked 12 Dec 2026
 
-The three do not share money. A plan with credits left does nothing for an API key, and a funded API balance does
-nothing for the website.
+- Replicate lists `bytedance/seedance-2.5` with native sound and 4 to 30 seconds for a
+  fixed duration. It accepts up to 30 image, 10 video and 10 audio references and uses
+  tags such as `[Image1]` and `[Audio1]`. Those limits apply to this provider. Keep the
+  kit's shorter tested range (`windows.md`). A supported input still needs a studio trial.
+- Higgsfield documents a one-hour signed upload URL. Send the returned upload headers,
+  then use the **public** input URL. Poll the request id and save the result before
+  `expires_at`. These general API instructions do not confirm a particular model or price.
 
-## Recorded prices (dated; re-check)
+## Routes observed in October and November 2026
+
+Historical, unverified for a new job. Confirm the exact route's terms and availability.
+
+| Route | Observation | What to check |
+|---|---|---|
+| Website, director-run (`web-pack.md`) | Plan credits, sometimes promotional seconds | Check the actual allowance before building the pack. |
+| Video via CLI or connector | Shared the website credit pool. Website “unlimited” perks did not transfer. | Check the account and quote again. Never queue unattended jobs. |
+| USD API (`kit.md`) | Separate prepaid balance per the provider help page read 23 November 2026 | Account credit did not prevent 403s when a credential had its own lower limit. Stop and report it. |
+
+The October list put 1080p at about 2.5 times 720p. Earlier notes also warned about resets
+and expiring top-ups. Neither a deadline nor a large close-up changes the studio rules.
+
+## Recorded prices (unverified today)
 
 | What | Price | Recorded |
 |---|---|---|
@@ -38,77 +61,24 @@ What film 2 actually spent on sung takes: nothing but the director's time. Ten j
 takes were run on the website from packs, on free seconds. Its estimate for the API route was about $1.85 to $2.80 a take,
 about $16 for one take each of eight jobs, $30 to $35 with retries.
 
-## How to quote
-
-1. Count the seconds: the sum of the jobs' durations. Plan **twice** that for re-rolls (generated seconds ran 1.9 and
-   2.0 times the seconds in the cut on the first two Claudia films).
-2. Get today's price from the provider, in this order of trust: its pricing page or dashboard; the CLI's or MCP's
-   own cost estimate for the exact job; a dry run with `--rate` set to the price just read.
-   ```sh
-   python -m claudia_kit run BOOK --provider higgsfield --max-usd 20 --rate <today's $/s> --dry-run
-   ```
-3. Give the director one line: jobs, seconds, price a second and its date, the total for one pass, the total with
-   re-rolls, the route, and what is free. Wait for an explicit yes with a cap. Silence never approves spending.
-4. Afterwards, quote real spend only from the provider's bill: a local ledger said $97.28 for a $93.15 bill on one
-   Claudia film.
-
-## Spending rules
-
-- **The yes comes at C7, before any take.** The take plan's Seedance rows (seconds, outputs, credits per row and the
-  sum) are shown with the rest of the take plan; the director's yes with a number approves them (film-director).
-  Free website seconds are planned and approved the same way.
-
-- **Read before spending.** About 830 credits went on lifeless takes whose prompts nobody had read (a Claudia film).
-  The director reads the prompts, or the board, before any paid take.
-- **Dry run, then a cap.** There is no submit without `--max-usd`; a submit that would pass it is refused.
-- **Nothing is resubmitted automatically.** A dropped connection or a 5xx during a submit is recorded as `uncertain`:
-  check the provider's dashboard before sending that shot again.
-- **One take per job**, then look.
-- **An API key has its own spend limit.** Every submit returned 403 while the account had credit, until the key's
-  limit was raised above the project cap.
-- **A quality complaint stops all spending at once**, in every workflow that can spend.
-- **Subscription credits do not roll over and top-ups expire.** Never let a reset date drive spending on unread
-  prompts.
-- **While the director is away, spend nothing.**
-- **Do not spend where the cheap route already works.** In film 2 two sung shots were marked "not needed" because the
-  Veo take was already on the song (one to the frame, one within 3 to 4 frames).
-- **Try a new method on one shot first.** A whole-film reshoot ($132.42 at list) was rejected as a whole on a Claudia
-  film.
-- A close-up shown large needs a 1080p take, not a 720p one scaled up; 1080p cost about 2.5 times 720p on the
-  October list.
+For comparison, November 2026 arithmetic at the October API rate of about $0.46/s put
+180 s x 2 at about $166, or $83 for the sung half. Those were USD estimates.
 
 ## Refusals and blocks
 
-- **A face filter's decline is free and final** for that reference on that service. Never re-grade, blur or otherwise
-  alter the image to get it through. Ask the director; try the other provider with the same reference only if the
-  director agrees; otherwise re-stage or drop the shot.
-- **A silent input filter** can fail a job with no reason when it misreads innocent wording. Plain rewording fixed
-  five of six at once in one Claudia film.
-- **A content block** stops a take with no output (the blocked jobs were refunded). When a scene stays blocked, stop
-  and ask the director, then re-stage it as a genuinely different shot or drop it. **Never route around a block**: no
-  silent take with the voice put on the lips afterwards by a lip-sync model.
-- On one provider (Replicate, October 2026) a face sheet as an input was refused outright, even alone with a harmless
-  prompt. Only shots with no face image ran there.
+- A refusal ends that attempt. Confirm charges in the account. Earlier notes reported free
+  declines or refunds, never a guarantee. In October 2026 Replicate rejected a face sheet even
+  on its own. Stop and ask the director to restage or drop the shot. Never modify a reference,
+  switch providers or add a mouth pass to bypass a block.
+- Five of six unexplained failures once traced to ambiguous wording. Inspect ordinary input
+  errors and describe the actual action plainly. Treat a possible policy block as a stop.
+- For a service outage, agree a fallback in advance. Film 2 planned a silent shot with the
+  word in graphics when the site stopped responding. A change of route needs its own approval.
 
-## Which provider for which take
+## Historical alternatives
 
-As the Claudia films ran them (re-check before relying on it): every take that carried the face sheet on Higgsfield's
-API; takes with no person in them on Replicate, at about half the price. The kit's providers are `higgsfield`,
-`replicate` and `openrouter` (first-frame models only). Before a batch on any provider new to the project, run one
-sung take and confirm it kept the audio reference (`prompt.md`, the first-frame-only trap).
-
-## When the site is down
-
-The website "kept spinning" for a while during film 2. The plan kept a fallback for those shots: a silent take from
-the other video tool with the word carried by graphics instead (see film-flow and film-text). Decide the fallback
-before the round starts, not at midnight.
-
-## What a whole film would cost on this route (arithmetic, November 2026; re-check)
-
-Worked for film 4's research at list price, 720p, on plan credits:
-
-- Every shot of a three-minute film: 180 s x 2 (generated seconds run about twice the cut) x about $0.46 a second
-  = about **$166**.
-- Only the sung half on this route, with silent B-roll on a subscription tool: about **$83**.
-
-It is an estimate to put beside the alternatives, not a quote: print the provider's own figure before any batch.
+In November 2026 a talking portrait (HeyGen) was estimated at roughly a quarter of the price
+per second. Singing was unproven and the director rejected the avatars because their motion
+did not fit the scene. A first-frame Grok Imagine job could not take the vocal. Such a shot
+depends on one still for identity and may add speech. Use the board decision in `film-seedance`
+section 1. These comparisons remain unverified for current models.

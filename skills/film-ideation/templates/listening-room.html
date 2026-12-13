@@ -1,113 +1,49 @@
-<!doctype html>
-<!--
-  Listening room: one local page for the song stage. Copy it to 01-song/auditions/auditions.html (the one place
-  the layout allows it; never at the root) and fill one <article class="take"> per candidate, newest round first.
-  The round data goes in 01-song/auditions/auditions.json. Done only when its screenshots at desktop and 390 px,
-  light and dark, have been looked at.
-  Rules: nothing plays by itself (no autoplay attribute, preload="none", no script that calls play()).
-  Starting one player pauses the others. Audio paths are relative (../media/...), or a link to the song service's page.
-  Each candidate shows its checks (song_intake.py, lyric_diff.py) and the listening checks that could not be made.
-  The director's pick is marked only after he has said it; his words go into DECISIONS.md.
--->
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{FILM_TITLE}} · Listening room</title>
-<style>
-:root{--bg:#f6f4ef;--panel:#fff;--ink:#1d1b24;--muted:#5e5a6b;--line:#d9d5cc;--accent:#5b46c8;--pick:#1f7a4d;--warn:#a3461a}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171622;--panel:#211f30;--ink:#fcf7ee;--muted:#ccc6da;--line:#504e60;--accent:#d4cbff;--pick:#8fe0b4;--warn:#ffb38a}}
-:root[data-theme="dark"]{--bg:#171622;--panel:#211f30;--ink:#fcf7ee;--muted:#ccc6da;--line:#504e60;--accent:#d4cbff;--pick:#8fe0b4;--warn:#ffb38a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
-main{max-width:1020px;margin:auto;padding:24px 16px 64px}
-header{border-top:1px solid var(--line);padding-top:14px}
-h1{font-size:clamp(2.4rem,9vw,5rem);line-height:1;margin:.3rem 0 .6rem}
-h2{font-size:1.3rem;margin:0 0 .3rem}
-h3{font-size:1.05rem;margin:0}
-.meta,time,code{font-family:ui-monospace,monospace;color:var(--muted);font-size:.85rem}
-.round{border-top:1px solid var(--line);margin-top:2rem;padding-top:1rem}
-.takes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem;margin:1rem 0}
-.take{background:var(--panel);border-top:3px solid var(--accent);padding:1rem}
-.take.pick{border-color:var(--pick)}
-.take.pick h3::after{content:"  director's pick";color:var(--pick);font-size:.85rem;font-weight:600}
-.take p{margin:.4rem 0}
-audio{width:100%;margin:.5rem 0}
-table{border-collapse:collapse;width:100%;font-size:.88rem}
-td,th{border-top:1px solid var(--line);padding:.25rem .4rem;text-align:left;vertical-align:top}
-.warn{color:var(--warn)}
-details{border-top:1px solid var(--line);margin-top:1rem}
-summary{cursor:pointer;padding:.7rem 0;font-weight:650}
-pre{white-space:pre-wrap;font:inherit;line-height:1.5}
-blockquote{margin:0 0 .8rem;padding-left:.8rem;border-left:3px solid var(--line);color:var(--muted)}
-a{color:var(--accent)}
-footer{margin-top:2rem;border-top:1px solid var(--line);padding-top:.8rem;font-size:.9rem}
-</style>
-</head>
-<body><main>
-<header>
-  <p class="meta">Listening room</p>
-  <h1>{{FILM_TITLE}}</h1>
-  <p class="meta">{{N_ROUNDS}} rounds · latest {{DATE}} · nothing on this page plays by itself</p>
-</header>
-
-<p>Pick by ear. The checks under each take say where to listen; they do not choose.</p>
-
-<section class="round" id="round-{{R}}">
-  <h2>Round {{R}} · {{DATE}}</h2>
-  <p>{{WHAT_THIS_ROUND_TESTED: lyric draft NN, the one change from the round before}}</p>
-
-  <div class="takes">
-    <!-- one article per candidate; add class "pick" only after the director has picked -->
-    <article class="take" id="r{{R}}-t1">
-      <h3>R{{R}} · Take 1</h3>
-      <p class="meta"><time>{{M:SS}}</time> · first chorus about {{M:SS}} [S]</p>
-      <audio controls preload="none" src="../media/{{SLUG}}-r{{R}}-take1.mp3"></audio>
-      <p><a href="{{SERVICE_PAGE_URL}}" target="_blank" rel="noopener">Open on the song service</a></p>
-      <p>{{ONE_LINE_LISTENING_NOTE}}</p>
-      <table>
-        <tr><th>Words</th><td>{{N}}/{{M}} sheet words heard; {{lines to check}} (lyric_diff.py)</td></tr>
-        <tr><th>Level</th><td>{{LUFS}} LUFS, true peak {{dBTP}} <span class="warn">{{POSSIBLE CLIPPING or empty}}</span></td></tr>
-        <tr><th>Ending</th><td>{{clean stop / fade / cut off}}; tail silence {{s}} s</td></tr>
-        <tr><th>Sections</th><td>{{all present / missing: ...}}</td></tr>
-        <tr><th>Could not check</th><td>{{LISTENING CHECKS I COULD NOT MAKE}}</td></tr>
-      </table>
-    </article>
-
-    <article class="take" id="r{{R}}-t2">
-      <h3>R{{R}} · Take 2</h3>
-      <p class="meta"><time>{{M:SS}}</time> · first chorus about {{M:SS}} [S]</p>
-      <audio controls preload="none" src="../media/{{SLUG}}-r{{R}}-take2.mp3"></audio>
-      <p>{{ONE_LINE_LISTENING_NOTE}}</p>
-      <table>
-        <tr><th>Words</th><td>{{...}}</td></tr>
-        <tr><th>Level</th><td>{{...}}</td></tr>
-        <tr><th>Ending</th><td>{{...}}</td></tr>
-        <tr><th>Sections</th><td>{{...}}</td></tr>
-        <tr><th>Could not check</th><td>{{...}}</td></tr>
-      </table>
-    </article>
-  </div>
-
-  <details>
-    <summary>Round {{R}} lyrics and style prompt</summary>
-    <pre>{{THE_LYRIC_BLOCK_AS_SENT}}</pre>
-    <h3>Style prompt</h3>
-    <blockquote>{{THE_STYLE_FIELD_AS_SENT}}</blockquote>
+<!-- Per-take fragment for film-books/scripts/pagekit.py, not a standalone page.
+     Wrap the round in section(), include its change and a details block for the lyric and style,
+     then use page(..., generated_by=..., store=..., decisions=decision_bar(...)).
+     Escape text and attributes. Use the actual HTTPS embed URL from Suno without autoplay.
+     Insert only pagekit choice() output as CHOICE_HTML. For example:
+     choice(take_id, "Keep this performance?", ["No pick yet", "Pick", "Backup", "Drop"], "No pick yet")
+     For an authorised local recording from a different supplier replace the iframe inside template with
+     <audio controls preload="none" src="{{LOCAL_URL}}"></audio>. Never put an unpicked Suno file here. -->
+<article class="card">
+  <header>{{ROUND_AND_TAKE}} · {{LENGTH}} · first chorus {{TIME_AND_SOURCE}}</header>
+  <p>{{LISTENING_NOTE}}</p>
+  <details data-audition>
+    <summary>Listen to {{ROUND_AND_TAKE}}</summary>
+    <template>
+      <iframe title="{{ROUND_AND_TAKE}}" src="{{SUNO_EMBED_URL}}" style="width:100%;border:0" height="{{EMBED_HEIGHT}}"></iframe>
+    </template>
+    <div data-player></div>
   </details>
-</section>
-
-<!-- earlier rounds below, same shape, oldest last -->
-
-<footer>
-  <a href="../SONG.md">Song sheet</a> · <a href="../../02-treatment/treatment.md">Treatment</a> · <a href="../../05-research/RESEARCH.md">Research</a>
-</footer>
-</main>
+  {{CHOICE_HTML}}
+  <details>
+    <summary>Checks and places to listen again</summary>
+    <p>Words · {{MATCHES_AND_FLAGS}}</p>
+    <p>Sections and ending · {{SECTIONS_AND_TAIL}}</p>
+    <p>Levels · {{MEASUREMENTS_OR_PENDING}}</p>
+    <p>Listening checks I could not make · {{OPEN_CHECKS}}</p>
+  </details>
+</article>
+<!-- A cross-origin player cannot be paused by the outer page. Load just the open player. -->
 <script>
-// One player at a time. Nothing starts playback here.
-document.addEventListener('play', function (e) {
-  document.querySelectorAll('audio').forEach(function (a) { if (a !== e.target) a.pause(); });
-}, true);
+{
+  const panel = document.currentScript.previousElementSibling.querySelector('[data-audition]');
+  panel.addEventListener('toggle', () => {
+    const slot = panel.querySelector('[data-player]');
+    if (!panel.open) {
+      slot.querySelector('audio')?.pause();
+      slot.replaceChildren();
+      return;
+    }
+    document.querySelectorAll('[data-audition][open]').forEach(other => {
+      if (other !== panel) {
+        other.querySelector('audio')?.pause();
+        other.querySelector('[data-player]').replaceChildren();
+        other.open = false;
+      }
+    });
+    slot.replaceChildren(panel.querySelector('template').content.cloneNode(true));
+  });
+}
 </script>
-</body>
-</html>

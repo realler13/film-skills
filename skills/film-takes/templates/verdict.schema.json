@@ -17,6 +17,7 @@
           "id": {"type": "string"},
           "film": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2,
                    "description": "The shot's film frames [in, out)."},
+          "filmFps": {"type": "number", "exclusiveMinimum": 0, "description": "Film rate. Supply both rates if they differ."},
           "sung": {"type": "boolean", "description": "True when a mouth forms words in this shot (sung or spoken)."},
           "takes": {
             "type": "array",
@@ -26,6 +27,7 @@
               "required": ["take", "verdict"],
               "properties": {
                 "take": {"type": "string", "description": "The take's file name."},
+                "takeFps": {"type": "number", "exclusiveMinimum": 0, "description": "Source rate. Defaults to the film rate."},
                 "verdict": {"enum": ["USE", "PART", "ALT", "FAIL"],
                             "description": "USE usable; PART usable only inside its window; ALT a usable alternate; FAIL no usable window."},
                 "provenance": {"enum": ["generated", "reconstructed", "archive", "shot"],
@@ -57,7 +59,7 @@
               "inFrame": {"type": "integer"},
               "outFrame": {"type": "integer"},
               "frames": {"type": "integer", "description": "Length on the timeline: the shot's film length."},
-              "speed": {"type": "number", "description": "(outFrame - inFrame) / frames."},
+              "speed": {"type": "number", "description": "Source seconds divided by film seconds."},
               "crop": {"type": "array", "items": {"type": "integer"}, "minItems": 4, "maxItems": 4, "description": "[x, y, w, h] in source pixels."},
               "map": {"type": "string", "description": "For a take placed by a sync map: how film frames map to take frames, and how far a plain copy strays from the map."}
             }

@@ -1,25 +1,23 @@
 # Rendering safely
 
-How films 5 and 6 rendered thousands of browser frames without losing a session, a frame or a watched version.
-Commands are shapes to adapt; the project's own render script holds the real lines.
+Use the roles in `film-code` section 1. Adapt the November 2026 example commands to the pinned project.
 
 ## The browser
 
-- **Headless Chromium on SwiftShader**, a software implementation of the GPU:
+- **Use a working Chromium on SwiftShader.** Film 5 used
   `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`, plus
   `--disable-accelerated-2d-canvas --disable-dev-shm-usage --disable-background-timer-throttling
-  --disable-backgrounding-occluded-windows --disable-renderer-backgrounding` (film 5's launch flags). Remotion's
-  equivalent is `--gl=swangle`.
-- Why: the desktop GPU had crashed whole sessions under bursty WebGL load, and software rendering gives identical
-  bytes every time. The cost is speed; buy it back with pages, not with the GPU.
+  --disable-backgrounding-occluded-windows --disable-renderer-backgrounding`.
+  Remotion accepts `--gl=swangle` for SwiftShader on ANGLE (checked 12 Dec 2026).
+  Software rendering avoids the GPU bursts that crashed earlier sessions. Verify repeatability separately.
 - **Viewport equals the canvas**, device scale factor 1. Check the PNG's width and height on every frame (bytes 16
   to 23 of the file) and stop on a mismatch.
 - **Block what the page should not load.** Film 5's renderer intercepted requests and failed the render on any
   external URL, image, media or font other than its two bundled fonts. A runtime asset you did not expect is a
   frame you cannot reproduce.
 - **Fail on page errors.** Collect `pageerror` and console errors and stop the render if any appear.
-- **Read the canvas, not a screenshot**: `canvas.toDataURL('image/png')` or `toBlob`, after `renderFrame(f)` has
-  resolved. Return frame metadata (`{frame, id}`) with it and check that the frame and shot id are the ones asked
+- **Read pixels from the canvas, never a screenshot,** with `canvas.toDataURL('image/png')` or `toBlob` after `renderFrame(f)`
+  resolves. Return frame metadata (`{frame, id}`) with it and check that the frame and shot id are the ones asked
   for.
 
 ## Lost WebGL contexts
@@ -33,13 +31,13 @@ recorded it yet; the guard is cheap, so every WebGL renderer carries it (idea fr
   script that runs before the page's own code. It sets a flag and records the frame being drawn.
 - **Check the flag twice per frame**: before `renderFrame(f)` and again after the canvas is read, together with
   `gl.isContextLost()`. If either says lost, the frame fails: nothing is written, not even under a `.part` name.
-- **Fail loudly, then retry the job, not the frame.** Close the page, log the frame number and the cause, and
+- **Restart the job on loss.** Close the page, log the frame number and the cause, and
   start a fresh page for the remaining frames. Never call `preventDefault()` to restore the context and carry on:
   rebuilt textures and render targets are new state, and state must never depend on history
   ([determinism.md](determinism.md) rule 4). Two failed retries in a row stop the render for a person to look.
-- **Keep the context count low.** Chromium caps live WebGL contexts per page (16, December 2026) and drops the
-  oldest when a new one passes the cap. One renderer per page; texture canvases are 2D, not WebGL; a renderer that
-  is replaced is disposed and its context released.
+- **Keep the context count low.** A December 2026 note reported 16 contexts per page before Chromium
+  dropped the oldest (unverified, version dependent). Use one renderer per page, 2D texture canvases
+  and release old contexts when replacing a renderer.
 - **Resume covers the gap.** The failed frame has no PNG and no digest, so the resume check
   ([Frames on disk](#frames-on-disk)) renders it again in the new page.
 
@@ -61,7 +59,7 @@ for part of the frame. The same can be done deterministically. Not used in any o
 try it on one shot before a whole piece. Idea from onetake, MengTo/Skills and the official Remotion skills,
 written here in our own terms.
 
-- **Fixed sub-frame times.** For frame `f`, take N captures at `t_k = (f + 0.5 x k / N) / 30`, `k = 0 .. N-1`.
+- **Fixed sub-frame times.** For frame `f`, take N captures at `t_k = (f + 0.5 x k / N) / fps`, `k = 0 .. N-1`.
   That is a 180-degree shutter: open from the frame's own time for half a frame. N and the shutter angle are
   written in the piece's manifest and fingerprint; they are part of the determinism contract
   ([determinism.md](determinism.md) rule 9).
@@ -80,19 +78,15 @@ written here in our own terms.
 
 ## Pages and locks
 
-- **At most 3 or 4 pages on one machine.** Film 5 allowed 1 to 4 workers and shared four SwiftShader page slots
-  between the master, the Shorts and QA: each slot is a file locked with `flock -n`, a job takes as many as it
-  needs and waits for the rest. Film 6 allowed 1 to 3 film pages and kept one for the screen-plate exporter.
-- **One render of a piece at a time.** Film 5's 4K master took an exclusive `flock` on a lock file in its frame
-  folder ("Another process owns the master render lock"); film 6's renderer re-ran itself under `flock` on a
-  picture lock. The kernel releases a `flock` when the process dies, so a crash never leaves a stale lock.
-- **The machine-wide render slot and memory cap** are `film-workflows` (`film-workflows/scripts/render_slot.sh`,
-  `film-workflows/scripts/capped.sh`; two heavy renders at most). Wrap the project's render command in both.
-- Keep the machine awake for long renders and restore the setting afterwards (`film-workflows`).
+- Use `film-workflows/references/operations.md`, “Render slots”, “Memory and shared load” and “Keeping awake”.
+  The shared slot covers other projects. Avoid independent page pools. A burst of renders lost the whole session.
+- Also lock each piece's frame folder exclusively for the duration of the job. Two writers can mix frames
+  and digests. Film 5 held a `flock` on the folder's lock file until the render exited; the kernel releases a `flock` when the
+  process dies, so a crash or an out-of-memory kill never leaves a stale lock.
 
 ## Frames on disk
 
-- **Folder per render**, `10-code/out/<piece>-vNN/frames/`, frames named `fNNNNN.png` by film frame. `out/` is
+- **Folder per render**, `10-code/out/<piece>-vNN/frames/`, frames named `fNNNNN.png` by local frame. Record the offset to the master so the first file maps to the right cue. `out/` is
   git-ignored at any depth; keep frame folders off RAM-backed scratch too.
 - **Write, then rename.** Each PNG goes to a temporary name (`.part`, or a work folder) and is renamed into place,
   so a killed render never leaves a half-written frame under a real name.
@@ -102,7 +96,8 @@ written here in our own terms.
   render of that frame gives the same bytes.
 - **Resume from validated frames only.** On restart, every saved frame is checked (valid PNG, right size, ends
   with IEND, hash matches the ledger); missing or damaged frames are rendered again.
-  `python3 scripts/frame_hashes.py missing DIR --from IN --to OUT --size WxH` prints the list.
+  Use `missing` for absent and structurally invalid PNGs, then `verify` against a trusted manifest for changed bytes.
+  The structural scan alone cannot detect every damaged image (`film-code` section 3).
 - **Cache keys follow the inputs.** Film 6 keyed each shot's frame folder by a hash of the code, the camera and
   layout data, the game input and the footage used inside that shot's interval: dropping in a new take re-renders
   only the shots it plays in.
@@ -119,36 +114,38 @@ written here in our own terms.
 - **Never overwrite an encode.** The renderer refuses an existing output name. Film 5's review cuts were
   `-v1` to `-v8`; film 6's renderer picked the next free version unless the inputs matched the last one exactly,
   in which case it reported "Already verified". Publish the movie by hard-linking a finished temporary file to the
-  final name, which fails if the name exists.
+  final name, which fails if the name exists, then remove the temporary link.
 - **Scratch name first.** Build to a scratch name, look at it, then render under the version name: a first build
   with a mistake otherwise burns the name (film 6's trap). [One frame before the render](#one-frame-before-the-render)
   is the smallest form of this.
 
 ## The encode
 
-Film 5's review encode (frames piped or read from the folder, master WAV muxed, padded only at mux time):
+Film 5 used the following full-film review encode at 30 fps. Replace PIECE and MASTER with actual names,
+END with the approved audio end sample and LEN with the mux sample count. Use the agreed padding policy.
+Publish the checked temporary file as described above.
 
 ```bash
 ffmpeg -n -framerate 30 -start_number 0 -i 10-code/out/PIECE-v01/frames/f%05d.png -i 01-song/media/MASTER.wav \
   -map 0:v:0 -map 1:a:0 \
   -af "atrim=start_sample=0:end_sample=END,asetpts=PTS-STARTPTS,apad=whole_len=LEN,atrim=end_sample=LEN" \
   -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium -c:a aac -b:a 256k -movflags +faststart \
-  10-code/out/PIECE-v01/PIECE-review-v01.mp4
+  10-code/out/PIECE-v01/PIECE-review-v01.part.mp4
 ```
 
-Film 6's added the BT.709 conversion and tags (`-vf scale=out_color_matrix=bt709:in_range=full:out_range=tv`,
+Film 6 added the BT.709 conversion and tags (`-vf scale=out_color_matrix=bt709:in_range=full:out_range=tv`,
 `-colorspace bt709 -color_trc bt709 -color_primaries bt709`, the `h264_metadata` bitstream filter, `+write_colr`);
 the 4K line is in [native-4k.md](native-4k.md).
 
-## Checks after the encode
+## Checks around the encode
 
-- `ffprobe -count_frames`: codec, size, pixel format, `30/1`, exact frame count, both streams start at 0, duration.
+- `ffprobe -count_frames`: codec, size, pixel format, project frame rate (here `30/1`), exact count, both streams start at 0, duration.
 - **Audio untouched.** Film 5 muxed a PCM copy and compared the hash of its first N samples with the WAV's, then
   checked that the pad was exactly the expected number of silent samples. Film 6 measured the lag against the WAV
   by correlation (0 samples at every checkpoint) and checked every video PTS.
 - **Every frame written is a real frame.** Scan for black frames, wrong sizes and missing layers before encoding
   (a Blender run wrote 17 black frames with exit code 0; a Remotion render dropped a whole layer on 2 of about
   1,650 frames, `film-graphics` section 11).
-- **Measure on the renderer's frames**, not on the 4:2:0 encode: thin coloured lines measured 3 to 4.6% uneven in
+- **Measure on the renderer's frames.** Thin coloured lines measured 3 to 4.6% uneven in
   an H.264 file and 0.3 to 0.6% in the source frames.
 - **Look at it.** Contact sheets per shot (first, middle, last frame), then single frames at full size.

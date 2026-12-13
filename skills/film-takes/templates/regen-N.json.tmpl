@@ -1,5 +1,5 @@
 {
-  "_about": "Regeneration list for round NN, saved as 09-takes/regen-NN.json. Written only by film-takes; film-flow's make_flow_cards.py --regen (and film-seedance for its rows) reads it and writes generate-now.json, which film-books renders. Same fields as film-flow/templates/regen.json.tmpl, plus redoAt, stills and state. Every clip cites the note id (from film-conform's response file) or the verdict it comes from. reason: take-failed (every take was rejected; the still is good), no-take (never generated), new-still (the start frame failed the takes review; wait for it), new-still-ok (the remade still passed Claude's full-size check; run now). redoAt: the time of the takes review that failed the stills; a still is AWAITING REPAIR until its file is newer. scripts/regen_state.py prints each clip's state and, with --write, sets state and wait. Delete every _about and _note key.",
+  "_about": "Save as 09-takes/regen-NN.json. Cite a note id or verdict for each clip. Use take-failed or no-take for video work, new-still for a repair and new-still-ok after review. scripts/regen_state.py --write updates state and wait. Route READY rows by supplier as in references/data-files.md section 5. Replace dates and delete guidance fields.",
   "round": 1,
   "date": "YYYY-MM-DD",
   "review": "the takes review this list comes from (a project path)",
@@ -8,8 +8,8 @@
     "S030": {
       "reason": "take-failed",
       "why": "Both takes: the cap lettering is garbled in the wide; the cap is about 30 px across.",
-      "add": "The camera is close enough that the cap patch fills a fifth of the frame width; the lettering stays exactly S-L-O-P.",
-      "verdict": "S030-t01 FAIL",
+      "add": "The camera is close enough that the cap patch fills a fifth of the frame width; keep the patch blank for lettering in post.",
+      "verdict": "TAKES-r01, S030 (the review entry; failed take names stay in the review, off director pages)",
       "takes": 2,
       "length": 8,
       "wait": false,
@@ -26,7 +26,7 @@
       "startOnly": true,
       "wait": true,
       "state": "AWAITING REPAIR",
-      "_note": "The paste for the stills agent lists this still first (film-stills). After the new still is on disk, Claude checks it at full size and sets reason new-still-ok."
+      "_note": "Prepare the repair card in film-stills. After the director downloads the new still, check it at full size before setting new-still-ok."
     }
   },
   "dropped": [

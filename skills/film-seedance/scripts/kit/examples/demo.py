@@ -1,9 +1,9 @@
 """demo.py: a synthetic song and stand-in takes, so every stage of the kit can be tried in minutes, offline and free.
 
-  python examples/demo.py audio DEMO    # DEMO/: lyric.txt, book.json, audio/{song,lead,rest,group}.wav, frames, a sheet
-  python examples/demo.py takes DEMO    # after `shotbook build`: <takes>/<id>/take-1.mp4, each shot's own window sung
+  python3 examples/demo.py audio DEMO    # DEMO/: lyric.txt, book.json, audio/{song,lead,rest,group}.wav, frames, a sheet
+  python3 examples/demo.py takes DEMO    # after `shotbook build`: <takes>/<id>/take-1.mp4, each shot's own window sung
                                         # 0.12 s late and 4% slow (what real takes do), over its first frame
-  python examples/demo.py audio DEMO --video-model grok-imagine-video-1.5    # the same, the book set for a first-frame
+  python3 examples/demo.py audio DEMO --video-model grok-imagine-video-1.5    # the same, the book set for a first-frame
                                         # model: its stand-in takes have a sound of their own (a model that cannot hear
                                         # the song invents one) and a stand-in mouth measure that opens on their phrases
                                         # 0.12 s late and 4% slow, so sync places them by her lips

@@ -1,12 +1,10 @@
 # The skills sweep
 
-**Why.** The skills are written precisely so that nothing gets redone and no tokens get burned reinventing solved
-problems. The sweep makes every film use them. It was added on 6 Dec 2026, after agents on a new film rebuilt
-badly what two earlier films had already solved (film 4's screens compositing, film 8's lip-sync placement), because
-those tools lived only in the earlier films' repositories.
+**Why.** On 6 Dec 2026 a team repeated earlier work on screen composites and lip-sync placement
+because working tools were buried in other films. Check the skills and map the actual needs first.
 
 **When.** While the written material is being finalised (treatment, scenario, shot list, any written plan), before
-any generation or build work, so that it is part of the package at gate G4. Again whenever the treatment or the
+picture generation or production builds, so that it is part of the package at gate G4. Again whenever the treatment or the
 shot list changes materially: the map records their hashes, and a change makes it stale, which reopens G4.
 
 **Who.** The film's lead. Stage agents read the map before they start and load the skill it names for their item.
@@ -14,11 +12,11 @@ shot list changes materially: the map records their hashes, and a change makes i
 ## 1. Check that the skills are intact
 
 ```bash
-python3 ~/.claude/skills/film-project/scripts/check_skills.py
+python3 "$SKILLS/film-project/scripts/check_skills.py"
 ```
 
-It reads film-director's routing table (section 7) for the skills it names, and for each one checks that it is
-installed beside film-project, that the installed copy equals its source (install.sh writes the source folder into
+It reads `film-director/SKILL.md` and `film-director/references/pipeline.md` for the skills it names, and for each one checks that it is
+installed beside film-project, that the installed copy equals its source when available (install.sh writes the source folder into
 each copy's `.film-skills` marker; `--source DIR` names another), and that every `scripts/...` path its SKILL.md
 names exists. A stale copy is fixed by running the film-skills `install.sh`, never by editing the installed copy.
 
@@ -65,8 +63,8 @@ the skill (film-skills repository, then install.sh) rather than copying it into 
 ## 4. Record and pass the gate
 
 ```bash
-python3 ~/.claude/skills/film-project/scripts/check_skills.py --map . --record
-python3 ~/.claude/skills/film-project/scripts/check_gates.py . --require G4
+python3 "$SKILLS/film-project/scripts/check_skills.py" --map . --record
+python3 "$SKILLS/film-project/scripts/check_gates.py" . --require G4
 ```
 
 `--record` runs the skills check, stamps the date, the result and the SHA-256 of the treatment, the working

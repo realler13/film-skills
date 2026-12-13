@@ -1,23 +1,15 @@
 # Reviewing takes: intake, sheets, the review round
 
-Contents: 1. Intake · 2. Sheets and scans · 3. The seven failure classes · 4. The review
-round · 5. What cross-checkers caught · 6. Checks reviewers ran · 7. Fresh eyes and
-calibration · 8. Other checks before release
-
-Worked example throughout: film 2, "Please Approve" (a 2:31 music video, 24 fps, takes from
-Veo by hand in Google Flow and from Seedance 2.5; five regeneration rounds, each reviewed this
-way, in about a day and a half; model versions as of November 2026).
-Lessons marked "Claudia films" come from the Claudia guides (claudia.gallery).
+Film 2 used five review rounds in November 2026. The examples below also draw on the
+Claudia guides (claudia.gallery).
 
 ## 1. Intake: which take is which shot
 
-Sites save takes under their own names. Do not rename them in the download folder
-(`09-takes/<supplier>/out/raw/`) and do not ask the director to. The project's own copies get the take plan's names on intake
-(`scripts/ingest_takes.py`: 48x27 RGB, 1 minus normalised RMSE, copy never move, `takes.json`;
-`data-files.md` section 2). The correlation matcher below reports only.
+For copies, logging and ingredient assignments see `data-files.md` section 2. Only compare
+jobs with a known first frame by correlation (96x54, mean removed). This command reports matches.
 
 ```bash
-uv run --script scripts/match_takes.py --refs 08-frames/out/current/ --out 09-takes/reviews/rNN-match.json 09-takes/flow/out/raw/*.mp4
+python3 scripts/match_takes.py --refs 08-frames/out/current/ --out 09-takes/reviews/rNN-match.json 09-takes/flow/out/raw/*.mp4
 ```
 
 - A take made from a still starts on that still. Film 2: real matches scored 0.996 to
@@ -29,13 +21,13 @@ uv run --script scripts/match_takes.py --refs 08-frames/out/current/ --out 09-ta
   the model reframed, the take came from an edited still, or the reference is missing.
 - A take that continues another take starts on a frame of that take, not on a still: add
   that extracted frame to the references.
-- A take generated from a vocal window carries the window as its soundtrack, so it can
+- When a take generated from a vocal window carries the window as its soundtrack, it can
   also be matched by sound: correlate the take's level envelope (10 ms, log energy) with
   each job's window over about ±0.4 s and take the best. Film 2 did this for hand-run
   Seedance takes; the lag found is a first hint of the offset.
 - The match file lives in the review folder (`09-takes/reviews/`). The takes' folders are
-  never touched: no renames, no moves. If the conform reads another folder, hard-link the
-  chosen takes into it under their own names (film-conform owns that step).
+  never touched: no renames, no moves. The conform reads the numbered names that ingest makes
+  beside `raw/` (`09-takes/<supplier>/out/<ID>-tNN.mp4`).
 - Some site file names contain a real ellipsis character (U+2026), not three dots. Quote
   paths and never retype a name.
 
@@ -44,12 +36,12 @@ uv run --script scripts/match_takes.py --refs 08-frames/out/current/ --out 09-ta
 "Contact sheets are how agents look. A sheet nobody opened is not a review." (Claudia films)
 
 ```bash
-python3 scripts/take_sheets.py strip TAKE.mp4 <scratch>/sheets/TAKE.jpg                 # whole take, 15 tiles
-python3 scripts/take_sheets.py strip TAKE.mp4 <scratch>/sheets/TAKE.jpg --used 24:85    # used frames lit
-python3 scripts/take_sheets.py shots table.json <scratch>/sheets/ --takes-dir 09-takes/flow/out/ --spares
-python3 scripts/take_sheets.py strip TAKE.mp4 <scratch>/mouth.jpg --from 40 --to 70 --every 1 \
+python3 scripts/take_sheets.py strip TAKE.mp4 "$SCRATCH"/sheets/TAKE.jpg                 # whole take, 15 tiles
+python3 scripts/take_sheets.py strip TAKE.mp4 "$SCRATCH"/sheets/TAKE.jpg --used 24:85    # used frames lit
+python3 scripts/take_sheets.py shots table.json "$SCRATCH"/sheets/ --takes-dir 09-takes/flow/out/ --spares
+python3 scripts/take_sheets.py strip TAKE.mp4 "$SCRATCH"/mouth.jpg --from 40 --to 70 --every 1 \
         --crop 520,120,240,200 --cols 10                                      # every frame, enlarged
-python3 scripts/usable_window.py 09-takes/flow/out/*.mp4 --json <scratch>/windows.json  # cuts, holds, spans
+python3 scripts/usable_window.py 09-takes/flow/out/*.mp4 --json "$SCRATCH"/windows.json  # cuts, holds, spans
 ```
 
 - **A strip per take**: tiles labelled with source frame numbers, so a finding can name
@@ -97,11 +89,9 @@ brief made generic.
 4. **Other people.** Who may be in focus; everyone else as the rules file says.
 5. **AI artifacts.** Morphing, wrong fingers, garbled text or interface, things appearing
    or vanishing, a baked-in cut or camera jump, physics errors, unmotivated mist or glow.
-   Lettering holds only when it is big in frame (film 6: a 30 px cap garbled, 200 px held;
-   `data-files.md` section 7); read it on crops of the take, not of the still.
-6. **Damage done by the edit.** Above about 1.25x fast-forward shows, above 1.5x it is
-   obvious on a singing face; below 1.0x frames repeat or are interpolated and may smear;
-   a crop softens; a cut inside a shot may jump.
+   For lettering see `data-files.md` section 7.
+6. **Damage done by the edit.** Inspect repeats, interpolation, softened crops and jumps.
+   Check speeds against `placement.md` section 1.
 7. **Sung or spoken shots.** The mouth forms words on the words and rests on the rests.
 
 Check a take against the story and the board, not against its own prompt (Claudia films):
@@ -125,17 +115,12 @@ Run it as a workflow (film-workflows owns orchestration; this is the pattern).
 5. **One cross-checker** (`templates/crosscheck-brief.md`): coverage, every chosen take at
    full size, every positive finding re-looked at, negatives sampled, continuity across the
    groups, segments exact. It writes the one project file.
-6. **The director sees pictures**: the chosen frames and the open questions as a sheet or
-   page (film-books), never a description of them.
+6. Send the lead only kept options and questions for the review page. Use `film-director`
+   section 3. Keep rejected examples with the internal findings.
 
-A single-shot round uses the same shape with one reviewer and one cross-checker and the
-instruction "compare it honestly with the take in the cut: if the new take's lips are
-worse, say so". At most two review-and-fix rounds on one thing before the director decides
-(Claudia films).
-
-Cheaper models are fine for reviewers and the catalogue of spares; keep the cross-check and
-anything that measures or builds on the session's main model (the director's preference on
-both films).
+Use the same shape for a single shot. After two review-and-fix cycles, ask the director
+before continuing. For the separate limit on generation rounds see `strict-review.md` section 6.
+For reviewer selection use `film-workflows`, section 5 on roles.
 
 ## 5. What cross-checkers caught that reviewers missed (film 2)
 
@@ -150,9 +135,8 @@ both films).
 
 - **Baked-in cuts**: the step between frames along the take; a spike several times its
   neighbours is a cut or a jump.
-- **No pop at the head**: compare the step from frame 0 to 1 with the steady level. The
-  default is never the take's first two frames: the first is the input still, sharper than
-  what follows.
+- **No pop at the head**. Compare the step from frame 0 to 1 with the steady level.
+  Use the start rule in `data-files.md` section 3.
 - **Size and light across a cut**: hair width in pixels, wall luma, the frame's mean,
   compared with the shot on the other side of the cut.
 - **Room for graphics**: the calmest third of the frame under a line of text; where a hand
@@ -182,13 +166,11 @@ both films).
   take. Film 2: a face about 65 px tall in a full-figure frame was "too small for the model
   to hold"; the fix was a closer still (face about a sixth of the frame height), not
   another roll. film-characters owns the drift checks.
-- **Hands.** Count fingers at full size on the frames you choose, and on the frame a hand
-  acts.
-- **Real people.** A generated face that resembles a real person, in a film that did not
-  ask for one, goes to the director like a logo does. See the rules in SKILL.md.
-- **Flash and strobe.** Before release run a photosensitivity check on the cut: the Claudia
-  kit's `cut flash FILM.mp4` follows WCAG 2.3.1 (more than 3 flashes in any second fails;
-  it prints JSON and exits 1 on a failure). See `kit-sync.md`.
+- **Hands and props.** Apply `film-stills/references/hands-and-props.md`, “The check,
+  on every try, at full size”, to chosen frames and contact moments.
+- **Real people.** Flag accidental likenesses as you would a logo. For consent, source
+  labels and the ban on fabricated archive use `film-director`, section 6.
+- **Flash and strobe.** Run the flash check in `kit-sync.md` before release.
 - **A safety and canon scan** of every generated take before release: one Claudia film
   found 12 blocks in 96 "final" takes.
 - **Whole-film motion** (frozen stretches, repeated frames, a move that reverses) is the

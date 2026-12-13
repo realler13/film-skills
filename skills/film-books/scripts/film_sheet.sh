@@ -16,15 +16,15 @@
 #   FONT         a .ttf or .otf for the labels (default: the system's bold monospace font, found with fc-match)
 #
 # Make the folder once per delivered picture (several hundred MB for a few minutes of 720p):
-#   mkdir -p DIR && ffmpeg -i FILM.mp4 -start_number 0 -fps_mode passthrough -q:v 3 DIR/f%05d.jpg
-# In the film folder standard (film-project, references/layout.md) DIR is git-ignored media in the cut stage,
-# such as 11-cut/out/frames-v4, and sheets go in 11-cut/out/sheets/. Run from the film root.
-# (-fps_mode passthrough keeps one file per frame; the older option -vsync 0 is refused by current ffmpeg, checked on n9.1.)
+#   bash film-conform/scripts/base_frames.sh FILM.mp4 DIR   (film-conform section 7)
+# DIR is a scratch folder on disk outside the project, such as $scratch/base-frames-v04; sheets go in
+# 11-cut/out/sheets/. Run from the film root.
+# (-fps_mode passthrough keeps one file per frame; an earlier test reported that n9.1 refused -vsync 0.)
 #
 # Examples
-#   BASE_FRAMES=11-cut/out/frames-v4 film_sheet.sh 595 644 4 11-cut/out/sheets/s17.jpg              one shot, every fourth frame
-#   BASE_FRAMES=11-cut/out/frames-v4 film_sheet.sh 1450 1463 1 11-cut/out/sheets/strip.jpg 7 640    consecutive frames, readable size
-#   CROP=480:300:0:380 BASE_FRAMES=11-cut/out/frames-v4 film_sheet.sh 1451 1464 1 11-cut/out/sheets/press.jpg 7 480    one region, a movement
+#   BASE_FRAMES=$scratch/base-frames-v04 film_sheet.sh 595 644 4 11-cut/out/sheets/s17.jpg              one shot, every fourth frame
+#   BASE_FRAMES=$scratch/base-frames-v04 film_sheet.sh 1450 1463 1 11-cut/out/sheets/strip.jpg 7 640    consecutive frames, readable size
+#   CROP=480:300:0:380 BASE_FRAMES=$scratch/base-frames-v04 film_sheet.sh 1451 1464 1 11-cut/out/sheets/press.jpg 7 480    one region, a movement
 #
 # Needs ffmpeg. Reads only BASE_FRAMES. Adapted from the sheet tool of two music-video projects.
 set -euo pipefail

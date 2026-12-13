@@ -1,63 +1,26 @@
 {
-  "$comment": "Example result shapes for workflow agents, as JSON Schema. Copy the one you need into the script as a plain JavaScript object and pass it as the schema of that agent call. Each needs type 'object' at its root, and required must list only names under properties. Adapt field names to the project; keep an evidence field and forDirector. Shapes follow those used on film 2 (November 2026).",
+  "$comment": "Validate each result against the named schema below. Use a separate validation step if the runner cannot enforce schemas. Include evidence and unresolved questions even for a clean pass.",
 
   "review": {
-    "$comment": "Pattern A, one reviewer of takes. One entry per shot, including shots with no finding.",
-    "type": "object",
-    "properties": {
-      "shots": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "id": { "type": "string" },
-            "film": { "type": "array", "items": { "type": "number" } },
-            "takes": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "take": { "type": "string" },
-                  "verdict": { "type": "string", "enum": ["usable", "flawed", "fails"] },
-                  "issues": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": { "what": { "type": "string" }, "frames": { "type": "string" } },
-                      "required": ["what", "frames"]
-                    }
-                  }
-                },
-                "required": ["take", "verdict", "issues"]
-              }
-            },
-            "chosen": { "type": ["string", "null"] },
-            "segment": {
-              "type": ["object", "null"],
-              "properties": {
-                "inFrame": { "type": "number" }, "outFrame": { "type": "number" },
-                "frames": { "type": "number" }, "speed": { "type": "number" }
-              }
-            },
-            "reroll": {
-              "type": ["object", "null"],
-              "properties": { "why": { "type": "string" }, "promptChange": { "type": "string" } }
-            },
-            "notes": { "type": "string" }
-          },
-          "required": ["id", "film", "takes", "chosen"]
-        }
-      },
-      "forDirector": { "type": "array", "items": { "type": "string" } }
-    },
-    "required": ["shots"]
+    "$comment": "Resolve the relative reference against this file. The take skill owns the verdict vocabulary, source windows and segment fields.",
+    "allOf": [
+      { "$ref": "../../film-takes/templates/verdict.schema.json" },
+      {
+        "type": "object",
+        "properties": {
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "forDirector": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["evidence", "forDirector"]
+      }
+    ]
   },
 
   "auditReport": {
     "$comment": "Pattern A, one auditor of a finished cut. shotsChecked lists every shot looked at, also those with no finding.",
     "type": "object",
     "properties": {
-      "shotsChecked": { "type": "array", "items": { "type": "string" } },
+      "shotsChecked": { "type": "array", "minItems": 1, "items": { "type": "string" } },
       "findings": {
         "type": "array",
         "items": {
@@ -86,9 +49,10 @@
         }
       },
       "notes": { "type": "string" },
-      "forDirector": { "type": "array", "items": { "type": "string" } }
+      "forDirector": { "type": "array", "items": { "type": "string" } },
+      "evidence": { "type": "array", "items": { "type": "string" } }
     },
-    "required": ["shotsChecked", "findings"]
+    "required": ["shotsChecked", "findings", "evidence", "forDirector"]
   },
 
   "crossCheck": {
@@ -128,9 +92,10 @@
           "required": ["id", "found", "evidence"]
         }
       },
-      "forDirector": { "type": "array", "items": { "type": "string" } }
+      "forDirector": { "type": "array", "items": { "type": "string" } },
+      "evidence": { "type": "array", "items": { "type": "string" } }
     },
-    "required": ["use", "reroll"]
+    "required": ["use", "reroll", "evidence", "forDirector"]
   },
 
   "critique": {
@@ -148,9 +113,11 @@
           "required": ["id", "problem", "fix"]
         }
       },
-      "verdict": { "type": "string" }
+      "verdict": { "type": "string" },
+      "forDirector": { "type": "array", "items": { "type": "string" } },
+      "evidence": { "type": "array", "items": { "type": "string" } }
     },
-    "required": ["problems", "verdict"]
+    "required": ["problems", "verdict", "evidence", "forDirector"]
   },
 
   "build": {
@@ -165,7 +132,7 @@
       "integration_todo": { "type": "array", "items": { "type": "string" } },
       "forDirector": { "type": "array", "items": { "type": "string" } }
     },
-    "required": ["ok", "summary", "files", "evidence", "problems"]
+    "required": ["ok", "summary", "files", "evidence", "problems", "forDirector"]
   },
 
   "verify": {
@@ -187,9 +154,11 @@
           "required": ["severity", "where", "what", "evidence", "fix"]
         }
       },
-      "passed": { "type": "array", "items": { "type": "string" } }
+      "passed": { "type": "array", "items": { "type": "string" } },
+      "forDirector": { "type": "array", "items": { "type": "string" } },
+      "evidence": { "type": "array", "items": { "type": "string" } }
     },
-    "required": ["lens", "issues", "passed"]
+    "required": ["lens", "issues", "passed", "evidence", "forDirector"]
   },
 
   "research": {
@@ -209,8 +178,10 @@
           "required": ["claim", "page", "readOn", "confidence"]
         }
       },
-      "notFound": { "type": "array", "items": { "type": "string" } }
+      "notFound": { "type": "array", "items": { "type": "string" } },
+      "forDirector": { "type": "array", "items": { "type": "string" } },
+      "evidence": { "type": "array", "items": { "type": "string" } }
     },
-    "required": ["source", "facts"]
+    "required": ["source", "facts", "evidence", "forDirector"]
   }
 }

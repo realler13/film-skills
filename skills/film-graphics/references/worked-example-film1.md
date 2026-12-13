@@ -9,7 +9,7 @@ it is an assumption about your project. Versions and prices are dated November 2
 - **Picture pipeline** (Python and ffmpeg): 73 downloaded takes conformed to 53 plates; a film is an opener, the
   plates and a closing clip. The approved picture was frozen, with a hash manifest of its 58 media files.
 - **Graphics** (Remotion 4.0.545, React 19.3.1, TypeScript 5.9.3; hand-written React and SVG) in `src/vfx/`:
-  `film.ts`, `theme.ts`, `fonts.ts`, `PlateSpace.tsx`, one mount file, one folder per layer, `dev/` benches,
+  `film.ts`, the theme constants, `fonts.ts`, `PlateSpace.tsx`, one mount file, one folder per layer, `dev/` benches,
   `tools/`.
 - **Clocks**: film frames 0 to 5846; the song started at film frame 57, so layers inside the song's sequence took
   `clock={57}` and film-level layers `clock={0}`.
@@ -58,7 +58,7 @@ checkpoint folder. A full export took about ten minutes and 4 GB of scratch.
 
 ## Tools it had (the scripts in this skill are their generalised forms)
 
-`stills.mjs`, `preview.sh`, `sheet.sh`, `grid.sh`, `export-cut.sh`; `picks/track.py` and `retrim.py`; a picks
+`stills.mjs`, `preview.sh`, `sheet.sh`, `grid.sh`, `export-cut.sh`; `track.py` and `retrim.py`; a picks
 checker; per-gesture measuring scripts with `verify`, `corners` and `jitter` checks; a text shaper for type
 metrics; an audio analysis script for the beat grid (the tempo drifted from about 123 to 129 BPM, so beats are
 where they fall, not a fixed grid); an upscale script and its checker; a script that builds a base film with

@@ -3,7 +3,7 @@
 
     python3 retrim.py ID --frames DIR [--tracks DIR] [--bottom Y] [--top Y] [--left X] [--right X] [--every 3]
 
-    python3 retrim.py s19-claps --frames 11-cut/out/base-v01-frames --tracks src/vfx/data/tracks --bottom 636
+    python3 retrim.py s19-claps --frames "$SCRATCH/base-v01-frames" --tracks src/vfx/data/tracks --bottom 636
 
 Use it when a box runs under words, a lower third or a band of the layout: the box keeps its motion and loses only
 the part past the line. Keys are taken from the existing track every third frame (--every) and joined again by
@@ -11,7 +11,7 @@ track.py in --mode lerp with smoothing off, so the result is still a file the tr
 line and plate hash. The track's colour mode, events and note are carried over. A side is never cut to less than
 8 pixels.
 
-Standard library only; it starts `uv run --script track.py` (the file beside this one), which needs uv.
+Runs track.py with this Python interpreter. Install NumPy, OpenCV and SciPy in the same environment.
 Adapted from the film-1 tool of the same name.
 """
 import argparse
@@ -56,7 +56,7 @@ def main():
         x, y, w, h = cut(t['boxes'][i])
         keys += ['--key', f"{t['filmIn'] + i}:{x:.1f},{y:.1f},{w:.1f},{h:.1f}"]
     tracker = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'track.py')
-    cmd = ['uv', 'run', '--script', tracker, a.id, '--frames', a.frames, '--in', str(t['filmIn']), '--out', str(t['filmOut']),
+    cmd = [sys.executable, tracker, a.id, '--frames', a.frames, '--in', str(t['filmIn']), '--out', str(t['filmOut']),
            '--mode', 'lerp', '--smooth', '0', '--outdir', a.tracks] + keys
     if a.pattern: cmd += ['--pattern', a.pattern]
     if t.get('colour'): cmd += ['--colour', t['colour']]

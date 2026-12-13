@@ -5,5 +5,7 @@ numpy>=1.22
 # faster-whisper   # songmap words: word labels for the line table (strongly recommended)
 # Pillow           # cut render, shotbook board
 # mediapipe        # sync mouth / sync lips / takes without sound (needs the face_landmarker.task model file)
+# opencv-python    # sync mouth / sync lips, with mediapipe
+# PyYAML           # only for a shot book written as .yaml or .yml
 # demucs           # songmap separate
 # wordfreq         # lyric score: rare-word flags

@@ -1,22 +1,27 @@
 {
-  "_about": "Regeneration list for round NN, kept as 09-takes/regen-NN.json. Written by film-takes (the only writer of regen-NN.json); film-flow make_flow_cards.py --regen reads it. Each clip cites the note id or verdict it comes from (note or verdict). While this file exists, the generate-now page shows only these clips. reason: new-still (the start frame is being redone; the clip waits), new-still-ok (the remade still passed Claude's full-size check; run now), take-failed (every take was rejected), no-take (never generated). add: one clause placed before the prompt's closing line; it names what must stay fixed. takes: outputs this round (default 1). length: generated seconds this round (default the plan's). startOnly: drop the end frame. wait: true until the new still is on disk and newer than the review; a clip with film-takes' state set to anything but READY also waits. The full shape, with redoAt, stills and state, is film-takes/templates/regen-N.json.tmpl. Delete or archive the file when the round is cut in.",
-  "round": 1,
+  "_about": "Example of 09-takes/regen-NN.json. Use film-takes/templates/regen-N.json.tmpl and film-takes section 4 to write the real list. For Flow, add one clause before the ending, set takes and length for this round and use startOnly to drop a drifting end.",
+  "round": 2,
   "review": "09-takes/reviews/TAKES-r01.md",
+  "redoAt": "YYYY-MM-DDTHH:MM:SS",
   "clips": {
     "K012": {
       "reason": "take-failed",
-      "why": "Both takes: a second remote appears in her left hand from take frame 30.",
-      "add": "The remote never leaves her right hand and her left hand stays empty on the armrest.",
+      "why": "Both takes gained a second remote from source frame 30.",
+      "add": "The remote stays in her right hand and her left hand stays empty on the armrest.",
       "wait": false,
-      "verdict": "K012-t01 REDO",
+      "state": "READY",
+      "verdict": "TAKES-r01, K012",
       "takes": 1,
       "length": 4
     },
     "K034": {
       "reason": "new-still",
-      "why": "The start frame's hand had four fingers; a new start is being made.",
+      "why": "The hand in the start frame had four fingers.",
+      "note": "N12",
+      "stills": ["08-frames/out/current/K034-start.png"],
       "add": "",
       "wait": true,
+      "state": "AWAITING REPAIR",
       "takes": 2,
       "length": 8,
       "startOnly": true

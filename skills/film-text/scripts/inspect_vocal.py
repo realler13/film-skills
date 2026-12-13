@@ -1,4 +1,4 @@
-#!/usr/bin/env -S uv run --script
+#!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
 # dependencies = ["numpy", "matplotlib"]
@@ -6,9 +6,9 @@
 """Look at a stretch of a voice on the film clock: band levels in a table, and a spectrogram with the word
 times of a cards file drawn on it. The instrument behind a hand-fixed word time.
 
-  uv run --script inspect_vocal.py VOCALS.wav 1160 1190 OUT.png --fps 30 --offset 57 --cards cards.json
-  uv run --script inspect_vocal.py FILM.mp4 5195 5330 OUT.png --fps 30          the film's own mix
-  uv run --script inspect_vocal.py VOCALS.wav 1174 1181 --fps 30 --step 0.25    table only, finer steps
+  python3 inspect_vocal.py VOCALS.wav 1160 1190 OUT.png --fps 30 --offset 57 --cards cards.json
+  python3 inspect_vocal.py FILM.mp4 5195 5330 OUT.png --fps 30          the film's own mix
+  python3 inspect_vocal.py VOCALS.wav 1174 1181 --fps 30 --step 0.25    table only, finer steps
 
 Layout (film-project, references/layout.md): the vocal stem is under 01-song/out/stems/, the cards are
 src/vfx/data/cards.json; write OUT.png to scratch outside the project.
@@ -26,15 +26,13 @@ on the beat), and the earlier consonant is a "lead" that a typed-on word may sta
 Write what you read into the word clock's hand-fix file with the evidence in words (the frame of the gap,
 the burst, the vowel), so the next reader can check it without repeating the pass.
 
-Reads only. Needs ffmpeg on PATH. Generalised from the vocal inspector of the music video "Arch, by the
+Reads only. Needs ffmpeg on PATH, numpy and matplotlib (or `uv run`). Generalised from the vocal inspector of the music video "Arch, by the
 Way" (film 1 in this skill's notes).
 """
 import argparse
 import json
 import subprocess
 import sys
-
-import numpy as np
 
 SR = 48000
 PAD = 4096                # samples read either side of the range, so edge windows are whole
@@ -50,6 +48,10 @@ parser.add_argument("--cards", help="a cards file whose word ins are drawn on th
 parser.add_argument("--step", type=float, default=0.5, help="frames between table rows (default 0.5)")
 parser.add_argument("--stream", default="0:a:0", help="which stream of the file to read (default 0:a:0)")
 args = parser.parse_args()
+try:
+    import numpy as np
+except ImportError as exc:
+    parser.error(f"Install NumPy to inspect audio ({exc})")
 if args.last <= args.first:
     parser.error("last must be after first")
 FPS = args.fps
@@ -96,7 +98,10 @@ while frame <= args.last + 1e-9:
     frame += args.step
 
 if args.png:
-    import matplotlib
+    try:
+        import matplotlib
+    except ImportError:
+        sys.exit("inspect_vocal: --png needs matplotlib (pip install matplotlib, or run with uv run); the table above is complete")
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 

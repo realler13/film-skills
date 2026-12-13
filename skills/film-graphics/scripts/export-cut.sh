@@ -45,13 +45,13 @@
 #                 names the copy -captions.<code>.vtt, as film-project's layout names it). The film-text
 #                 skill owns making and validating that file; validate it before exporting.
 #   CHECK         a shell command run before a full export; if it fails, nothing is rendered. For example
-#                 CHECK='npm run check && node tools/vfx/check_tracks.mjs src/vfx/data/picks.json --tracks=src/vfx/data/tracks'
-#   WORK          scratch folder, outside the repository (default ${XDG_CACHE_HOME:-~/.cache}/export-cut/NAME). A full
+#                 CHECK='npm run check && bash "$GRAPHICS/scripts/graphics.sh" check-tracks src/vfx/data/picks.json --tracks=src/vfx/data/tracks'
+#   WORK          unique scratch folder on disk, outside the repository. A full
 #                 cut needs gigabytes (film 1: 4 GB at 1920x1080 for 5,847 frames): keep it on a disk, not a
 #                 RAM-backed /tmp, and delete it after.
 #   REUSE=1       composite the overlay frames already in $WORK/png (same PROPS) instead of rendering them again
-#   CONCURRENCY   browser tabs for the render (default 6). For heavy frames (filters, blurs) use 1 and render
-#                 halves in separate runs with their own WORK, then join the PNG folders and use REUSE=1.
+#   CONCURRENCY   browser tabs for the render (default 1). Use one browser job at a time.
+#   CHROMIUM_PATH optional path to the lead's working Chromium
 #   CHROMIUM_FLAGS  JSON passed as --chromium-flags (default {"disable-partial-raster":true}; empty to send none)
 #   GL            passed as --gl (default swangle, Chromium's software renderer). Keep it unless a composition
 #                 needs the GPU (WebGL, heavy shaders): bursts of GPU renders from several agents timed out a
@@ -76,7 +76,7 @@ ENTRY=${ENTRY:-src/index.ts}
 PROPS=${PROPS:-'{}'}
 FRAMES=${FRAMES:-}
 BASE_FILTER=${BASE_FILTER:-}
-CONCURRENCY=${CONCURRENCY:-6}
+CONCURRENCY=${CONCURRENCY:-1}
 CHROMIUM_FLAGS=${CHROMIUM_FLAGS-'{"disable-partial-raster":true}'}
 GL=${GL-swangle}
 VTT=${VTT:-}
@@ -127,6 +127,7 @@ if [ -z "${REUSE:-}" ]; then
   rm -rf "$WORK/png"; mkdir -p "$WORK/png"
   range=(); [ -n "$FRAMES" ] && range=(--frames="$FRAMES")
   cflags=(); [ -n "$CHROMIUM_FLAGS" ] && cflags=(--chromium-flags="$CHROMIUM_FLAGS")
+  [ -n "${CHROMIUM_PATH:-}" ] && cflags+=(--browser-executable="$CHROMIUM_PATH")
   [ -n "$GL" ] && cflags+=(--gl="$GL")
   echo "rendering $ID ($ENTRY) at scale $SCALE${FRAMES:+, frames $FRAMES}"
   npx --no-install remotion render "$ENTRY" "$ID" "$WORK/png" --props="$PROPS" \

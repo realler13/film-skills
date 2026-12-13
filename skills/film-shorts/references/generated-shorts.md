@@ -1,88 +1,38 @@
-# Branch B: Shorts made with new generated footage
+# Branch B. Requested new shots
 
-A Short whose picture does not exist in the film: a moment the film implies, a character beat for a sing-along, a
-vertical-first take of a key image. It is made with the film's own pipeline, at a small scale, and then cut like a
-Branch A Short (one continuous stretch of the film's sound, cuts on bar lines, cards held to the floor).
+Untested on a Shorts release in November 2026. Try a crop, a kept still with a slow push or a code card first.
+A new shot makes sense when the opening needs an unseen action or pose. Ask the director for the idea and
+number of shots, usually one to four. If it needs more, ask whether the scene belongs in the film.
 
-**(untested, Nov 2026)**: no film has generated new takes for a Short yet. Films 1, 4 and 5 used the film picture,
-stills, earlier cuts, raw takes and code. Write here what the first one teaches.
+## 1. Prepare the stills
 
-Contents: 1 when · 2 who writes what · 3 the order · 4 the rows · 5 budget and the yes · 6 cutting it · 7 checks.
+1. Add rows to `06-production/shot-inputs.json` (`film-project`). Use unique ids such as `SH03-010`,
+   include the Short id and list them in `shots` in the Shorts plan so the checker can trace the picture.
+2. Use `film-stills`, “Before the first card” and “Run the stills stages”, for approvals, attachment order and cards.
+3. The director makes images in Flow with Nano Banana 3 (checked 12 Dec 2026). Follow `film-stills`, “Review
+   and file checks”, before motion. A bad hand or prop persists through a take. The books win: a still that
+   departs from a bible or a prop sheet is FIX or REDO, never "fine for a Short".
+4. Check framing before spending. A 9:16 crop of a 1280x720 take is 405x720, enlarged 2.67 times.
+   Flow supports both aspects (checked 12 Dec 2026). See `film-flow/references/flow-facts.md`, Modes.
 
-## 1. When it is worth it
+## 2. Cost the motion
 
-- The film picture cannot give the Short its first second (no shot holds the character in a tall frame, or the
-  moment is only implied).
-- A series format needs one new image per Short (for example a canon card with a fresh pose).
-- Not when a crop, a still with a slow push, or a code-made card would do: those cost nothing. Ask the director;
-  the `source` column of the plan is his decision (the skill, section 3).
+After looking at each approved still, write its prompt and `take` row per `film-motion` section 2.
+Include the still's SHA-256 so a replacement invalidates its prompt. Include the approach, supplier,
+picker model, outputs, retries, seconds, dated rate, ceiling and handle. Allow at least edit length plus
+handle. Use a start frame alone unless the end is a one-change edit. Run `film-motion/scripts/check_take_plan.py`.
 
-## 2. Claude writes every prompt
+Studio settings (checked 12 Dec 2026) are Omni in Flow (Flash 1.2 or the current picker model) and
+Seedance at 720p, with 1080p only on cashback. Price every output using `film-flow/references/flow-facts.md`,
+Credits (checked 12 Dec 2026). A flat rate undercounts outputs longer than ten seconds. Confirm the picker quote.
+Follow any active studio hold and the approval steps in `film-director/references/spending.md`. Ask separately
+for each supplier's ceiling with retries. Higgsfield video requires the director to request and approve
+each job, model, length and cost.
 
-For a Branch B Short Claude writes all of it, as for the film:
+## 3. Make and cut the takes
 
-- the still prompts, in the shape and attachment order of `film-stills` (place, character sheet, look sheet, props),
-  handed to Codex as a stills task;
-- the take prompts, written after looking at each approved still at full size, in the shape of `film-flow` (Flow)
-  or `film-seedance`;
-- the take plan rows with their budget (`film-motion`);
-- the brief for the texts ([texts.md](texts.md)).
-
-The books win: a still that departs from a character's bible or a prop's sheet is FIX or REDO, never "fine for a
-Short". Hand and prop faults are always REDO.
-
-## 3. The order
-
-1. The director marks the Short `generated` in the plan and approves its idea and its number of new shots.
-2. Claude adds the shots as rows of the project's `06-production/shot-inputs.json` (`film-project` owns the rows), with
-   ids that cannot collide with the film's (a prefix for the Short, for example `SH03-010`; the naming is not
-   recorded in any project yet) and the Short's id in each row.
-3. Stills: a Codex round from `film-stills` `templates/stills-task.md` (task in `08-frames/tasks/`, stills in
-   `08-frames/out/`), only for shots whose sheets passed, on the
-   director's subscription with no cost limit; the director approves its scope (how many stills). Review at full
-   size; verdicts PASS, FIX or REDO.
-4. The take plan: a `take` object per row (`film-motion`), with the still's SHA-256 so a changed still makes its
-   prompt stale. Check it with `film-motion` `scripts/check_take_plan.py`.
-5. The director's yes with a number for the credits (section 5), before any take.
-6. Takes: Flow cards from `film-flow` `scripts/make_flow_cards.py` (cards in `09-takes/flow/prompts/`), or Seedance rows from `film-seedance`; the
-   director generates them by hand; intake and verdicts in `film-takes`.
-7. The Short is cut as in Branch A and checked as every Short.
-
-## 4. The rows
-
-Each shot row carries the usual still fields and a `take` object (schema owned by `film-motion`): supplier, model as
-the picker shows it on the day, approach (start frame only is the default; start and end frame only when the end
-still is a one-change edit of the start), outputs, retries, seconds per output, the rate with the date it was read,
-a ceiling, and the handle. **The generated length is at least the edit length plus the handle**, and the first two
-frames of a take never open a Short.
-
-Aspect: Flow made 16:9 takes in every project (November 2026); a 9:16 crop of a 1280x720 take is 405x720, upscaled
-2.67 times to 1080x1920. Frame the still so the subject survives that window, or check on the day whether the model
-offers a vertical output and record it. A vertical generation mode was not used in any project: not recorded.
-
-In the Shorts plan the Short lists its shot ids in `shots`; `check_shorts_plan.py` fails a generated Short without
-them.
-
-## 5. Budget and the yes
-
-- Credit-billed tools (Flow, Seedance) need the director's explicit yes with a number before the first take: the
-  total credits at full retries, by supplier, from `check_take_plan.py`. Codex still rounds run on the director's
-  subscription: he approves the scope, and the task carries no dollar figure.
-- Rates and models are dated: film 7's Flow book used Omni Flash 1.2 at 720p, 3 credits per generated second
-  (November 2026). Re-read the rate in the picker on the day.
-- Small numbers: a Branch B Short usually needs one to four shots. If a Short needs more, it is a scene, and the
-  director decides whether it belongs in the film instead.
-
-## 6. Cutting it
-
-- One continuous stretch of the film's sound (the `bed`), 28 to 34 s, cuts on bar lines, cards held to the floor,
-  sung words re-set big where the Short is a sing-along: exactly as Branch A (the skill, section 4).
-- Takes are conformed as the film's are (`film-conform`: 1x unless a reason is written). In film 5's packs a montage
-  piece a frame or two short of its bars played slightly slower, never under 0.75x; the same floor is a fair start here.
-- Generated material is labelled as the film labels it; the credit line names the tools used for the new shots
-  (`film-text` owns the wording).
-
-## 7. Checks
-
-The checks of every Short (the skill, section 17), plus: each still passed at full size, each take's verdict is
-recorded in `film-takes`, and the take plan check passes with the spend that was approved.
+Use `film-flow` sections 3 and 4 or `film-seedance` section 3 for the director's run. Use `film-takes` sections 1 and 2 for intake
+and verdicts. Keep failures in logs. Check the final take plan against the approved ceiling.
+Conform kept takes per `film-conform` section 3. For a short montage piece use [render-vertical.md](render-vertical.md),
+section 8. Follow the main skill's sections 4 to 7, naming the tools
+actually used in the disclosure and credits (`film-text`).

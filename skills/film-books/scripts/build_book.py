@@ -34,22 +34,25 @@ board.html (one picture card per shot with a note box, for approving a board), r
 shot and a note box per shot). Any HTML file holding the two markers <!--BOOK:TITLE--> and <!--BOOK:DATA--> works.
 
 Examples (from the film root; $FB is this skill's folder)
-  build_book.py 09-takes/book-r2.json --root . --takes 09-takes/flow/out --text 09-takes/pages/book-r2.md
+  build_book.py 09-takes/book-r2.json --root . --takes 09-takes/flow/out --text 09-takes/book-r2.md
                                            # writes 09-takes/pages/book-r2.html
-  build_book.py 06-production/board.json --root . --template $FB/templates/board.html --out 06-production/pages/board.html
+  build_book.py 06-production/board-book.json --root . --template $FB/templates/board.html --out 06-production/pages/board.html
   build_book.py 12-notes/notes-v4.json --root . --template $FB/templates/review.html --out 12-notes/pages/notes-v4.html
-  build_book.py 06-production/board.json --root . --template $FB/templates/board.html \
+  build_book.py 06-production/board-book.json --root . --template $FB/templates/board.html \
                 --out 06-production/pages/share/board.html --public --forbid "the subject's surname"
   build_book.py book.json --check          # validate and print the states; write nothing
 
 Standard library only. ffmpeg and ffprobe are needed only when a shot names a "plate" video to take a "now" frame from;
 that frame is written to now/<id>.jpg in the stage's out/ folder when the page is in a pages/ folder (beside the page
 otherwise), because a frame is media and pages/ holds only generated pages.
-Adapted from the regeneration-book builder of a music-video project (film 2 in references/book-patterns.md).
+See the regeneration book in references/book-patterns.md.
 Exit code: 0; 1 when the data has errors (or, with --public, private details); 2 on a usage error.
 """
-import argparse, datetime, json, os, re, shutil, subprocess, sys
+import argparse, html, json, os, re, shutil, subprocess, sys
+sys.dont_write_bytecode = True   # importing pagekit must not leave __pycache__ in the skill folder
 from pathlib import Path
+
+import pagekit as K
 from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
@@ -62,11 +65,64 @@ PRIVATE = [(re.compile(r"(?:/home|/Users)/[^/\s\"']+"), "an absolute path under 
            (re.compile(r"\bdata:image/[a-z+]+;base64,", re.I), "an image as a base64 payload (keep images as files)")]
 
 
+
+# A storyboard the director can read (director, 12 Dec 2026: "I want to have a correct storyboard, a good one where
+# I understand what's happening"). Every panel is a drawn picture of the shot: a pencil sketch, or the kept still or
+# render once it exists. Stick figures, grey boxes and placeholder sketches are refused; the look still decides.
+PANEL_KINDS = ("sketch", "still", "render")
+PLACEHOLDER_NAME = re.compile(r"placeholder|stick|grey|gray|blockout|guide|dummy|todo|\btmp\b|temp", re.I)
+
+
+def panel_problems(shot, path_of):
+    """Why a storyboard shot's panel is not a proper drawn panel ([] when it is). path_of(rel) -> Path."""
+    sid, pn = shot.get("id"), shot.get("panel")
+    if not isinstance(pn, dict) or not pn.get("file"):
+        return [f"shot {sid}: no drawn panel (panel: {{file, kind}}; a sketch, or the kept still or render)"]
+    out = []
+    if pn.get("kind") not in PANEL_KINDS:
+        out.append(f"shot {sid}: panel kind {pn.get('kind')!r} is not one of {', '.join(PANEL_KINDS)}")
+    if PLACEHOLDER_NAME.search(Path(str(pn["file"])).name):
+        out.append(f"shot {sid}: panel {pn['file']} is named like a placeholder or a blockout guide")
+    for k, what in (("framing", "the camera"), ("place", "the place")):
+        if not (shot.get(k) or pn.get(k)):
+            out.append(f"shot {sid}: the panel needs {what} under it ({k})")
+    f = path_of(pn["file"])
+    if not f.is_file():
+        return out + [f"shot {sid}: panel {pn['file']} is not on disk"]
+    if not shutil.which("ffmpeg"):
+        return out   # the pixel guard needs ffmpeg; the names and fields are still checked
+    W, H = 384, 216
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-frames:v", "1", "-vf", f"scale={W}:{H}:flags=area,format=gray",
+                        "-f", "rawvideo", "-"], capture_output=True)
+    px = r.stdout
+    if r.returncode or len(px) != W * H:
+        return out + [f"shot {sid}: panel {pn['file']} does not open as a picture"]
+    counts = [0] * 256
+    for v in px:
+        counts[v] += 1
+    bg = counts.index(max(counts))
+    ink = [abs(v - bg) > 40 for v in px]
+    cells = {(i % W * 12 // W, i // W * 9 // H) for i, x in enumerate(ink) if x}   # a 12 x 9 grid over the frame
+    tones = [sum(counts[k * 16:k * 16 + 16]) for k in range(16)]
+    major = [n for n in tones if n >= len(px) * 0.01]
+    # Measured on 12 Dec 2026: a line sketch drew in 64 of 108 cells, a stick figure in 6; grey boxes were 3 flat
+    # tones covering 18% of the frame, a line sketch 4 tones and 3% ink.
+    if len(cells) < 25:
+        out.append(f"shot {sid}: panel {pn['file']} is drawn in only {len(cells)} of 108 parts of the frame: "
+                   "a stick figure or an empty frame? Draw the place, the people and the action")
+    elif len(major) <= 3 and sum(ink) / len(px) >= 0.10:
+        out.append(f"shot {sid}: panel {pn['file']} is {len(major)} flat tones: grey boxes, not a drawn panel?")
+    return out
+
+
 class Book:
     def __init__(self, data, root, out_dir, takes, fps):
         self.data, self.root, self.out_dir, self.takes = data, root, out_dir, takes
         self.fps = fps or data.get("fps")
         self.errors, self.warnings, self.outside = [], [], 0
+        self.storyboard = False   # set for templates/board.html: every shot needs a proper drawn panel
+        self.still_jobs = []
+        self.job_ids = set()
 
     # ---- files
     def path(self, rel):
@@ -141,7 +197,12 @@ class Book:
             label = STATES.get(st, st) if isinstance(override, str) else override.get("label", STATES.get(st, st))
             if st not in STATES:
                 self.errors.append(f"shot {shot['id']}: status \"{st}\" is not one of {', '.join(STATES)}")
-            return st, label
+            if st == "take" and not (take and take["exists"]):
+                self.warnings.append(f"shot {shot['id']}: take status ignored, output is absent")
+            elif st == "ready" and take and take["exists"]:
+                return "take", STATES["take"]
+            else:
+                return st, label
         if still and not still["exists"]:
             return "still", "still to make"
         if last and not last["exists"]:
@@ -154,6 +215,21 @@ class Book:
         if video:
             return "ready", "ready to run"
         return "edit", "edit only"
+
+    def image_job(self, cid, title, part):
+        """An image can be ready to make before the video that depends on it."""
+        if not part.get("prompt") or not part.get("file") or part.get("wait") or part.get("stale"):
+            return
+        refs = []
+        for name in part.get("images", []):
+            ref = self.file(name)
+            if not ref or not ref["exists"]:
+                return
+            refs.append({"src": ref["href"], "label": name, "copy": name})
+        self.job_ids.add(cid)
+        self.still_jobs.append(K.card(cid, title, settings="Google Flow · image", refs=refs,
+                                      prompt=part["prompt"], save_as=part["file"], tick=False,
+                                      notes=[part["check"]] if part.get("check") else part.get("checks")))
 
     def shot(self, shot, n):
         sid = shot.get("id")
@@ -175,8 +251,11 @@ class Book:
                 out["seconds"] = round((b - a) / self.fps, 2)
         for k_out, keys in (("action", ("action",)), ("line", ("line", "lyric")), ("why", ("why",)), ("edit", ("edit",)),
                             ("note", ("note",)), ("provenance", ("provenance",)), ("label", ("label",)),
-                            ("framing", ("framing",)), ("moves", ("moves",)), ("graphic", ("graphic", "graphics"))):
+                            ("framing", ("framing",)), ("moves", ("moves",)), ("graphic", ("graphic", "graphics")),
+                            ("place", ("place",))):
             v = next((shot[k] for k in keys if shot.get(k)), None)
+            if not v and isinstance(shot.get("panel"), dict):
+                v = shot["panel"].get(k_out)   # camera and place may sit on the panel
             if v:
                 out[k_out] = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
         if shot.get("faceCheck"):
@@ -189,10 +268,17 @@ class Book:
         figs = [f for f in (self.now_frame(shot), still, last) if f]
         if shot.get("frame"):
             figs.insert(0, self.file(shot["frame"], "Picked frame"))
+        pn = shot.get("panel") if isinstance(shot.get("panel"), dict) else {}
+        if pn.get("file"):
+            figs.insert(0, self.file(pn["file"], f"Panel: {pn.get('kind', '?')}"))
+        if self.storyboard:
+            self.errors += panel_problems(shot, self.path)
         out["figures"] = [f for f in figs if f]
         alts = []
         for name, alt in [(a.get("name", "Alternative"), a) for a in shot.get("alternatives", [])] + \
                          ([("Seedance", shot["seedance"])] if shot.get("seedance") else []):
+            if K.failed(alt):
+                continue
             rows = [[k, v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)] for k, v in alt.items()
                     if k not in ("prompt", "name", "route", "note")]
             alts.append({"name": name, "note": alt.get("note", ""), "rows": rows, "prompt": alt.get("prompt", ""), "route": bool(alt.get("route"))})
@@ -225,9 +311,22 @@ class Book:
                 f["note"] = u.get("note", "")
                 out["uploads"].append(f)
         out["state"], out["stateLabel"] = self.state(shot, still, last, take, video, alts)
-        if out["state"] in ("ready", "elsewhere") and not shot.get("status") and any(not u["exists"] for u in out["uploads"]):
-            out["state"], out["stateLabel"] = "still", "an upload is not made yet"
-        out["tick"] = bool(video or alts)
+        required = out["uploads"] + [still, last, out.get("audio")]
+        if video:
+            required.extend(out["video"].get(k) for k in ("first", "last"))
+        missing = [f["name"] for f in required if f and not f["exists"]]
+        if out["state"] in ("ready", "elsewhere") and missing:
+            out["state"], out["stateLabel"] = "still", "missing " + ", ".join(missing)
+        if out["state"] == "ready" and not (video and video.get("prompt") and video.get("saveAs")):
+            out["state"], out["stateLabel"] = "still", "video prompt or save name"
+        if out["state"] in ("ready", "elsewhere") and (shot.get("wait") or shot.get("stale")):
+            out["state"], out["stateLabel"] = "still", "updated inputs or prompt"
+        if out["state"] == "still" and not (shot.get("wait") or shot.get("stale")):
+            if still and not still["exists"]:
+                self.image_job(f"{sid}-first", "First frame", still_part)
+            elif last and not last["exists"]:
+                self.image_job(f"{sid}-last", "Last frame", last_part)
+        out["tick"] = out["state"] in ("ready", "elsewhere") and bool(video or alts)
         cost = shot.get("cost", (video or {}).get("seconds"))
         if isinstance(cost, (int, float)):
             out["cost"] = cost
@@ -235,6 +334,8 @@ class Book:
 
     def reference(self, group, item, n):
         f = self.file(item.get("file"))
+        if f and not f["exists"]:
+            self.image_job(f"{group}-{item.get('id', n)}", item.get("name") or item.get("title", ""), item)
         return {"group": group, "id": str(item.get("id", n)), "name": item.get("name") or item.get("title") or str(item.get("id", n)),
                 "state": "take" if f and f["exists"] else "still", "stateLabel": "made" if f and f["exists"] else "to make",
                 "use": item.get("use", ""), "figure": f, "attach": list(item.get("images", [])), "prompt": item.get("prompt", ""),
@@ -245,7 +346,8 @@ class Book:
         d = self.data
         if not isinstance(d.get("shots"), list):
             self.errors.append('no "shots" list')
-        shots = [self.shot(s, n) for n, s in enumerate(d.get("shots") or [])]
+        shots = [self.shot(s, n) for n, s in enumerate(d.get("shots") or [])
+                 if not any(K.failed(x) for x in (s, s.get("video"), s.get("veo"), s.get("still"), s.get("lastFrame")))]
         seen = {}
         for s in shots:
             key = (s["id"])
@@ -260,18 +362,22 @@ class Book:
                 prev = s
         refs = []
         for g in REF_GROUPS:
-            refs += [self.reference(g, item, n) for n, item in enumerate(d.get(g) or [])]
-        refs += [self.reference(item.get("group", "references"), item, n) for n, item in enumerate(d.get("references") or [])]
+            refs += [self.reference(g, item, n) for n, item in enumerate(d.get(g) or []) if not K.failed(item)]
+        refs += [self.reference(item.get("group", "references"), item, n) for n, item in enumerate(d.get("references") or []) if not K.failed(item)]
         counts = {}
         for s in shots:
             counts[s["state"]] = counts.get(s["state"], 0) + 1
         title = d.get("title") or "Shot book"
         film = None
-        if d.get("film"):
+        if d.get("film") and not K.failed(d["film"]):
             fd = d["film"] if isinstance(d["film"], dict) else {"file": d["film"]}
             film = self.file(fd.get("file"))
+            if film and not film["exists"]:
+                self.errors.append("the named film is missing")
             if film and fd.get("captions"):
                 film["captions"] = self.file(fd["captions"])
+                if film["captions"] and not film["captions"]["exists"]:
+                    self.errors.append("the named caption file is missing")
         budget = d.get("budget")
         if budget and not isinstance(budget.get("total"), (int, float)):
             self.errors.append("budget.total must be a number")
@@ -286,7 +392,7 @@ class Book:
                 "latestRound": max([s["round"] for s in shots] or [1]), "rounds": sorted({s["round"] for s in shots}),
                 "counts": counts, "stateNames": STATES, "shots": shots, "references": refs}
         if stamp:
-            book["built"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+            book["built"] = K.stamp()
         return book
 
     private = None
@@ -334,7 +440,7 @@ def markdown(book):
             md.append(f"- **{f.get('caption', 'Picture')}** `{f['name']}`" + ("" if f["exists"] else " (not made yet)"))
         v = s.get("video")
         if v:
-            md += [f"- **Run** {v['settings']}" + (f", save as `{v['saveAs']}`" if v["saveAs"] else ""), "", "```text", v["prompt"], "```"]
+            md += [f"- **Run** {v['settings']}" + (f", ingested as `{v['saveAs']}` (keep the supplier's file name when saving)" if v["saveAs"] else ""), "", "```text", v["prompt"], "```"]
         for u in s["uploads"]:
             md.append(f"- **Upload** {u.get('caption') or u['name']}: `{u['name']}`" + ("" if u["exists"] else " (not made yet)")
                       + (f" · {u['note']}" if u.get("note") else ""))
@@ -376,7 +482,7 @@ def main():
     ap.add_argument("--storage-key", help="name under which the page keeps done ticks and notes in the browser "
                                           "(default: from the title; keep it the same between builds or ticks are lost)")
     ap.add_argument("--public", action="store_true", help="the page will leave this machine: treat private details "
-                                                          "(home paths, email addresses) as errors and leave out the build time")
+                                                          "(home paths, email addresses) as errors; the build time is printed and kept in <meta name=\"built\">")
     ap.add_argument("--forbid", action="append", default=[], metavar="WORD",
                     help="a word that must not appear anywhere in the data (a personal name, a workspace id, a machine "
                          "name); may be given several times; matched without regard to case")
@@ -403,10 +509,13 @@ def main():
             sys.exit(f"build_book: {template} has no {marker} marker")
 
     b = Book(data, root, out.parent, takes, a.fps)
+    b.storyboard = template.name == "board.html"
     b.private = []
     for word in a.forbid:
         PRIVATE.append((re.compile(re.escape(word), re.I), f"the forbidden word \"{word}\""))
-    book = b.build(dry=a.check, storage_key=a.storage_key, stamp=not a.public)
+    book = b.build(dry=a.check, storage_key=a.storage_key, stamp=True)   # public copies print it too (13 Dec 2026)
+    if K._PIC_BY_NUMBER.search(book["question"]):
+        b.errors.append("put choices beside the pictures with pagekit.choice or pagekit.pick")
     if a.public:
         b.errors += b.private
     else:
@@ -427,9 +536,35 @@ def main():
     if a.check:
         print(summary + " (checked, nothing written)")
         return
-    import html
-    payload = json.dumps(book, ensure_ascii=False).replace("</", "<\\/").replace("<!--", "\\u003c!--")
-    write(out, page.replace("<!--BOOK:TITLE-->", html.escape(book["title"])).replace("<!--BOOK:DATA-->", payload))
+    # Keep the planning list complete for the Markdown twin. Never embed blocked prompts in the page.
+    visible = dict(book)
+    later = []
+    # Only the generation book holds back what cannot run yet; a board or a notes review shows every shot
+    # (filtering there dropped every motion shot from board.html).
+    split = template.name not in ("board.html", "review.html")
+    for group in ("shots", "references"):
+        visible[group] = []
+        for item in book[group]:
+            if split and item["state"] == "still":
+                if not (group == "references" and f"{item.get('group')}-{item['id']}" in b.job_ids):   # already under "ready to make"
+                    later.append(item)
+            else:
+                visible[group].append(item)
+    visible["counts"] = {k: n for k, n in book["counts"].items() if k != "still"}
+    visible["rounds"] = sorted({s["round"] for s in visible["shots"]})
+    visible["latestRound"] = max(visible["rounds"], default=1)
+    payload = json.dumps(visible, ensure_ascii=False).replace("</", "<\\/").replace("<!--", "\\u003c!--")
+    page = page.replace("<!--BOOK:TITLE-->", html.escape(book["title"]))
+    styles = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", page, re.S | re.I))
+    body = re.search(r"<body[^>]*>(.*)</body>", page, re.S | re.I)
+    inner = body.group(1) if body else re.sub(r"<style[^>]*>.*?</style>", "", page, flags=re.S | re.I)
+    if "<!--BOOK:IMAGES-->" in inner:
+        images = K.section("Images ready to make", "".join(b.still_jobs)) if b.still_jobs else ""
+        inner = inner.replace("<!--BOOK:IMAGES-->", images)
+    inner = inner.replace("<!--BOOK:DATA-->", payload, 1)
+    inner += K.later(later, lambda item: [item["stateLabel"]], title=lambda item: "")
+    write(out, K.page(book["title"], inner, store=book["storageKey"], styles=styles, generated_by="build_book.py",
+                      public=a.public, built=book.get("built")))   # one stamp: the top line and the footer agree
     if a.text:
         write(Path(a.text).resolve(), markdown(book))
     print(summary + f" -> {a.out or out}")

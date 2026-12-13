@@ -29,7 +29,7 @@
   }
  ],
  "objects": [
-  {"id": "DESK", "tag": "DESK", "label": "desk, 140 x 70 cm", "kind": "desk", "pos": [2.5, 3.4, 0], "size": [1.4, 0.7, 0.74], "yaw": 180, "color": "wood", "book": "SET-N: desk against the north wall", "assumed": "front edge 0.25 m from the wall"},
+  {"id": "DESK", "tag": "DESK", "label": "desk, 140 x 70 cm", "kind": "desk", "pos": [2.5, 3.4, 0], "size": [1.4, 0.7, 0.74], "yaw": 180, "color": "wood", "book": "SET-N: desk against the north wall", "assumed": "back edge 0.25 m from the wall"},
   {"id": "CHAIR", "tag": "CH", "label": "desk chair", "kind": "chair", "pos": [2.5, 2.75, 0], "size": [0.5, 0.5, 0.9], "yaw": 0, "color": "graphite", "say": false},
   {"id": "LAMP", "kind": "light", "pos": [2.5, 2, 2.75], "size": [1.2, 0.3, 0.04], "plan": false, "say": false}
  ],
@@ -39,6 +39,6 @@
  "assumptions": [
   "Door 0.90 x 2.10 m, 0.60 m from the south-west corner: the book names one door, no size.",
   "Window sill 0.90 m, head 2.20 m.",
-  "Desk front edge 0.25 m from the north wall."
+  "Desk back edge 0.25 m from the north wall."
  ]
 }

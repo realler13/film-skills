@@ -1,5 +1,5 @@
 {
-  "note": "The Shorts of a release: the plan as data. Hand-kept at 14-shorts/shorts.json (project.json paths.shortsPlan); written by film-shorts only. Every frame number is a zero-based film frame, out exclusive. source (the director decides, per Short): film | generated | real. A film or generated Short plays one continuous stretch of the film's sound (its bed); segments cover the bed exactly. A real Short lists ranges of the director's own recording, in seconds, in its edit file (templates/real-short.json.tmpl). horizontal: true also makes a 16:9 version from the same data. status: plan | draft | built | delivered. Check with scripts/check_shorts_plan.py.",
+  "note": "The Shorts of a release: the plan as data. Hand-kept at 14-shorts/shorts.json (project.json paths.shortsPlan); written by film-shorts only. Bed, card and segment times are zero-based film frames, out exclusive. cover is output frame 0. source (the director decides, per Short): film | generated | real. A film or generated Short plays one continuous stretch of the film's sound (its bed); segments cover the bed exactly. A real Short lists ranges of the director's own recording, in seconds, in its edit file (templates/real-short.json.tmpl). horizontal: true also makes a 16:9 version from the same data. status: plan | draft | built | delivered. Check with scripts/check_shorts_plan.py. Add the film links per references/texts.md section 5 as they go live.",
   "film": {
     "title": "<Film Title>",
     "frames": 4599,
@@ -9,7 +9,7 @@
       "length": 48,
       "note": "where bar lines fall: film frame first + length x k"
     },
-    "fullVideo": "[LINK]"
+    "fullVideo": ""
   },
   "sting": {
     "frames": 78,
@@ -51,7 +51,7 @@
       "seconds": 31.25,
       "hook": "What the first second shows and why someone keeps watching.",
       "frame0": "The lead, on screen at frame 0.",
-      "cover": 100,
+      "cover": 0,
       "segments": [
         {
           "in": 4,
@@ -67,7 +67,7 @@
         }
       ],
       "title": "<under 100 characters>",
-      "description": "<two or three lines>\n\nFull film: [LINK]\n\n<credits and disclosure, short form>\n\n#tag #tag #tag",
+      "description": "<two or three lines>\n\n<credits and disclosure, short form>\n\nMade with our open film skills: https://github.com/realler13/film-skills\n\n#tag #tag #tag",
       "cards": [
         {
           "text": "Four agents, one login.",
@@ -76,12 +76,9 @@
           "note": "held max(1.5 s, 1 s + 1 s per 12 characters), inside one segment"
         }
       ],
-      "coverNote": "the best cover frame, as a film frame; written into the text file as a time. No cover image is made.",
       "x": {
         "post": "<the hook; the video is attached; no link>",
-        "replies": [
-          "Full film: [Film X post]\nYouTube: [LINK]"
-        ]
+        "replies": []
       }
     },
     {
@@ -98,34 +95,32 @@
       "end": "sting",
       "hook": "A moment the film only implies, made for this Short.",
       "frame0": "The lead, on screen at frame 0 (a still from film-stills, never a take's first two frames).",
-      "cover": 40,
+      "cover": 0,
       "shots": [
-        "S010",
-        "S020"
+        "SH02-010",
+        "SH02-020"
       ],
-      "shotsNote": "rows in the project's shot-inputs.json; their take objects (film-motion) carry approach, tries, seconds and the budget line; Claude writes every still and take prompt",
+      "shotsNote": "Only at the director’s request. Link shot-inputs.json take rows and budget. The director makes the stills from the prompt cards.",
       "segments": [
         {
           "in": 676,
           "out": 1012,
           "layout": "crop",
-          "note": "take S010, seven bars"
+          "note": "take SH02-010, seven bars"
         },
         {
           "in": 1012,
           "out": 1396,
           "layout": "crop",
-          "note": "take S020, eight bars"
+          "note": "take SH02-020, eight bars"
         }
       ],
       "title": "<under 100 characters>",
-      "description": "<two or three lines>\n\nFull film: [LINK]\n\n<credits and disclosure, short form>\n\n#tag #tag #tag",
+      "description": "<two or three lines>\n\n<credits and disclosure, short form>\n\nMade with our open film skills: https://github.com/realler13/film-skills\n\n#tag #tag #tag",
       "cards": [],
       "x": {
         "post": "<the hook; the video is attached; no link>",
-        "replies": [
-          "Full film: [Film X post]\nYouTube: [LINK]"
-        ]
+        "replies": []
       }
     },
     {
@@ -169,13 +164,12 @@
       "hook": "the line the director picked from the candidate list",
       "cover": 0,
       "title": "<under 100 characters>",
-      "description": "<two or three lines>\n\nFull film: [LINK]\n\n#tag #tag #tag",
+      "description": "<two or three lines>\n\nMade with our open film skills: https://github.com/realler13/film-skills\n\n#tag #tag #tag",
       "x": {
         "post": "<the hook; the video is attached; no link>",
-        "replies": [
-          "Full film: [Film X post]\nYouTube: [LINK]"
-        ]
-      }
+        "replies": []
+      },
+      "frame0": "The speaker is already visible."
     }
   ],
   "formats": {

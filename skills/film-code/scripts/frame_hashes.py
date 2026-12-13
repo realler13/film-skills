@@ -10,7 +10,8 @@ A code-made picture (Three.js, Blender, Remotion, HyperFrames) is a folder of nu
                                        10-code/<piece>/frames-vNN.sha256.json; for any other folder,
                                        DIR/frames.sha256.json.
   verify DIR MANIFEST                  re-hash the frames on disk against a saved manifest: damaged, missing
-                                       and extra frames. Use before reusing saved frames for a resume or an encode.
+                                       and extra frames all fail, as does an incomplete manifest.
+                                       Use before reusing saved frames for a resume or an encode.
   missing DIR --from N --to M          list frames of [N, M) that are missing or invalid (a resume list), as
                                        ranges, or one number per line with --list.
   compare A B                          compare two renders (each a folder or a manifest). Reports frames whose
@@ -122,7 +123,17 @@ def load(source, pattern, size):
             fail(f"cannot read manifest {p}: {e}")
         if not isinstance(data, dict) or data.get("algorithm") != "sha256" or not isinstance(data.get("frames"), dict):
             fail(f"{p} is not a frame manifest written by this tool")
-        return {k: v["sha256"] for k, v in data["frames"].items()}, dict(data.get("invalid", {}))
+        if data.get("count", len(data["frames"])) != len(data["frames"]):
+            fail(f"{p}: manifest count does not match its frame list")
+        if any(not isinstance(v, dict) or not isinstance(v.get("sha256"), str)
+               for v in data["frames"].values()) or not isinstance(data.get("invalid", {}), dict):
+            fail(f"{p}: malformed frame records")
+        invalid = dict(data.get("invalid", {}))
+        if size:   # a manifest records each frame's size: hold it to --size like a scanned folder
+            for k, v in data["frames"].items():
+                if (v.get("width"), v.get("height")) != tuple(size):
+                    invalid[k] = f"size {v.get('width')}x{v.get('height')}, expected {size[0]}x{size[1]}"
+        return {k: v["sha256"] for k, v in data["frames"].items() if k not in invalid}, invalid
     fail(f"no such folder or manifest: {source}")
 
 
@@ -199,7 +210,10 @@ def cmd_manifest(a):
 
 def cmd_verify(a):
     size = parse_size(a.size)
-    want, _ = load(a.manifest, a.pattern, size)
+    want, rejected = load(a.manifest, a.pattern, size)
+    if not want or rejected:
+        print(f"invalid reference: {len(want)} hashed frames, {len(rejected)} rejected")
+        return 1
     have, invalid = scan(a.dir, a.pattern, size)
     bad = 0
     for name in sorted(want):
@@ -220,7 +234,7 @@ def cmd_verify(a):
         print(f"extra: {name} (on disk, not in the manifest)")
     print(f"verify: {len(want) - bad} of {len(want)} frames match the manifest; "
           f"{len(extra)} extra and {len(stray)} invalid frames on disk outside it")
-    return 1 if bad or stray else 0
+    return 1 if bad or stray or extra else 0
 
 
 def cmd_missing(a):

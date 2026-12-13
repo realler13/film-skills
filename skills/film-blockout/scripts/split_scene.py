@@ -18,6 +18,7 @@ import json
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blockout_data as B  # noqa: E402
 
@@ -59,7 +60,7 @@ def main():
         if old not in sets:
             sets.insert(0, old)
         for k, v in sc.items():
-            if k in ("shots", "schema"):
+            if k in ("shots", "schema", "location"):   # --as names the location; the old name must not overwrite it
                 continue
             geo[k] = v
         geo["sets"] = sets

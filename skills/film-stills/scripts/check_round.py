@@ -3,13 +3,13 @@
 
 Walks one round folder (a sheet round, a fix round, a follow-up or a first-frame batch) and its picks file, and
 reports what a reviewer should never have to find by eye. In a film under the folder standard
-(film-project, references/layout.md) a round folder is 07-sheets/out (sheet rounds) or 08-frames/out/bNN (a batch of first frames),
+(film-project/references/layout.md) a round folder is 07-sheets/out (sheet rounds) or 08-frames/out/bNN (a batch of first frames),
 and the picks and jobs files are found from it: the stage's picks.json, and its tasks/jobs-<round>.json or
 tasks/jobs.json. Standard library only; reads files and writes nothing
 unless --out is given. Exit 0 when nothing is found, 1 on any finding, 2 on a usage error.
 
 Findings:
-  missing        a pick, a try or a job's attachment named in the round's data is not on disk
+  missing        a recorded file, attachment or required digest is missing, or a supplied log is empty
   changed        a file's SHA-256 differs from the hash recorded in the picks file, the jobs file or a review
                  (the file was rewritten after it was registered or reviewed)
   duplicate      two or more different files are byte-identical (film 7: every "-pick2" was a copy of its base,
@@ -50,7 +50,7 @@ IMAGE = {".png", ".jpg", ".jpeg", ".webp"}
 KEPT_DIRS = {"tries", "still-tries", "prior", "pre", "evidence"}
 STAGE = re.compile(r"^\d\d-[a-z0-9-]+$")
 HEX = re.compile(r"\b([0-9a-f]{8,64})(?:…|\.\.\.)?", re.I)
-TICKED = re.compile(r"`([^`\s]+\.(?:png|jpe?g|webp))`", re.I)
+TICKED = re.compile(r"`([^`]+\.(?:png|jpe?g|webp))`", re.I)
 
 
 def image_size(path):
@@ -123,11 +123,13 @@ class Resolver:
                 self.bases.append(b)
 
     def find(self, rel, extra=()):
+        if not isinstance(rel, str) or not rel:
+            return None
         p = Path(rel)
         if p.is_absolute():
-            return p if p.exists() else None
+            return p if p.is_file() else None
         for b in list(extra) + self.bases:
-            if (b / p).exists():
+            if (b / p).is_file():
                 return b / p
         return None
 
@@ -160,7 +162,7 @@ def review_hashes(path):
         return out
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         files = TICKED.findall(line)
-        hexes = [h for h in HEX.findall(line) if not h.isdigit()]
+        hexes = [h for h in HEX.findall(TICKED.sub("", line)) if not h.isdigit()]   # 20261212 is a date, not a hash
         if len(files) == 1 and len(hexes) == 1:
             out.append((files[0], hexes[0]))
     return out
@@ -199,6 +201,7 @@ def main():
     ap.add_argument("--root", help="the folder the picks file's paths are relative to (default: the film's root, then "
                     "several others)")
     ap.add_argument("--review", action="append", default=[], help="a review file recording hashes (repeatable)")
+    ap.add_argument("--only", metavar="PREFIX", help="check only picks whose id starts with PREFIX (a sheet group with its own --min)")
     ap.add_argument("--min", default="1280x720", help="size floor for picks, WxH (default 1280x720; 0x0 turns it off)")
     ap.add_argument("--max-scale", type=float, default=1.5, help="largest allowed enlargement of a source (default 1.5)")
     ap.add_argument("--allow-dup", action="append", default=[],
@@ -241,20 +244,35 @@ def main():
         if row not in findings:
             findings.append(row)
 
+    def allowed(pid, path):
+        return (pid in allow or Path(path).name in allow or Path(path).stem in allow
+                or any(path.endswith("/" + x.lstrip("/")) for x in allow))
+
     # 1. picks: present, unchanged, large enough, not blown up
-    pick_files = {}   # resolved path -> (id, role)
+    pick_files = {}   # resolved path -> pick id
     exempt_pairs = []  # sets of paths allowed to be identical (a pick and its own source try)
     picks = pick_entries(load_json(picks_path)) if picks_path else []
     if picks_path and not picks:
         add("missing", str(picks_path), "the picks file lists no entry with a \"file\"")
+    elif picks and a.only:
+        picks = [(pid, e) for pid, e in picks if str(pid).startswith(a.only)]
+        if not picks:
+            add("missing", str(picks_path), f"no pick id starts with --only {a.only!r}")
     for pid, e in picks:
         f = resolver.find(e["file"])
         if f is None:
             add("missing", pid, f"pick file {e['file']} is not on disk")
             continue
-        pick_files[str(f.resolve())] = (pid, "pick")
+        path = str(f.resolve())
+        previous = pick_files.get(path)
+        if previous and not (allowed(pid, path) or allowed(previous, path)):
+            add("duplicate", pid, f"same path as {previous}: {e['file']}")
+        if not previous or allowed(previous, path):
+            pick_files[path] = pid
         actual = sha256(f)
-        if e.get("sha256") and not same_hash(actual, e["sha256"]):
+        if not isinstance(e.get("sha256"), str) or not e["sha256"]:
+            add("missing", pid, f"no recorded hash for {e['file']}")
+        elif not same_hash(actual, e["sha256"]):
             add("changed", pid, f"{e['file']} is {actual[:12]}, the picks file recorded {e['sha256'][:12]}")
         size = image_size(f)
         if size is None:
@@ -271,7 +289,9 @@ def main():
                     add("missing", pid, f"try {name} is not on disk")
                     continue
                 group.add(str(t.resolve()))
-                if isinstance(rec, str) and not same_hash(sha256(t), rec):
+                if not isinstance(rec, str) or not rec:
+                    add("missing", pid, f"no recorded hash for try {name}")
+                elif not same_hash(sha256(t), rec):
                     add("changed", pid, f"try {name} is {sha256(t)[:12]}, the picks file recorded {rec[:12]}")
         src = e.get("source")
         src_path = resolver.find(src, extra) if isinstance(src, str) else None
@@ -297,20 +317,34 @@ def main():
                     add("blown-up", pid, f"{e['file']} is {size[0]}x{size[1]} from a {area[0]}x{area[1]} source: "
                         f"enlarged {scale:.2f}x, above {a.max_scale}x")
 
-    # 2. jobs: attachments present and unchanged since the job ran
+    # 2. completed jobs: check the delivered file as well as its inputs.
     if jobs_path:
         jobs = load_json(jobs_path)
-        jobs = jobs.get("jobs", []) if isinstance(jobs, dict) else jobs
-        for j in jobs if isinstance(jobs, list) else []:
-            jid = str(j.get("id", j.get("dest", "?")))
-            for ref in j.get("refs", []) or []:
-                if resolver.find(ref) is None:
-                    add("missing", jid, f"attachment {ref} is not on disk")
-            for ref, rec in (j.get("inputSha256") or {}).items():
-                r = resolver.find(ref)
-                if r is not None and isinstance(rec, str) and not same_hash(sha256(r), rec):
-                    add("changed", jid, f"attachment {ref} changed since the job ran ({sha256(r)[:12]} against "
-                        f"{rec[:12]}): the output was made from an older version")
+        jobs = jobs.get("jobs") if isinstance(jobs, dict) else jobs
+        if not isinstance(jobs, list) or not jobs:
+            add("missing", str(jobs_path), "no completed jobs")
+            jobs = []
+        for index, j in enumerate(jobs, 1):
+            if not isinstance(j, dict):
+                add("missing", str(jobs_path), f"invalid job at row {index}")
+                continue
+            jid = str(j.get("id", j.get("dest", index)))
+            refs, digests = j.get("refs", []), j.get("inputSha256", {})
+            if not isinstance(refs, list) or not all(isinstance(r, str) for r in refs) or not isinstance(digests, dict):
+                add("missing", jid, "expected refs list and inputSha256 map")
+                refs, digests = [], {}
+            records = [("output", j.get("dest"), j.get("sha256"))]
+            for ref in dict.fromkeys([*refs, *digests]):
+                records.append(("attachment", ref, digests.get(ref)))
+            for role, name, rec in records:
+                target = resolver.find(name)
+                if target is None:
+                    add("missing", jid, f"{role} {name} is not on disk")
+                elif not isinstance(rec, str) or not rec:
+                    add("missing", jid, f"no recorded hash for {role} {name}")
+                elif not same_hash(sha256(target), rec):
+                    add("changed", jid, f"{role} {name} changed since the job ran "
+                        f"({sha256(target)[:12]} against {rec[:12]})")
 
     # 3. reviews: every file reviewed is still the file that was reviewed
     for rv in a.review:
@@ -318,10 +352,15 @@ def main():
         if not rp.is_file():
             print(f"check_round: review file not found: {rp}", file=sys.stderr)
             return 2
-        for rel, rec in review_hashes(rp):
+        records = review_hashes(rp)
+        if not records:
+            add("missing", rp.name, "no review hashes found")
+        for rel, rec in records:
             f = resolver.find(rel, [rp.parent])
             if f is None:
                 add("missing", rel, f"named with a hash in {rp.name} but not on disk")
+            elif not isinstance(rec, str) or not rec:
+                add("missing", rel, f"no hash in {rp.name}")
             elif not same_hash(sha256(f), rec):
                 add("changed", rel, f"is {sha256(f)[:12]} now; {rp.name} reviewed {rec[:12]}")
 
@@ -335,16 +374,18 @@ def main():
     for digest, group in seen.items():
         if len(group) < 2:
             continue
+        group = [p for p in group if not allowed(pick_files.get(p), p)]
+        if len(group) < 2:
+            continue
         gs = set(group)
+        if a.only and not gs & set(pick_files):   # --only: judge duplicates of the selected picks only;
+            continue                               # the other picks' exemptions were not loaded
         if any(gs <= ex for ex in exempt_pairs):
             continue
         live = [p for p in group if not (KEPT_DIRS & set(Path(p).parts) or "-pre-" in Path(p).name)]
         if len(live) < 2 and not a.all_dup:
             continue
-        ids = {pick_files[p][0] for p in group if p in pick_files}
-        names = {Path(p).name for p in group} | {Path(p).stem for p in group}
-        if ids & allow or names & allow or any(p.endswith("/" + x.lstrip("/")) for p in group for x in allow):
-            continue
+        ids = {pick_files[p] for p in group if p in pick_files}
         shown = [str(Path(p).relative_to(Path.cwd())) if Path(p).is_relative_to(Path.cwd()) else p for p in group]
         add("duplicate", ", ".join(sorted(ids)) or Path(group[0]).name,
             f"byte-identical ({digest[:12]}): " + "; ".join(shown))

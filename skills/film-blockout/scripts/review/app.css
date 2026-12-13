@@ -73,6 +73,7 @@ h1, h2, h3 { margin: 0; }
   background: var(--surface); border-bottom: 1px solid var(--line); }
 .title { font-size: 15px; font-weight: 650; letter-spacing: 0.01em; white-space: nowrap; }
 .counts { margin: 0; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.built { margin: 0; color: var(--muted); font-size: 12px; white-space: nowrap; }
 .counts b { color: var(--ink); font-weight: 600; }
 .top-actions { margin-left: auto; display: flex; gap: 8px; }
 .drawer-only, .phone-only, .touch-only { display: none !important; }
@@ -319,6 +320,8 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 @media (max-width: 1279px) {
   .shell { grid-template-columns: minmax(0, 1fr); }
   .drawer-only { display: inline-flex !important; }
+  .title { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }   /* the bar keeps one line */
+  .built { font-size: 11px; flex: none; }
   #rail { position: fixed; z-index: 40; top: 52px; left: 0; bottom: 0; width: 300px; height: auto; transform: translateX(-102%); visibility: hidden; transition: transform 0.18s ease, visibility 0s linear 0.18s; box-shadow: 4px 0 16px rgba(0,0,0,0.18); }
   #rail.open { transform: none; visibility: visible; transition: transform 0.18s ease, visibility 0s; }
   .close-rail { display: inline-flex !important; }
@@ -327,7 +330,8 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 /* phone: below 900 px */
 @media (max-width: 899px) {
   body { padding-bottom: 72px; }
-  .top { gap: 8px; padding: 0 12px; height: 56px; }
+  .top { gap: 2px 8px; padding: 6px 12px 4px; height: auto; min-height: 56px; flex-wrap: wrap; }
+  .built { order: 10; flex-basis: 100%; font-size: 11px; }
   .title, .drawer-only { display: none !important; }
   .phone-only { display: inline-flex !important; }
   .picker { min-height: 44px; font-family: var(--mono); font-weight: 650; max-width: 52vw; overflow: hidden; }

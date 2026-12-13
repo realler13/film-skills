@@ -1,13 +1,11 @@
 # Naming and IDs
 
-Every id is stable: once a file, prompt or review names it, it is never renumbered or renamed. Film 7's rule, stated
-in its Codex note on a name change: no shot id or image file is ever renamed.
+Keep ids stable. When a display name changes, keep ids and filenames, rebuild display names and check the result.
 
 Every path on this page is in the folder standard `numbered-v1` (`layout.md`, sections 2 and 6). File and folder
 names are lower-case kebab with no spaces and no non-ASCII characters (`check_layout.py` fails them), except the
 upper-case names agents look for by name (README, AGENTS, CLAUDE, LAYOUT, HANDOFF, DECISIONS, MEDIA, SONG,
-SHOT-LIST, CAST-AND-PROPS, MODEL-BOOK, BIBLE, SPEC, PLAN, FORMATS, FINAL, PRODUCTION-JOURNAL, CODEX-TASK-*,
-FLOW-TASK, BOOK-REVIEW, SHEETS-*, FRAMES-*, TAKES-*, NOTES-*, CHECK-*, QC-*, FIX-LOG) and ids. Supplier downloads
+SHOT-LIST, SHOT-LIST-BRIEF, CAST-AND-PROPS, MODEL-BOOK, BIBLE, SPEC, PLAN, FORMATS, FINAL, PRODUCTION-JOURNAL, FLOW-TASK-*, BOOK-REVIEW, SHEETS-*, FRAMES-*, TAKES-*, NOTES-*, CHECK-*, QC-*, FIX-LOG) and ids. Supplier downloads
 keep the supplier's own name in `09-takes/<supplier>/out/raw/`.
 
 ## Shots
@@ -16,7 +14,8 @@ keep the supplier's own name in `09-takes/<supplier>/out/raw/`.
   per film.
 - A shot added later takes a free number between its neighbours (film 7's action pass added `H445`, `H513`,
   `H516`, `H593`, `H596`), so nothing moves. `check_shot_list.py` lists these as inserts.
-- A cut shot keeps its id in the history; its frames go to its neighbours. Do not reuse its number.
+- A cut shot keeps its id in the history; its frames go to its neighbours. Do not reuse its number. A clip split
+  in two takes a letter (`S120b`).
 
 ## Setups
 
@@ -48,20 +47,20 @@ sheet is 2 by 2 in reading order: North, East, South, West. Every prompt and rev
 ## Tries, picks and history
 
 Counters are two digits, zero-padded, and only go up: tries `-rNN`, takes `-tNN`, versions `-vNN`, batches `bNN`,
-rounds `regen-NN`. A pick is a row in the stage's `picks.json` (`PICKS.csv` for takes); a convenience name is a hard
+rounds `regen-NN`. Dates are `YYYYMMDD` in names and ISO inside documents. A pick is a row in the stage's `picks.json` (`PICKS.csv` for takes); a convenience name is a hard
 link a tool makes, never a copy and never a move.
 
 | What | Name |
 |---|---|
 | A sheet try | `07-sheets/out/tries/<id>-rNN.png` |
-| The picked sheet | `07-sheets/out/<group>/<id>.png` (hard link; groups cast, looks, props, sets, walls, measure) |
+| The picked sheet | `07-sheets/out/<group>/<id>.png` (hard link; groups cast, looks, props, sets; a measuring sheet sits in cast with `neverAttach`. See Set wall views for WebP) |
 | A replaced sheet | `07-sheets/out/prior/` keyed by its SHA-256 |
 | A first-frame try | `08-frames/out/bNN/tries/<ID>-start-rNN.png` (end frames `<ID>-end-rNN.png`) |
 | The current first frame | `08-frames/out/current/<ID>-start.png` (hard link to the pick) |
 | A replaced first frame | `08-frames/out/pre/<ID>-pre-<pass>.png` (`-pre-action`, `-pre-step3`) |
 | A take as downloaded | `09-takes/<supplier>/out/raw/<the supplier's file name>` |
 | A take by id | `09-takes/<supplier>/out/<ID>-tNN.mp4` (hard link made by the ingest tool; mapping in `09-takes/takes.json`) |
-| A cut | `11-cut/out/<slug>-rough-vNN.mp4`, `<slug>-cut-vNN.mp4`, `<slug>-base-vNN.mp4`; record `11-cut/cut-vNN.json` |
+| A cut | `11-cut/out/<slug>-rough-vNN.mp4`, `<slug>-cut-vNN.mp4`, `<slug>-base-vNN.mp4`, `<slug>-overlay-vNN.mov`, optional `-<size>` before the extension; every export has its JSON record (`11-cut/cut-vNN.json`) |
 | A master | `13-final/master/out/<slug>-4k-master-vNN.mov`, `<slug>-4k-upload-vNN.mp4` |
 | A Short | `14-shorts/out/<slug>-short-NN-<name>-9x16-vNN.mp4` |
 
@@ -72,24 +71,21 @@ and was not one. `attachments.py` refuses any `-pick2.` file.
 
 ## Reviews and prompts
 
-Reviews go in the `reviews/` folder of the stage they judge, Codex tasks in that stage's `tasks/`, prompts in its
+Reviews go in the `reviews/` folder of the stage they judge, Flow tasks in that stage's `tasks/`, prompts in its
 `prompts/`.
 
 | What | Name |
 |---|---|
-| Claude's review of the written book | `06-production/reviews/BOOK-REVIEW.md` |
-| Claude's sheet reviews | `07-sheets/reviews/SHEETS-rNN.md` (G5 looks for `SHEETS*.md`) |
-| Claude's first-frame checks | `08-frames/reviews/FRAMES-bNN.md` (G6 looks for `FRAMES*.md`) |
+| Lead review of the written book | `06-production/reviews/BOOK-REVIEW.md` |
+| Lead sheet reviews | `07-sheets/reviews/SHEETS-rNN.md` (G5 looks for `SHEETS*.md`) |
+| Lead first-frame checks | `08-frames/reviews/FRAMES-bNN.md` (G6 looks for `FRAMES*.md`) |
 | Fix rounds | `07-sheets/reviews/FIX-LOG.md`, `08-frames/reviews/FIX-LOG.md` |
 | Take reviews | `09-takes/reviews/TAKES-rNN.md` |
-| A Codex task | `07-sheets/tasks/CODEX-TASK-rNN.md`, `08-frames/tasks/CODEX-TASK-bNN.md`, `06-production/tasks/CODEX-TASK-<name>.md` |
+| A Flow task | `07-sheets/tasks/FLOW-TASK-rNN.md`, `08-frames/tasks/FLOW-TASK-bNN.md`, `06-production/tasks/FLOW-TASK-<name>.md` |
 | A sheet or still prompt | `07-sheets/prompts/<id>.md`, `08-frames/prompts/<ID>-start.md` ("Repair rNN" sections appended) |
 | A video prompt | `09-takes/<supplier>/prompts/<ID>.md` |
 | Crops behind a verdict | `07-sheets/out/crops-rNN/<group>_<item>_<detail>.jpg` (git-ignored) |
-| The director's notes on a cut | `12-notes/NOTES-vNN.md`; Claude's checks `12-notes/CHECK-vNN.md` |
-
-Film 7 named its folder `review-claude/` and its checks `<STAGE>-CHECK.md`; the standard puts each review in the
-judged stage's `reviews/`, where the gate checker finds it.
+| The director's notes on a cut | `12-notes/NOTES-vNN.md`; Lead checks `12-notes/CHECK-vNN.md` |
 
 ## Story names and prompt names
 

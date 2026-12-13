@@ -4,7 +4,7 @@
   python3 check_shorts_plan.py                                   the plan of the film in the current folder
   python3 check_shorts_plan.py 14-shorts/shorts.json             exit 1 on any failure
   python3 check_shorts_plan.py 14-shorts/shorts.json --strict    missing texts and placeholders fail too
-  python3 check_shorts_plan.py --root ~/films/new-film --min 28 --max 34
+  python3 check_shorts_plan.py --root . --min 28 --max 34
 
 Without a plan path it checks the plan named by project.json's "paths" map (key "shortsPlan") in --root (default
 the current folder), else the folder standard's 14-shorts/shorts.json (film-project, references/layout.md). A
@@ -18,7 +18,7 @@ Shorts with source "film" or "generated" fail when
   - bed + sting is outside --min..--max seconds;
   - segments do not cover the bed exactly, in order, without a gap;
   - a cut between segments is off a bar line (film.bars.first + length x k) and its segment has no "reason";
-  - a card is held under max(1.5 s, 1 s + 1 s per 12 characters), lies outside the bed, or crosses a cut;
+  - a card is held under max(1.5 s, 1 s + 1 s per 12 characters), lies outside the Short, or crosses a cut;
   - (generated only) "shots" is missing: the shot ids whose take rows (film-motion) make its picture.
 Shorts with source "real" skip the bar, bed and card-hold checks, and fail when
   - there are no ranges, or a range has in >= out (seconds of the recording; inline or in the file named by "edit");
@@ -27,19 +27,21 @@ Shorts with source "real" skip the bar, bed and card-hold checks, and fail when
   - the summed length is outside the range agreed for its format ("lengthRange" on the Short or its edit file,
     or plan.formats[format].lengthRange); a Short with no agreed range fails. Never trim a thought to fit:
     agree a new range with the director instead.
+YouTube and X limits checked 12 Dec 2026. The studio keeps titles below the platform limit.
 Every Short fails when
   - "source" is not one of the three, or "horizontal" is present and not true or false;
   - the title is 100 characters or more;
-  - an X post or reply is over 280 weighted characters (a link or a [placeholder] counts 23, others outside the
-    Latin ranges count 2);
-  - with --strict: a title, description or X post is missing, or a text still holds a placeholder
-    ([LINK], [... X post], "<...>", "coming to this channel").
+  - a different cover is assigned or a segment uses a non-filling layout;
+  - the X count estimate exceeds 280 (verify complex emoji and bare domains in the composer);
+  - with --strict: missing opening or copy, invalid description, absent credit, main post link,
+    thread hashtag or unresolved placeholder.
 Film ranges are zero-based film frames, out exclusive. Standard library only.
 """
 import argparse, json, os, re, sys, unicodedata
 
 LINK = re.compile(r"https?://\S+|\[[^\]\n]*\]")
 PLACEHOLDER = re.compile(r"\[[^\]\n]*\]|<[^>\n]+>|coming to this channel", re.I)
+CREDIT = "Made with our open film skills: https://github.com/realler13/film-skills"
 SOURCES = ("film", "generated", "real")
 
 
@@ -57,13 +59,23 @@ def check_film(s, film, sting, lo, hi, fail):
     fps = film["fps"]
     bars = film.get("bars") or {}
     b0, b1 = s["bed"]
-    frames = b1 - b0 + (sting if s.get("end") == "sting" else 0)
+    if not 0 <= b0 < b1 <= film.get("frames", b1):
+        fail("bed outside the film or empty")
+    if s.get("end") != "sting":
+        sting = 0
+    elif sting <= 0:
+        fail("missing sting length")
+    frames = b1 - b0 + sting
     secs = frames / fps
     if not lo <= secs <= hi:
         fail(f"{secs:.2f} s, outside {lo} to {hi} s")
     segs = s.get("segments") or []
+    if not segs:
+        fail("segments missing")
     at = b0
     for g in segs:
+        if g["out"] <= g["in"]:
+            fail("empty or reversed segment")
         if g["in"] != at:
             fail(f"segment at {g['in']} does not follow {at}")
         if g["in"] != b0 and bars and (g["in"] - bars["first"]) % bars["length"] and not g.get("reason"):
@@ -134,6 +146,9 @@ def check_real(s, plan, plan_dir, sting_secs, fail):
                 if max(zs) > pmax + 1e-9:
                     fail(f"range {n}: zoom {max(zs)} above punchInMax {pmax}")
     recs = get("recordings") or {}
+    for n, r in enumerate(ranges, 1):
+        if r.get("rec") not in recs:
+            fail(f"range {n}: unknown recording")
     if not recs or not all(str(r.get("consent") or "").strip() for r in recs.values()):
         fail("a recording without written consent (the director's own consented footage only)")
     rng = get("lengthRange") or ((plan.get("formats") or {}).get(get("format") or "", {}) or {}).get("lengthRange")
@@ -156,12 +171,17 @@ def check(plan, lo, hi, strict, plan_dir="."):
             fail(f"source '{src}' is not one of {', '.join(SOURCES)}")
         if "horizontal" in s and not isinstance(s["horizontal"], bool):
             fail("horizontal is not true or false")
+        if s.get("cover", 0) != 0 or s.get("poster") or s.get("thumbnail"):
+            fail("cover must be opening frame 0")
         try:
+            for segment in [s, *(s.get("segments") or [])]:
+                if segment.get("layout", "crop") not in ("crop", "stack", "full-height", "stacked", "boot"):
+                    fail("use a full-height crop or a stacked pair for 9:16")
             if src == "real":
                 check_real(s, plan, plan_dir, sting / film["fps"], fail)
             elif src in ("film", "generated"):
                 check_film(s, film, sting, lo, hi, fail)
-        except (KeyError, TypeError, ValueError) as e:   # a plan not in this template's shape
+        except (AttributeError, KeyError, TypeError, ValueError, ZeroDivisionError, IndexError) as e:   # a plan not in this template's shape
             fail(f"a field is missing or of the wrong type ({type(e).__name__}: {e}); see templates/shorts.json.tmpl")
         title, desc = s.get("title") or "", s.get("description") or ""
         if len(title) >= 100:
@@ -173,7 +193,17 @@ def check(plan, lo, hi, strict, plan_dir="."):
             if xlen(p) > 280:
                 fail(f"X post {i + 1} counts {xlen(p)}")
         if strict:
-            if not title or not desc or not posts:
+            if not str(s.get("frame0") or "").strip():
+                fail("describe the opening frame")
+            if not plan.get("older_film") and CREDIT not in desc.splitlines():   # older films keep their wording
+                fail("missing standalone film skills credit")
+            if len(desc) > 5000 or re.search(r"[<>]", title + desc):
+                fail("description over 5000 characters or angle brackets in YouTube copy")
+            if re.search(r"https?://|www\.", x.get("post") or "", re.I):
+                fail("link in the main X post")
+            if any(re.search(r"(?<!\w)#\w", p) for p in posts):
+                fail("hashtag in a Short's X thread")
+            if not title.strip() or not desc.strip() or not (x.get("post") or "").strip():
                 fail("a title, description or X post is missing")
             for name, text in [("title", title), ("description", desc)] + [(f"X post {i + 1}", p) for i, p in enumerate(posts)]:
                 m = PLACEHOLDER.search(text)

@@ -122,6 +122,8 @@ def black_stretches(path):
     out = subprocess.run(["ffmpeg", "-nostats", "-hide_banner", "-i", path, "-map", "0:v:0", "-vf",
                           "scale=480:-2,blackdetect=d=0.25:pix_th=0.10", "-an", "-f", "null", "-"],
                          capture_output=True, text=True)
+    if out.returncode:
+        sys.exit("check_master: black scan failed")
     return [(float(a), float(b)) for a, b in
             re.findall(r"black_start:\s*([\d.]+)\s+black_end:\s*([\d.]+)", out.stderr)]
 
@@ -279,7 +281,7 @@ def main():
     if a.json:
         rep = {"film": a.film, "kind": a.kind, "video": v, "audio": auds, "format": fmt, "ref": ref_info,
                "loudness": loud, "blackStretches": blacks, "results": results, "pass": ok}
-        tmp = a.json + ".tmp"
+        tmp = a.json + ".part"
         with open(tmp, "w") as fh:
             json.dump(rep, fh, indent=1)
         os.replace(tmp, a.json)

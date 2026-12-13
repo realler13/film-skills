@@ -102,7 +102,7 @@ def find_font(given):
         path = subprocess.run(["fc-match", "-f", "%{file}", "monospace"], capture_output=True, text=True).stdout.strip()
         if path and Path(path).is_file():
             return path
-    sys.exit("no font: pass --font /path/to/a/monospace.ttf")
+    sys.exit("no font: pass --font with a readable monospace font file")
 
 
 def main():

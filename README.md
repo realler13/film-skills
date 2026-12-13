@@ -24,8 +24,9 @@ mistake that taught it.
 | film 7 | (title when released) | the template film: the whole pre-production package (treatment, research, shot list, character, location and prop bibles, a model book, a take plan with a budget) written and reviewed before any take | in production |
 | film 8 | "We Need to Get Post-Quantum Now" | a song that did not hook, measured against film 2, rethought by a panel and given a cheap test (`film-hook`, added 4 Dec 2026) | https://youtu.be/k-sHJXL3m1k |
 
-Prices, model names, quotas and platform rules in the skills are dated November 2026. Re-check them before
-spending or publishing.
+Prices, model names, quotas and platform rules in the skills carry the date they were last checked, next to
+each fact ("checked 12 Dec 2026"; facts not re-checked in that pass keep their older month). They change
+often: re-check any of them before spending or publishing.
 
 New to skills? A skill is a folder of instructions, scripts and templates that Claude loads when a task calls for
 it. Anthropic's overview: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview. Using skills
@@ -55,7 +56,7 @@ any image or video credit is spent.
 | `film-graphics` | The motion pass after the rough cut, with Remotion: the spec, layers, tracking, screen fill-ins, CGI layers from code, bleep and bar, checks inside the build loop, overlay export. |
 | `film-text` | Put words on screen and in caption files: the lyric score before Suno, sung lyrics timed to the voice, reading floors, labels, the credits crawl, the caption track; owns the credits wording for the tools. |
 | `film-books` | Build the pages a director decides from: the shot list page, the production page, spaces, the model book, generate-now, the cut review page with frame, take, shot and iterations, a page check. |
-| `film-finish` | Finish a film once the cut is final: the lock and the final record, Topaz for generated picture and native renders for code, the frame check, the 4K master and upload file, the recipe and the production journal. |
+| `film-finish` | Finish a film once the cut is final: the lock and the final record, Topaz for generated picture and native renders for code, the frame check, the 4K master and upload file, the recipe, the production journal and the world book. |
 | `film-launch` | The 4K publication package and post nothing: the video platform pack with a checker, thumbnails from 4K frames, the X post, the long post with a PDF carousel, the film as Buffer drafts. |
 | `film-shorts` | Run the Shorts after the 4K master and post nothing: from the film, newly generated or the director's own footage (cuts on silences, punch-ins), two aspects, the plan as data, texts, schedule, drafts in a scheduling tool. |
 | `film-publish` | Build one release page per film from a data file: status, a timeline read from the posts calendar, one release a week, the finish and Buffer state, the upload settings as cards, a checklist that keeps its ticks. |
@@ -109,7 +110,7 @@ file at the root, each file in the folder of its stage, the folder's `README.md`
   10-code/        code-made pieces: specs, hash records, renders
   11-cut/         the edit as data, sound, the motion pass, cut renders
   12-notes/       the review loop: notes, responses, checks
-  13-final/       the lock: FINAL.md, master, recipe and journal, launch pack
+  13-final/       the lock: FINAL.md, master, recipe, journal and world book (06-production/world/), launch pack
   14-shorts/      the Shorts
   15-buffer/      scheduling drafts
   src/  public/  tools/  checkpoints/     machinery: code, static files, scripts, snapshots
@@ -137,6 +138,21 @@ git clone https://github.com/realler13/film-skills.git && cd film-skills
 Each installed folder carries a marker file, `.film-skills`. A later run replaces a folder that has the marker
 and refuses to touch a folder of the same name that does not (the script then exits 1 after doing the rest).
 New skills are picked up by the next Claude Code session. The installer needs only bash.
+
+## Install in other agents
+
+The skills are plain folders: a `SKILL.md` with the standard frontmatter (`name`, `description`), Markdown
+references, and scripts that run with `python3` or `bash`. Any agent that reads Agent Skills can use them.
+
+| Agent | Where it looks (checked 12 Dec 2026) | Install |
+|---|---|---|
+| Claude Code | `~/.claude/skills/<name>/`, or `<project>/.claude/skills/` | `./install.sh` |
+| Codex CLI | `~/.agents/skills/<name>/`, or `<repo>/.agents/skills/` (the older `~/.codex/skills/` still works) | `./install.sh --agents` |
+| Gemini CLI | `~/.gemini/skills/` or `~/.agents/skills/`, or `<workspace>/.gemini/skills/` (a workspace must be trusted) | `./install.sh --agents` |
+| Antigravity CLI (`agy`) | `~/.agents/skills/`, or `<workspace>/.agents/skills/` | `./install.sh --agents` |
+| Any other agent | point it at `AGENTS.md` in this repository, or at one skill's `SKILL.md` | none |
+
+`AGENTS.md` at the root tells an agent that opens this repository where the skills are and how to pick one.
 
 What the scripts inside the skills need, when you run them: `python3` (3.10 or later), `ffmpeg` and `ffprobe`
 for anything that touches video, `uv` for the scripts that declare their own Python packages, `node` for the

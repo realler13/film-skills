@@ -68,24 +68,14 @@ layout and paint · tools · people.
 
 ## Rendering
 
-- **GPU renders in bursts took the desktop down (after film 4, 2026-11-25).** Several agents at once were
-  rendering stills and short clips through headless Chromium on the machine's GPU (an Apple-silicon laptop running
-  Linux, the Asahi driver), dozens of renders a minute. The kernel log filled with GPU timeout lines, then
-  "Failed to invalidate GPU context", and the whole graphical session ended: every terminal, every agent and
-  every running workflow with it. Rules since:
-  - **`--gl=swangle` on every render and still** (Chromium's software renderer), unless a composition really needs
-    the GPU (WebGL, a heavy shader). `scripts/export-cut.sh` (`GL`) and `scripts/stills.mjs` (`--gl`) default to it.
-    Layers of text, boxes, SVG and video frames do not need the GPU; expect a software render to be slower and
-    budget for it instead of switching back.
-  - **`--gl=angle-egl` (the GPU) only for a one-off check**, one render, watched. Never in a batch, a loop or an
-    agent's brief.
-  - **Cap how many renders run at once**: one shared lock, two slots at most (the render-slot script in
-    `film-workflows`). Many stills go through one `stills.mjs` run (one browser), not one command per frame.
-  - **Watch the kernel log during any GPU render**: `journalctl -k -f | grep -i -E "gpu|timeout"`. At the first
-    burst of GPU timeout lines, kill the render jobs at once (`pkill -f "remotion (render|still)"`, then the
-    headless browsers they started, by process id: never the director's own browser). Once "Failed to invalidate GPU context" appears it is too late to save the session.
-  - A driver on another machine fails in its own words; the rule is the same wherever the desktop and the renders
-    share one GPU.
+- **GPU renders in bursts ended a desktop session on 25 Nov 2026.** The kernel logged GPU
+  timeouts followed by a context failure. The lead batches stills in one browser job under
+  `film-workflows` §7. `scripts/stills.mjs` and `scripts/export-cut.sh` default to software
+  `--gl=swangle`. Remotion supports that option and an explicit browser executable
+  (checked 12 Dec 2026). Set `CHROMIUM_PATH` to the lead's working Chromium when needed.
+  Reserve GPU work for a single watched test requiring it. On Linux, monitor
+  `journalctl -k -f | grep -i -E "gpu|timeout"`. At repeated timeouts stop only this job and
+  its identified child processes. Broad process matches can stop unrelated renders.
 - **Frames that differ between two runs (film 2).** Chromium's partial raster left a few antialiased edge pixels
   from an earlier paint. Render with the `disable-partial-raster` flag everywhere, previews included.
 - **Opaque and transparent frames in one sequence (film 1).** Remotion writes a fully opaque frame as RGB and the
@@ -93,10 +83,8 @@ layout and paint · tools · people.
   `-reinit_filter 0` on the inputs.
 - **Frame-number padding.** Remotion pads sequence file names to the width of the largest frame number: a range
   rendered alone has other names than the same frames in a full render. Rename to a fixed width.
-- **More tabs, slower render (film 2).** Tabs share one GPU process. For heavy frames use one tab per browser and
-  several browsers (two at most, each in a render slot, on the software renderer: see the first trap here).
-- **A filter over the whole frame** when only a small box needs it (film 2: four times the render time).
-- **Mixed package versions.** Every `@remotion/*` package must be the same exact version as `remotion`.
+- See `export.md` §6 for slow tabs and full-frame blur, and `architecture.md` §11 for mixed
+  package versions. Reproduce a suspect frame on the film's locked versions first.
 - **Two Node versions on the PATH (film 1).** A step that imports a `.ts` file needed the newer one and failed
   with `ERR_UNKNOWN_FILE_EXTENSION` under the older. Say which Node the tools need.
 - **Fallback fonts.** A frame captured before a font loads is set in another face. Hold the render until fonts are

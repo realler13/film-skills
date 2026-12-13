@@ -35,6 +35,10 @@ while [ $# -gt 0 ]; do
   shift
 done
 [ -f "$SRC" ] || { echo "build_carousel.sh: $SRC not found" >&2; exit 2; }
+grep -Eq '<meta name="built" content="[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} PT">' "$SRC" || {
+  echo "build_carousel.sh: set <meta name=\"built\"> in $SRC to the build time, YYYY-MM-DD HH:MM PT" >&2; exit 1; }
+grep -Eq 'class="built">built [0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} PT<' "$SRC" || {
+  echo "build_carousel.sh: set the printed stamp on the cover card in $SRC (class=\"built\") to the build time" >&2; exit 1; }
 BROWSER="${CHROMIUM:-}"
 if [ -z "$BROWSER" ]; then
   for c in chromium chromium-browser google-chrome google-chrome-stable; do

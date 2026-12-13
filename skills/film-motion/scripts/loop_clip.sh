@@ -14,7 +14,7 @@ than the clip by the dissolve: frames out = frames in - dissolve frames.
 
 Use it for a locked-off ambient take (water, clouds, lights, a screen saver): the camera
 must not move, and nothing should cross the frame during the dissolve, or it shows as a
-ghost. Silent output, x264 (default CRF 14). An existing OUT is refused. ffmpeg only.
+ghost. Silent output, x264 (default CRF 14). An existing OUT is refused. ffmpeg and ffprobe only.
 
 Example (from the film's root; the loop goes beside the take under a new name)
   loop_clip.sh 09-takes/flow/out/S012-t01.mp4 09-takes/flow/out/S012-loop-r01.mp4 --dissolve 0.5
@@ -46,7 +46,7 @@ N=$(awk -v d="$D" -v n="$NUM" -v m="$DEN" 'BEGIN{printf "%d", d*n/m+0.5}')
 LEN=$((COUNT - N))
 DUR=$(awk -v n="$N" -v a="$NUM" -v b="$DEN" 'BEGIN{printf "%.6f", n*b/a}')
 OFF=$(awk -v n="$((LEN - N))" -v a="$NUM" -v b="$DEN" 'BEGIN{printf "%.6f", n*b/a}')
-DIR=$(dirname -- "$OUT"); BASE=$(basename -- "$OUT")
+DIR=$(dirname -- "$OUT"); BASE=$(basename -- "$OUT"); mkdir -p -- "$DIR"
 PART="$DIR/.${BASE%.*}.part.${BASE##*.}"
 trap 'rm -f -- "$PART"' EXIT
 ffmpeg -nostdin -v error -y -i "$IN" -filter_complex \

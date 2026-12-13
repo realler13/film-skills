@@ -9,7 +9,7 @@ const HELP = `lyric_gate.mjs --cards CARDS.json --phrases PHRASES.json [--hooks 
 
 Layout (film-project, references/layout.md): cards, phrases, hooks and waivers (lyric-waivers.json) are in src/vfx/data/.
 
-Prints "lyrics N/N" and every miss. Exit status: 0 when every word passes, 1 on a miss or unsound data, 2 on bad
+Prints "lyrics N/N" and every miss. Exit status: 0 with no unwaived misses or problems, 1 on a miss or unsound data, 2 on bad
 arguments.
 
   --cards FILE        the word data: {"fps", "cards": [{"id", "in", "out", "rows": [[{"t", "in", "out"}]]}]},
@@ -23,12 +23,12 @@ arguments.
   --skip LIST         comma-separated card ids that are deliberately not on screen (an ad-lib the sheet leaves
                       out). Say why in the project's notes.
   --waivers FILE      reviewed exceptions: a JSON list of {"card", "word" (index in the card), "text", "why"}.
-                      A waiver clears one miss, only while its text still matches the word and its why is
+                      A waiver clears one timing miss, only while its text still matches the word and its why is
                       written. A waiver that clears nothing is reported, so the list cannot go stale.
   --verbose           also list every word that passes, with its sample frame and opacity
 
-The rule. A word sung over [in, out) is sampled at frame floor(in + clamp((out - in) / 2, 0.03 s, 0.12 s)): a
-little after its onset, never past its middle. It passes when a phrase that holds the word is on screen on that
+The rule. A word sung over [in, out) is sampled at frame floor(in + clamp((out - in) / 2, 0.03 s, 0.12 s)): with
+the two time limits converted to frames. The lower limit can pass the midpoint of a short word. It passes when a phrase that holds the word is on screen on that
 frame at --min-opacity or more, and the word itself has appeared (a word comes on at its own in, or with its
 phrase when the phrase waited for a cut).
 The cut exception: when a phrase waited for the picture's cut, a word that was already sounding is sampled on the
@@ -137,5 +137,5 @@ problems.filter((p) => p.startsWith('waiver')).forEach((p) => console.log('PROBL
 const passed = total - misses.length - waived.length;
 console.log(`lyrics ${passed}/${total}` + (waived.length ? `  (+ ${waived.length} waived)` : '') + (claimed ? `  (${claimed} of them on hook cards: claimed, not seen by this tool)` : '')
   + (skipped ? `  (${skipped} words on skipped cards not counted)` : ''));
-if (!misses.length && !problems.length) console.log('Presence and timing only. Legibility is proved on stills over the delivered picture.');
+if (!misses.length && !problems.length) console.log('Timing data only. Check hooks, wording and legibility on the delivered picture.');
 process.exit(misses.length || problems.length ? 1 : 0);

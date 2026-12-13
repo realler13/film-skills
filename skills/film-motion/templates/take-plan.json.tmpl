@@ -1,6 +1,6 @@
 [
   {
-    "_note": "Example rows of 06-production/shot-inputs.json, showing only the fields the take plan reads. film-project owns the rows (id, start, end), film-stills the still fields, film-motion the `take` object. This is not a second source: copy the `take` objects into the real rows. Delete every _note key. Paths are relative to the project root. One row per approach; see film-motion/references/take-plan.md for every field.",
+    "_note": "Example rows of 06-production/shot-inputs.json, showing only the fields the take plan reads. film-project owns the rows (id, start, end), film-stills the still fields, film-motion the `take` object. This is not a second source: copy the `take` objects into the real rows. Delete every _note key. Paths are relative to the project root. Fill each quote and ceiling. Zero with no date means unpriced. See film-motion/references/take-plan.md for every field.",
     "id": "S010",
     "start": 0,
     "end": 106,
@@ -19,7 +19,7 @@
     "end": 148,
     "take": {
       "supplier": "flow",
-      "model": "Omni Flash 1.2 (the name the picker shows on the day)",
+      "model": "<copy the current picker name>",
       "approach": "start-frame",
       "batch": 1,
       "inputs": {"still": "08-frames/out/current/S020-start.png"},
@@ -28,8 +28,8 @@
       "outputs": 1,
       "retries": 1,
       "secondsPerOutput": 4,
-      "rate": {"amount": 3, "per": "second", "unit": "credits", "read": "YYYY-MM-DD, from the picker"},
-      "ceiling": 24,
+      "rate": {"amount": 0, "per": "second", "unit": "credits", "read": ""},
+      "ceiling": 0,
       "handleSeconds": 1.0,
       "post": "Use the captured action."
     }
@@ -40,7 +40,7 @@
     "end": 242,
     "take": {
       "supplier": "flow",
-      "model": "Omni Flash 1.2",
+      "model": "<copy the current picker name>",
       "approach": "start-end",
       "batch": 1,
       "inputs": {"still": "08-frames/out/current/S030-start.png", "endStill": "08-frames/out/current/S030-end.png"},
@@ -49,8 +49,8 @@
       "outputs": 1,
       "retries": 1,
       "secondsPerOutput": 6,
-      "rate": {"amount": 3, "per": "second", "unit": "credits", "read": "YYYY-MM-DD, from the picker"},
-      "ceiling": 36,
+      "rate": {"amount": 0, "per": "second", "unit": "credits", "read": ""},
+      "ceiling": 0,
       "handleSeconds": 1.5,
       "post": "End-frame takes park: cut before the tail.",
       "_note": "Only when the end still is a one-change edit of the start still (film-stills)."
@@ -62,7 +62,8 @@
     "end": 337,
     "take": {
       "supplier": "seedance",
-      "model": "Seedance 2.5, reference mode",
+      "resolution": "720p",
+      "model": "<copy the current picker name>",
       "approach": "seedance-reference",
       "batch": 1,
       "inputs": {
@@ -75,7 +76,7 @@
       "outputs": 1,
       "retries": 1,
       "secondsPerOutput": 5,
-      "rate": {"amount": 0, "per": "second", "unit": "credits", "read": "fill from the provider's own quote on the day"},
+      "rate": {"amount": 0, "per": "second", "unit": "credits", "read": ""},
       "ceiling": 0,
       "handleSeconds": 1.0,
       "post": "Placed by the lips (film-takes).",
@@ -105,7 +106,7 @@
       "outputs": 0,
       "retries": 0,
       "inputs": {"still": "08-frames/out/current/S060-start.png"},
-      "render": {"engine": "film-motion/scripts/photo_move.sh push --frames 79", "frames": "79", "machine": "this machine"},
+      "render": {"engine": "bash scripts/photo_move.sh 08-frames/out/current/S060-start.png 10-code/out/moves/S060-push-v01.mp4 --move push --frames 79", "frames": "79", "machine": "this machine"},
       "post": "Push on the approved still; nothing is invented."
     }
   },
@@ -118,33 +119,32 @@
       "approach": "reuse",
       "outputs": 0,
       "retries": 0,
-      "reuse": {"from": "S020-take01", "window": "source seconds 2.0 to 4.0"},
+      "reuse": {"from": "S020-t01", "window": "source seconds 1.0 to 3.0"},
       "post": "The same picture twice: reuse the downloaded clip, never a second generation from one still."
     }
   },
   {
     "id": "S080",
+    "stillPlanned": false,
     "start": 620,
     "end": 671,
     "take": {
       "supplier": "flow",
-      "model": "Omni 1.2",
+      "model": "<copy the current picker name>",
       "approach": "elements",
       "batch": 2,
       "inputs": {
-        "still": "08-frames/out/current/S080-start.png",
         "references": ["07-sheets/out/props/P03.png"]
       },
-      "stillSha256": "sha256 of the still",
       "promptFile": "09-takes/flow/prompts/S080.md",
-      "outputs": 1,
+      "outputs": 2,
       "retries": 0,
       "secondsPerOutput": 4,
-      "rate": {"amount": 3, "per": "second", "unit": "credits", "read": "YYYY-MM-DD, from the picker"},
-      "ceiling": 12,
+      "rate": {"amount": 0, "per": "second", "unit": "credits", "read": ""},
+      "ceiling": 0,
       "handleSeconds": 1.0,
       "post": "Use the captured action.",
-      "_note": "Untested (Nov 2026): no project used Omni elements. One clip first; record the result in the take log."
+      "_note": "Ingredients only. Check camera direction against the layout when the take arrives."
     }
   }
 ]

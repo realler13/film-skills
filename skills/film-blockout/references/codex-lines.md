@@ -1,79 +1,52 @@
-# From an approved camera to the image prompt
+# From an approved camera to the still card
 
-How film 7 put blockouts into its round 2 first-frame prompt for Codex, and how `scripts/codex_lines.py`
-writes the same block per shot. The still prompt itself (look, light, hands, negative rules) stays with
-`film-stills`; this block is its geometry part.
+The name `scripts/codex_lines.py` is historical. The script produces text locally.
+For generation and repairs follow `film-director` section 4 and
+`film-stills/references/task-file.md`, “Resolve the inputs”.
 
 ## 1. Split the round by need
 
-- Part A: repairs that do not depend on geometry (a hand, a prop's colour) run at once.
-- Part B: every shot that depends on geometry waits, shot by shot, until the director has approved that camera on
-  the page and answered its question. Film 7: 33 shots in part A, 45 waiting in part B.
-- Claude tells Codex which cameras are approved (`check_cameras.py --ids <batch>` passes). If a camera changes,
-  the guide and the words change with it: regenerate the block, never edit it.
-- Where a block depends on a faulty wall sheet, fix and log the sheet first.
+Prepare colour or hand repairs to kept frames whose camera is already approved while waiting for
+geometry decisions. A
+faulty wall sheet must be repaired and logged before it can anchor any dependent shot.
+Run the batch gate in SKILL.md section 4 for every first frame, including replacements.
+
+Use `python3 scripts/codex_lines.py . S010 --draft` to inspect a held block. For
+runnable blocks use `--write` after approval, with shot ids, `--location L01` or
+`--approved`. The output is `08-frames/prompts/<ID>-blockout.md`. If a camera changes,
+regenerate the guide and its words. Hand edits can put the old camera back in the prompt.
 
 ## 2. The block per shot
 
-`python3 scripts/codex_lines.py S070 --write` writes `08-frames/prompts/S070-blockout.md`:
+1. Review the “Make after” dependency. For repeated camera numbers or `sameCameraAs`,
+   approve the master picture first. Film 7 reused one approved plate for three shots.
+   Keep poses and action specific to the new shot.
+2. For a new still composition, put the place sheet first. Use the wall the lens looks
+   toward (`wallViews` in the catalog, as in film-project, can override the path; the older `wallSheets` is still read), or the set sheet for a straight-down view.
+   For the normal guide order put the clean `<ID>-guide.png` second and
+   use the exact `GUIDE_SENTENCE` from `scripts/blockout_data.py`. A labelled card can
+   put labels in the picture. For review-only guides omit the file and its ordinal sentence.
+3. Check visible cast, separate looks and props against `film-project/scripts/attachments.py`.
+   The block lists candidates. Resolve missing, forbidden, replaced or duplicate sheets
+   in the catalog before publishing. Exclude measuring sheets and faulty earlier attempts.
+   Name a wrong wall explicitly if it caused a previous miss.
+4. Copy the computed camera and person lines from `layout.json`. Confirm picture sides
+   against [rules.md](rules.md) section 9 and check visibility in the render. The words
+   do not model occlusion. Old camera notes are omitted after a director move.
+5. Copy setup positions and any justified override. Reconcile the answer, question and
+   prompt. Give each hand an owner, picture side, palm or back, thumb side and grip.
+   Check the shot's requirements for mouths, lettering and displays. If a block contradicts the book or the
+   blockout, hold the shot and report the conflict before any still is made.
 
-1. **Make after:** the shot whose camera this one repeats (same numbers, or `sameCameraAs`), approved first.
-   Shared cameras are made in order, each after the one it repeats is approved (film 7: three shots repeated one
-   camera; three more were made from one approved plate; one was a byte copy of another).
-2. **Guide render:** `06-production/blockouts/out/<L##>/<ID>-guide.png`.
-3. **Attach, in order:** (1) the place sheet, the wall view the lens looks at, chosen from the camera bearing
-   (`07-sheets/out/walls/<SET>-<N|E|S|W>.webp`; a straight-down camera takes the set sheet); (2) the guide render,
-   with the fixed sentence; (3) the cast sheets of the people in frame; (4) the props of the shot row. Never the
-   card, a measuring sheet (`neverAttach`) or a faulty earlier try. Name the wrong wall view too when one caused the
-   fault ("do not attach <SET>-N").
-4. **Layout (paste into the prompt):** the camera line, one line per person, then the blockout notes, as computed.
-   Once the director's camera has replaced the blockout camera (`review.camera` is `"director"`), the notes are left
-   out: they describe the old camera and would contradict the camera line.
-5. **Props fixed for the setup:** each setup or shot override with its position in the location's frame. Film 7
-   wrote these once per set in a continuity section ("Keyboard: straight in front of the CRT (x 2.45, y 6.63),
-   square to the desk edge"; "her orange at x 3.24 y 4.55, whole until S490").
-6. **Open question and the director's answer.**
-7. **The occlusion warning and the REDO rule.**
+A camera above a monitor cannot see the desk directly below it. If the answer
+on S070 selects S070-ALT, withhold S070. Apply the chosen angle to the affected setup
+or retire the unused variant, rebuild and have the director confirm the resulting view.
+A `right` mark on the old view does not transfer.
 
-Then the shot's own repair or prompt text, written to agree with the guide: what is on picture left and right, each
-hand by owner, picture side, palm or back, thumb side and grip. If a block contradicts the book or the blockout,
-Codex holds the shot and says so.
+## 3. Video ingredients
 
-## 3. A worked block (film 7, shot H070, before approval)
-
-```text
-## H070
-
-Location L01 (Union workroom and west cradle bay), set WORK, setup SU04.
-
-Guide render: `06-production/blockouts/out/L01/H070-guide.png`
-
-Attach, in this order:
-1. 07-sheets/out/walls/WORK-S.webp  (the S wall view of WORK: the lens looks 175 degrees)
-2. `06-production/blockouts/out/L01/H070-guide.png`, with this sentence in the prompt: "The second image is the
-   camera and layout guide: copy its camera position, lens, horizon, wall positions, furniture and the place and
-   facing of every figure. Its grey shapes are stand-ins; take people, materials and light from the other images."
-3. <the scientist's cast sheet> (C02, cast)
-Never attach the card, a measuring sheet or a faulty earlier try.
-
-Layout (paste into the prompt):
-
-- Camera at x 2.45, y 7.06, height 1.60 m, looking 175 degrees (compass) and 22 degrees down; 16 mm on a 36 mm
-  wide frame (97 degrees across, 16:9).
-- scientist: sit, feet at x 3.00, y 6.00, facing 0 degrees, 1.2 m from camera, picture left, about 53 percent of
-  frame height; faces the camera; anatomical RIGHT on picture LEFT.
-- Camera on a bracket above the CRT against the whiteboard, 1.60 m, 16 mm, tilted 22 degrees down; ...
-
-Question on the card: The brief's 'CRT's own camera' sees the desk from directly above ... Pick one for the whole
-SU04 family.
-The director's answer: Use H070-ALT, the north-east corner.
-```
-
-That answer names another camera, so `apply_review.py` lists it under "needs a decision" and `codex_lines.py`
-refuses H070 until the chosen camera is approved: Claude copies H070-ALT's camera into the SU04 family (or retires
-H070), rebuilds, and the director confirms.
-
-## 4. The words, checked
-
-The side and hand lines are computed from geometry. Facing north with the camera to the east, the camera sees the
-person's right side, and the words say so. Copy them; do not rewrite them from the side rule (`rules.md` section 9).
+For `take.approach: "elements"` with no start, keep the blockout for comparison.
+Specify framing, movement and left and right in the card text. Omit the guide and its
+sentence from the video inputs. Compare each return with the plan and record any drift.
+See `film-motion/references/suppliers.md`, “Flow video”, and `film-takes` section 1.
+For an edit to a still use `film-stills/references/edits.md` section 1.

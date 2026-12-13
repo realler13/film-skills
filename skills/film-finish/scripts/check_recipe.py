@@ -197,12 +197,17 @@ def main():
         sys.exit(1)
 
     def text_checks(path):
+        built = re.search(r'<meta name="built" content="([^"]*)">', path.read_text(encoding="utf-8"))
+        if not built or not re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} PT", built.group(1)):
+            fail(path.name, "no build stamp <meta name=\"built\" content=\"YYYY-MM-DD HH:MM PT\"> (date and time)")
+        elif "built " + built.group(1) not in re.sub(r"<[^>]+>", " ", path.read_text(encoding="utf-8")):
+            fail(path.name, "the build stamp is not printed on the page ('built YYYY-MM-DD HH:MM PT' under the title)")
         in_prompt = False
         for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             for what, pat in TEXT_RULES:
                 m = pat.search(line)
                 if m:
-                    fail(f"{path.name}:{n}", f"{what}: {m.group(0)[:60]}")
+                    fail(f"{path.name}:{n}", what)
             # Prompts are quoted verbatim, so a marketing word inside a .prompt block is the prompt's, not the page's.
             prose, rest = "", line
             while rest:
@@ -226,12 +231,15 @@ def main():
     def image_checks(path, srcs):
         for src in srcs:
             if re.match(r"(?i)https?:|//", src):
-                fail(path.name, f"remote image {src[:80]}")
+                fail(path.name, "remote image")
                 continue
             if src.lower().startswith("data:"):
                 fail(path.name, "data: image (use a JPEG file in img/)")
                 continue
             f = (path.parent / src.split("#")[0].split("?")[0]).resolve()
+            if not f.is_relative_to((d / "img").resolve()) or Path(src).is_absolute():
+                fail(path.name, "image outside the recipe img folder or absolute path")
+                continue
             if not f.is_file():
                 fail(path.name, f"image not found: {src}")
                 continue
@@ -262,7 +270,7 @@ def main():
             e = next((i for i, h in enumerate(heads) if h.startswith("edit and graphics")), None)
             if v is not None and e is not None and e - v == 2:
                 idx = v + 1
-                warn(recipe.name, f"section 6 is '{re.sub(r'^\d+\s*', '', rp.sections[idx][0])}', not Lip sync or The code build: fine only "
+                warn(recipe.name, f"section 6 is '{heads[idx]}', not Lip sync or The code build: fine only "
                                   "when the film has neither")
         if idx is None:
             fail(recipe.name, f"no section '{' / '.join(alts)}'")
@@ -330,7 +338,7 @@ def main():
         print("FAIL", f)
     print("PASS" if not fails else f"FAIL ({len(fails)})")
     if a.json:
-        tmp = a.json + ".tmp"
+        tmp = a.json + ".part"
         with open(tmp, "w") as fh:
             json.dump({"slug": slug, "fails": fails, "warnings": warns, "pass": not fails}, fh, indent=1)
         os.replace(tmp, a.json)

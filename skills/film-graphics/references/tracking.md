@@ -17,24 +17,13 @@ A track is never typed or edited by hand (except to delete it). Layers read it; 
 
 ## 2. The base frames
 
-Track on the **delivered picture**, not on a plate or a raw take: the base film may be reframed or shifted
-relative to its plates.
-
-```bash
-mkdir -p 11-cut/out/base-v01-frames     # git-ignored; film 1: about 500 MB for 5,847 frames at 1280x720
-ffmpeg -i 11-cut/out/my-film-base-v01.mp4 -start_number 0 -fps_mode passthrough -q:v 3 11-cut/out/base-v01-frames/f%05d.jpg
-export BASE_FRAMES=11-cut/out/base-v01-frames
-```
-
-Make the folder again whenever the edit changes (`film-conform`'s `base_frames.sh` writes the same names, counts
-the files against the film and records the film's hash beside them). `scripts/sheet.sh A B STEP
-OUT.jpg` reads a shot; `scripts/grid.sh F OUT.jpg [X Y W H ...]` draws one frame with a labelled pixel grid and
-any boxes you give it, which is how key boxes are read and checked before tracking.
+Follow `preview.md` §§1-2 and 5 for the delivered frames, sheet and pixel grid. A raw
+take can lack the base film’s crop or shift. Draw the key boxes on the grid before tracking.
 
 ## 3. The box tracker
 
 ```
-uv run --script scripts/track.py ID --frames DIR --in F0 --out F1 --key F:x,y,w,h [--key ...]
+python3 "$GRAPHICS/scripts/track.py" ID --frames DIR --in F0 --out F1 --key F:x,y,w,h [--key ...]
     [--mode flow|lerp] [--smooth 7] [--repeat-threshold 1.0] [--colour vivid|mean]
     [--event NAME=F[,F...]] [--note TEXT] [--outdir DIR] [--debug DIR]
 ```

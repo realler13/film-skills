@@ -7,7 +7,7 @@ usage() {
 Usage:
   scratch_init.sh PROJECT [--base DIR] [--subdirs "a b c"] [--link OLDPATH] [--allow-ram]
 
-Creates DIR/PROJECT-scratch (DIR defaults to ${XDG_CACHE_HOME:-~/.cache}) with the
+Creates DIR/PROJECT-scratch (DIR defaults to the user cache) with the
 sub-folders agents are usually told to write into, and prints the path on stdout
 (everything else goes to stderr, so SCRATCH=$(scratch_init.sh myfilm) works).
 
@@ -16,7 +16,7 @@ in memory counts against the machine's memory and is lost on reboot. Film 2 lost
 session that way (8 GB of scratch in memory beside one 25 GB job).
 
 Options:
-  --base DIR        parent folder (default ${XDG_CACHE_HOME:-~/.cache})
+  --base DIR        parent folder (default the user cache)
   --subdirs "..."   space-separated sub-folders (default "tools mcp sheets frames review build")
   --link OLDPATH    make OLDPATH a symlink to the new folder, when OLDPATH does not exist
                     yet (use it to keep an old scratch path working after a move)
@@ -26,7 +26,7 @@ Options:
 Safe to run again: existing folders and files are left alone.
 
 Example:
-  SCRATCH=$(scratch_init.sh myfilm)      # ~/.cache/myfilm-scratch
+  SCRATCH=$(bash scripts/scratch_init.sh myfilm)
 USAGE
 }
 

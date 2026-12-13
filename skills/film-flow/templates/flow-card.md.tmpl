@@ -1,78 +1,81 @@
-# Template: one Flow card
+# Flow video card
 
-`scripts/make_flow_cards.py` writes one card like this per clip into the take book
-`09-takes/flow/prompts/FLOW-PROMPTS.md`, from the `take` object of the shot's row in
-`06-production/shot-inputs.json`. Write a card by hand only for a one-off clip outside the
-plan, and then add the row to the plan afterwards so the next build carries it. Fill the brackets; delete lines
-that do not apply. No em-dashes, no names of people in the prompt.
+In the film's `06-production/shot-inputs.json` use the fields in `film-motion/references/take-plan.md`.
+Add `useFrom`, `continuity` and `checks` to the take. Even for a one-off shot put the row in the plan.
+Run `scripts/make_flow_cards.py` as in `film-flow` section 3. Edit the source data when the card changes.
 
-```markdown
-## [SHOT-ID] · [place or title]
+## Example ingredient row
 
-[First frame](../../../08-frames/out/current/[SHOT-ID]-start.png) · Master [HH:MM:SS:FF], frames [IN] to [OUT-1] · [EDIT] seconds in the edit.
-
-One [N]-second output, up to [M] total. Ceiling [X] credits.
-
-- Settings: Frames to Video · [model as the picker shows it, e.g. Omni Flash 1.2] · 720p · 16:9 · [4|6|8] s · start frame only, no last frame · sound off where offered
-- End frame: `[path]` (an edit of this clip's own start frame: one change)            <- start-end only
-- Elements, in this order: `[place]`, `[character sheet]`, `[look sheet]`, `[prop]`      <- elements only (untested)
-- Start frame SHA-256: `[first 16 hex]`; the prompt was written from this file
-- Downloads: save into `09-takes/flow/out/raw/` under Flow's own names; ingest links them as `[SHOT-ID]-t[NN].mp4`; log every take in `09-takes/log.md`
-- What the cut uses: [which seconds of the take, and why; never the first two frames]
-- Continuity: `[ID]`, `[ID]`
-- Lint: [NNN] words, ok
-
-> [The prompt, 60 to 140 words, written by Claude after looking at the start frame at full size.]
-
-In post: [what code adds: the screen insert, the label, the cursor; or "Use the captured action."]
-
-Check each take:
-
-- [ ] The action lands inside the first [EDIT] seconds, then the picture holds.
-- [ ] The face and the marks stay as in the start frame (sides named in viewer terms).
-- [ ] Every screen stays blank edge to edge; four corners trackable.
-- [ ] No new people, no second prop, no text, captions or logos.
-```
-
-Budget line variants the builder writes:
-
-- `Local edit. Zero paid tries or generated seconds.` (a still with a code move, a black frame, a plate)
-- `Reuse of [clip]. Zero paid tries.` (a clip already generated is used again; nothing is generated twice from one still)
-- `Code. Zero credits. Render: [engine, frames, machine].` (film-code)
-
-A row that pays nothing may still carry a contingency prompt; the card prints it as "Contingency prompt, outside
-the budget".
-
-## An example `take` object (the schema is film-motion's; this shows the fields this skill reads)
+The quoted model and rate illustrate the [dated example](../references/flow-facts.md#credits)
+(checked 12 Dec 2026). Replace them with the day's picker reading before use. The matching prompt
+is in [the card guide](../references/card-guide.md#5-example).
 
 ```json
 {
   "id": "H020",
   "start": 106,
   "end": 148,
-  "title": "Server interior",
+  "title": "Curb, evening",
+  "stillPlanned": false,
   "take": {
     "supplier": "flow",
     "model": "Omni Flash 1.2",
-    "approach": "start-frame",
+    "resolution": "720p",
+    "approach": "elements",
     "batch": 1,
-    "inputs": {"still": "08-frames/out/current/H020-start.png"},
-    "stillSha256": "<sha256 of 08-frames/out/current/H020-start.png when the prompt was written>",
+    "inputs": {"references": [
+      "07-sheets/out/walls/CURB-N.webp",
+      "07-sheets/out/cast/coat.png",
+      "07-sheets/out/cast/apron.png",
+      "07-sheets/out/props/bowl.png",
+      "07-sheets/out/props/sticks.png"
+    ]},
     "promptFile": "09-takes/flow/prompts/H020.md",
     "secondsPerOutput": 4,
-    "outputs": 1,
+    "outputs": 2,
     "retries": 0,
-    "rate": {"amount": 3, "per": "second", "unit": "credits", "read": "2026-11-30, from the picker"},
-    "ceiling": 12,
+    "rate": {"amount": 3, "per": "second", "unit": "credits", "read": "Google Flow rate table, checked 12 Dec 2026"},
+    "ceiling": 24,
     "handleSeconds": 2,
-    "useFrom": "From frame 3 for 1.40 s; the riff returns at film frame 148.",
+    "useFrom": "Choose 1.40 s at 1x around the lift. Check the hold.",
     "post": "Use the captured action.",
-    "continuity": ["C01", "SERVER"],
-    "checks": ["Her eyes open once, inside the first 1.4 s, then hold.", "The racks stay soft blocks; no screen shows anything."]
+    "continuity": ["COAT", "APRON"],
+    "checks": ["Two adults in the approved seats.", "Two rigid sticks throughout.", "No internal cuts or black edges."]
   }
 }
 ```
 
-`useFrom`, `continuity` and `checks` are this skill's card fields, added to film-motion's `take` object; the other
-names are film-motion's (`film-motion/references/take-plan.md`). Paths inside the plan are relative to the film
-root, as the folder standard requires (film-project/references/layout.md).
+## Frame variant
+
+Use the same timing and pricing fields with these changes. Remove `stillPlanned: false`.
+Record the actual review on the shot. Replace the hash with the full digest of the approved file.
+Change the check list, attachments, prompt and cost together.
+
+```json
+{
+  "approach": "start-frame",
+  "inputs": {"still": "08-frames/out/current/H020-start.png"},
+  "stillSha256": "<sha256 at review>",
+  "stillVerdict": "GO",
+  "outputs": 1,
+  "retries": 1,
+  "ceiling": 24
+}
+```
+
+## What to inspect in the book
+
+```text
+[ID] · [place and medium] · [timecode and exclusive cut range]
+[output count] × [seconds] · [quoted credits] · [ceiling with retries]
+Flow · video · [picker name] · [mode] · [resolution] · [aspect] · [duration] · [audio choice]
+Attach [paths and roles in order OR start with hash and optional end]
+Keep supplier filenames in 09-takes/flow/out/raw/. Log each result in 09-takes/log.md.
+Internal names [ID]-tNN.mp4 · [usable window] · [continuity IDs] · [word count and lint]
+> [exact prompt]
+Post [capture or named insert]
+Check [timing, count, face and marks, screens, contact and any failure from the last take]
+```
+
+Zero-output rows stay in the book with their local edit, reuse window or render line.
+A contingency prompt on one of those rows stays outside the budget.

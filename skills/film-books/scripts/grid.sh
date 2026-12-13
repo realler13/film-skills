@@ -17,12 +17,12 @@
 # coordinates (x across the top, y down the left side).
 #
 # Examples
-#   BASE_FRAMES=11-cut/out/frames-v4 grid.sh 660 11-cut/out/sheets/f660-grid.jpg
-#   BASE_FRAMES=11-cut/out/frames-v4 grid.sh 660 11-cut/out/sheets/f660-box.jpg 412 188 96 120
+#   BASE_FRAMES=$scratch/base-frames-v04 grid.sh 660 11-cut/out/sheets/f660-grid.jpg
+#   BASE_FRAMES=$scratch/base-frames-v04 grid.sh 660 11-cut/out/sheets/f660-box.jpg 412 188 96 120
 #   GRID=100 grid.sh 08-frames/out/current/S012-start.png 08-frames/out/grids/S012-grid.jpg
 #
-# Paths follow the film folder standard (film-project, references/layout.md), run from the film root: base frames
-# and sheets are git-ignored media in the stage's out/ folder.
+# Run from the film root. Base frames come from film-conform/scripts/base_frames.sh in scratch outside the
+# project; sheets are git-ignored media in the stage's out/ folder.
 #
 # Needs ffmpeg and ffprobe. Adapted from the grid tool of a music-video graphics pass.
 set -euo pipefail

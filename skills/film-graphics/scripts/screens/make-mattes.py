@@ -1,4 +1,4 @@
-#!/usr/bin/env -S uv run --script
+#!/usr/bin/env python3
 # /// script
 # requires-python = "==3.12.*"
 # dependencies = ["torch==2.5.1", "torchvision==0.20.1", "transformers==4.46.3", "timm==1.0.11", "kornia==0.7.4",
@@ -6,19 +6,19 @@
 # ///
 """Foreground mattes for the screens pass: everything in front of the television sets, per take frame.
 
-    uv run --script make-mattes.py --project FILM               every take segment of the cut that has a screens moment
-    uv run --script make-mattes.py --project FILM --only 11.4 18.83
+    python3 make-mattes.py --project FILM               every take segment of the cut that has a screens moment
+    python3 make-mattes.py --project FILM --only 11.4 18.83
                                                               only the segments that start at these song seconds
-    uv run --script make-mattes.py --project FILM --take 09-takes/out/S12-take1.mp4 --frames 0 43
+    python3 make-mattes.py --project FILM --take 09-takes/flow/out/S12-t01.mp4 --frames 0 43
                                                               one take file (relative to the project), these frames
-    uv run --script make-mattes.py --segments --only 24.4 --part 0/2 --threads 5
+    python3 make-mattes.py --segments --only 24.4 --part 0/2 --threads 5
                                                               a segment with no moment yet; half of its frames
-    uv run --script make-mattes.py --model general ...        another model (see MODELS); each has its own folder
+    python3 make-mattes.py --model general ...        another model (see MODELS); each has its own folder
 
 Project options (--project, --edit, --screens, --cache, --fps, --size, or SCREENS_* variables) are read by
 screenkit.py beside this file; the defaults follow the numbered layout (11-cut/...).
 
-The model is BiRefNet (ZhengPeng7, MIT licence), run on the CPU with PyTorch: a prompt-free matting network that
+The model is BiRefNet (ZhengPeng7, MIT licence, checked 12 Dec 2026), run on the CPU with PyTorch: a prompt-free matting network that
 keeps hair strands. One frame at a time, the whole 1280x720 frame resized to the model's square, the alpha resized
 back. Which variant a moment uses is said in the screens plan ("matte": {"model": ...}); the default
 is "lite". A frame already in the cache is not computed again.
@@ -29,8 +29,8 @@ matted once. comp-screens.py reads it and adds the drawn mattes of the plan on t
 
 Heavy: run it capped and under the render lock,
 
-    systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0 nice -n 10 \\
-      flock <the render lock of film-workflows> uv run --script make-mattes.py ...
+    bash "$SKILLS/film-workflows/scripts/render_slot.sh" --mem 8G -- python3 make-mattes.py ...
+    (render_slot.sh already caps memory and nices the command)
 
 No GPU is used (CUDA is hidden before torch loads). Times on the CPU (film 4, 1280x720, 8 threads): lite about
 6.5 s a frame; general and portrait about 17 to 18 s. The first run downloads the model weights from Hugging Face
@@ -43,6 +43,7 @@ import json
 import os
 import subprocess
 import sys
+sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 import time
 from pathlib import Path
 
@@ -128,13 +129,16 @@ def jobs_from_edit(only, every=False):
     for seg in edit["segments"]:
         src = seg["source"]
         moment = moments.get(round(seg["in"], 2))
-        if src["kind"] != "take" or (moment is None and not every):
+        if src["kind"] not in ("take", "freeze") or (moment is None and not every):   # a freeze holds one take frame
             continue
         if only and not any(abs(seg["in"] - t) < 1e-6 for t in only):
             continue
-        n = frame(seg["out"]) - frame(seg["in"])
-        first, speed = frame(src["in"]), src.get("speed", 1.0)
-        wanted = sorted({first + int(speed * i + 1e-6) for i in range(n)})
+        if src["kind"] == "freeze":
+            wanted = [frame(src["at"])]
+        else:
+            n = frame(seg["out"]) - frame(seg["in"])
+            first, speed = frame(src["in"]), src.get("speed", 1.0)
+            wanted = sorted({first + int(speed * i + 1e-6) for i in range(n)})
         out.append((src, wanted, ((moment or {}).get("matte") or {}).get("model")))
     return out
 

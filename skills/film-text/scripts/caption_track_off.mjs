@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// caption_track_off.mjs: mark the caption track inside an MP4 or MOV as off by default, in place. The track stays
-// in the file and in every player's subtitle menu; it just stops being drawn unless the viewer asks for it.
+// caption_track_off.mjs: mark the caption track inside an MP4 or MOV as off by default, in place. Test playback
+// in a player that exposes the track.
 // Generalised from the tools of two music videos: the one-byte change is from "Arch, by the Way" (film 1 in this
 // skill's notes), the --top option from "Please Approve" (film 2). No dependencies beyond Node 18 or newer.
 
@@ -15,14 +15,14 @@ before it is renamed into place.
                   height down (film 2 used 8), and give the text track the picture's size. For films with lower
                   thirds or fine print at the foot. Players are free to ignore it.
 
-Why this exists. ffmpeg's MP4 muxer sets the "enabled" bit on the first subtitle track whatever -disposition
-says, and players read that bit as "show by default" (seen in mpv). The captions are then drawn over the film's
+In November 2026 FFmpeg n9.1 left the first subtitle track enabled despite -disposition 0.
+In the test mpv showed it by default. The captions are then drawn over the film's
 own styled words. This flips bit 0 of the track header's flags.
 
 Run it only on a file that was just written and has no other name yet: it changes bytes in place, so every hard
 link of the file changes with it. In an export script, run it on the temporary file, before the rename.
 
-Two more facts, both seen in practice:
+Two more November 2026 observations to check in the delivery player:
   - mpv loads a sidecar named <film>.vtt or <film>.en.vtt by itself. Give a sidecar meant for upload another
     basename (<film>-captions.en.vtt), or it is drawn over the styled words too.
   - Some browsers do not show an MP4's embedded text track at all. When someone must see the captions in a

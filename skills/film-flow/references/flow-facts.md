@@ -1,79 +1,70 @@
-# Google Flow facts (dated) and how to re-check them
+# Google Flow readings
 
-Every fact here carries the date it was recorded and how. Product facts change monthly: re-check them in the
-picker on the day of a batch, and write the answer with its date into `09-takes/README.md` (suppliers in use). A fact recorded
-"through a summariser" was read from a web search summary of Google's help page on Flow credits, not from the page
-itself.
+Check the actual account before quoting a run. Copy the date, mode, picker name, supported inputs,
+lengths, aspect, resolution, sound control, outputs per click, quoted cost and remaining allowance
+to `09-takes/README.md`. A November plan borrowed another model's rate without checking it.
 
-## 1. What the films did (first-hand, from the project files)
+## Modes
 
-| Fact | Recorded | Source |
+Google's [model table](https://support.google.com/flow/answer/16352836) and
+[video instructions](https://support.google.com/flow/answer/16353334?hl=en), checked 12 Dec 2026,
+list Omni Flash 1.2 for landscape and portrait. On the web select Video, then Ingredients
+(add files, drag them or use `@` mentions) or Frames (start and optional end).
+The table lists 3 to 10 seconds without a subscription and 3 to 15 for Plus, Pro and Ultra.
+For the studio choices see [Modes](omni-modes.md). Write the method, not the model, into the plan; if the named
+model leaves the picker, run one clip on the nearest model and compare before running the list.
+
+[Extend](https://support.google.com/flow/answer/16935718), checked 12 Dec 2026, appends 3 to 10 seconds
+at the end on the web for Plus, Pro and Ultra. It accepts up to three images. Do not apply that count
+to a regular ingredient card. The studio's continuation uses an extracted frame.
+
+## Credits
+
+[Google's Flow rate table](https://support.google.com/flow/answer/16526234?hl=en), checked 12 Dec 2026.
+These are credits per generated output. Check the picker again on the day. Do not hard-code the rates.
+
+| Omni Flash 1.2 | Through 10 s | Each additional second through 15 s |
 |---|---|---|
-| Veo 3.1 in Flow, Frames to Video, 16:9, first frame and optional last frame, 8 s | early November 2026 | films 1 and 2 |
-| The model the picker showed as "Omni 1.2", Frames to Video, 16:9, start frame and optional end frame | 24 to 27 November 2026 | films 4 and 6 (their task files) |
-| "Omni Flash 1.2", 720p, first frame only, 4 or 6 s, one output per try | 30 November 2026 (planned, not run) | film 7's take book |
-| Every take run by a person in the browser; no script submitted a job | all films | no API route was used |
-| Veo 3.1 downloads: 1280x720, 24 fps, 192 frames for 8 s, H.264 with AAC sound at 48 kHz (the sound is the model's invention) | measured on film 2's takes | `ffprobe` |
-| Omni 1.2 takes come back 1280x720 at 24 fps | 27 November 2026 | film 6's prompt book; its lip fit works on 24 fps take frames |
-| Flow names downloads from the prompt's opening plus a short code; long names carry a real ellipsis (U+2026) | films 1 and 2 (5 names in film 1, 20 files in film 2) | the takes folders |
-| x4: four outputs from one generation, priced as four outputs | 27 November 2026 | film 6's prompt book |
-| Planning rate: 3 credits per generated second at 720p (Omni Flash 1.2) | 30 November 2026 | film 7's take book, from Google's Flow rates page; re-check in the picker |
+| Generate or edit at 720p | 3 per second | 6 |
+| Generate or edit at 360p, outside the studio plan | 1 per second | 2 |
+| Subscriber upscale to 720p or 1080p | 0 | 1 |
+| Ultra upscale to 4K | 50 per output | 5 |
 
-## 2. Recorded product facts (re-check before spending)
+Extend charges for the added seconds at the corresponding base generation rate.
+Two 4 s outputs at 720p cost 2 × 4 × 3 = 24 credits. One 15 s output costs 30 + 30 = 60.
+Prefer at most 10 s. If a longer output is approved, enter the whole quoted output price as
+`rate.per: "output"`. A flat per-second price would miss the higher band.
+For finish decisions use `film-finish` section 2.
 
-Recorded 23 November 2026 through a summariser.
+The same table gives 50 daily credits on any plan plus monthly allowances of 200 for Plus,
+1,000 for Pro and 10,000 or 25,000 for the two Ultra tiers. Unused allowances do not roll over.
+Check [account activity](https://support.google.com/googleone/answer/16287445?hl=en) against the run.
+[Image generation and upscaling](https://support.google.com/flow/answer/16729550) use zero credits
+but have daily limits that reset 24 hours after the first generation (checked 12 Dec 2026).
+Reaching a limit stops the round. See `film-director` section 4 for who makes images.
 
-| Fact | Recorded value |
-|---|---|
-| Daily credits | 50 Flow credits a day on any account, not carried over |
-| Monthly credits on top | 200 (AI Plus), 1,000 (AI Pro), 10,000 and 25,000 (the two AI Ultra tiers) |
-| Veo 3.1 Lite (4, 6 or 8 s, 720p) | 10 credits a generation (5 on Ultra) |
-| Veo 3.1 Fast | 20 credits a generation (10 on Ultra) |
-| Veo 3.1 Quality (8 s) | 100 credits a generation |
-| 1080p upscaling in Flow | free for subscribers; 4K is 50 credits, Ultra only |
-| Veo Extend | retired on 5 November 2026; extending a clip needed Omni Flash 1.2 and a paid plan (3 to 10 s added, 1 credit a second at 360p, 3 at 720p) |
-| Listed for retirement on 5 December 2026 | Veo 3.1 Fast, Veo 3.1 Quality, Omni Flash 1.1. **A dated notice, not a standing fact: re-check on the day.** After that date, do not plan on those tiers until the picker confirms what is offered. |
-| After 5 December 2026 (recorded 5 December, from public guides) | Omni Flash 1.2 is Flow's main model; Veo 3.1 Fast and Quality and Omni 1.1 have left Flow. Omni: 1 credit a second at 360p, 3 at 720p; seconds 11 to 15 cost double (2 and 6); up to 6 reference images per the Morphic guide; on 11 Dec notes said 5 or more for standard generation and 3 for Omni Extend (no fixed house limit; fewer references drift less; card-guide section 8). Confirm in the picker. |
-| Provenance | outputs carry an invisible SynthID watermark; reports on a visible watermark and on C2PA Content Credentials in downloads conflicted between secondary sources |
+**Example from 30 Nov 2026.** The original frame plan had 69 outputs, 304 s and 912 credits.
+With retries it had 91 outputs, 402 s and 1,206 credits. That needs at least 25 daily allowances of
+50 if there are no other credits. The plan preceded the move to ingredients. Recompute each new plan
+with `film-motion/references/take-plan.md`, “Budget”.
 
-Film 6's planning table (27 November 2026) priced the same 30 outputs four ways from these numbers: 10 an output
-(Lite class), 20 (Fast class, its planning figure), 24 (8 s at 3 a second) and 100 (Quality class). Its own note:
-Omni 1.2's price "was not read from here". That is the honest state: read the price in the picker.
+## Check the return
 
-What follows even if the numbers move:
+Probe a download before setting the source clock. One 6 s request returned 4.03 s with black bars.
+An earlier 8 s file measured H.264, 1280×720, 24 fps and 192 frames. Never assume those values.
 
-- A film's worth of takes is many days of free credits or a paid plan. Film 7's plan, 1,206 credits with every
-  planned retry, is about 24 days of 50 free credits. Do the sum with the day's numbers and show it at C7.
-- Write the method, not the model, into the plan: first frame, optional last frame, continue from a frame. If the
-  named model is gone, the nearest frames-to-video model in the picker takes the same card; run one clip first and
-  compare before running the list.
-- Do not plan on a built-in extend. The join in SKILL.md section 7 needs only Frames to Video.
-- Do not remove watermarks or credentials. A documentary should want that provenance to survive.
+```bash
+ffprobe -v error -select_streams v:0 -count_frames \
+  -show_entries stream=codec_name,width,height,r_frame_rate,nb_read_frames -of csv=p=0 TAKE.mp4
+```
 
-## 3. The re-check step
+## Unverified observations
 
-Ask the director (the account is theirs; sign-ins and two-factor prompts go to the person) to read out or
-screenshot, and write the answers with the date into `09-takes/README.md`:
-
-1. Flow's model picker: which frames-to-video models are offered, which accept a first frame, a last frame or
-   elements, the durations, the resolutions, whether sound can be turned off, the outputs per generation.
-2. The credits shown per generation for each, and the account's remaining daily and monthly credits.
-3. Google's help page on Flow credits, for the allowance and any retirement notices.
-4. One downloaded take, probed locally, to confirm size, frame rate and frame count:
-   ```bash
-   ffprobe -v error -select_streams v:0 -count_frames \
-     -show_entries stream=codec_name,width,height,r_frame_rate,nb_read_frames -of csv=p=0 TAKE.mp4
-   ```
-   (Film 2's takes print `h264,1280,720,24/1,192`.)
-
-Then pass the rate to the card builder (`scripts/make_flow_cards.py --rate N --rate-date YYYY-MM-DD`) so the book
-prints where its number came from.
-
-## 4. Not known (November 2026)
-
-- Whether Omni 1.2 offers an elements or ingredients input in Flow, and at what price: not recorded
-  (`references/omni-modes.md`, section 5).
-- The frame count of a 4 s or 6 s Omni take: not recorded; probe the first take (section 3, item 4).
-- Whether Flow downloads carry C2PA credentials or a visible watermark on each plan.
-- Whether the terms of the director's plan allow commercial release: check the plan's terms before release.
-- Any API route to Flow: no film used one, and this skill describes the hand-run method only.
+- A 5 Nov 2026 guide said up to six standard images. Notes on 11 Dec 2026 said five or more.
+  Record the actual count accepted. Five worked more often than six in our shots.
+- Notes collected 5 Dec 2026 suggested Agent may merge references into a keyframe first. If an input
+  disappears, check that setting before changing words. The notes also suggested roughly 3 s reference
+  videos with sound ignored, no separate negative prompt field, a one-edit portrait conversion and
+  a 30 s cumulative extension limit. Confirm these before relying on them.
+- Notes of 23 Nov 2026 reported invisible SynthID and conflicting reports of visible marks and C2PA.
+  Keep all provenance intact. Check the actual downloads and the account's commercial terms before release.

@@ -1,40 +1,15 @@
 # Designing sung words on screen
 
-How words that are sung (or narrated) are set on the picture: the decision to show them at all, the ways to carry
-them, placement that keeps them off faces, the rules for cuts, and the frames to look at before export.
-
-Worked examples: film 2 ("Please Approve", 24 fps, 1280×720 plates delivered at 1920×1080; its lyrics addendum is
-quoted throughout), film 1 ("Arch, by the Way", 30 fps; see `hooks-and-cards.md`) and the Claudia films' published
-notes (claudia.gallery). Numbers in plate pixels are for a 720-high plate.
-
-## Contents
-
-1. Ask first: a lyric video is a question, not a default
-2. Ways to carry a word
-3. Three type voices
-4. Type rules that held in every film
-5. The quiet line (film 2), in full
-6. The slot solver: keeping words off faces and marks
-7. Words and cuts
-8. Reading: sizes and holds
-9. Check frames
-10. Vertical re-sets
-11. Fades and paint order
-12. What failed
-
 ## 1. Ask first
 
-Putting every sung word on screen is a design decision the director makes, not a default. Nine of ten Claudia
-films did it; one showed only the words its pages print. Ask at the board stage (`film-ideation`), with two or
-three stills of what it would look like.
-
-If the answer is yes, the bar is: **composition, not karaoke.** Words belong to the picture. They do not bounce,
-and they are not highlighted syllable by syllable under a ball. The one exception is a period look the director asks
-for by name: film 4 is set in 1988 and its karaoke line is part of that world (section 2).
+At the board stage show two or three stills and get a decision on the words, style and switch.
+Film 4's proposed bouncing ball did not become a full lyric overlay. The director approved one
+switchable Japanese line. In film 8 the director chose karaoke. A recognisable period style can be
+part of the story. Test the still, then the timing in one short clip before building the whole film.
 
 ## 2. Ways to carry a word
 
-From the Claudia toolkit's lyric modes and the two films. A line keeps one mode and one position across cuts.
+Keep one mode and position per line across cuts.
 
 | Way | For | Example |
 |---|---|---|
@@ -42,9 +17,9 @@ From the Claudia toolkit's lyric modes and the two films. A line keeps one mode 
 | A quiet line, drawn after | every other line, when the director wants the picture left alone | Film 2: 300 words, one line at a time, low and centred (section 5) |
 | Big sung words | a music video whose look is the type | Film 1: heavy display type, one phrase of one or two rows, each word arriving as it is sung, one accent word |
 | A hook set huge | the title line, a call and response | Film 1: seven cards drawn by a separate hook layer in a block display face |
-| One word per frame, on the hits | short emphatic lines | A Claudia film slams one giant word per frame on measured vocal onsets |
-| Beside the subject, in the empty field | spoken lines | "coverline" in the toolkit's modes |
-| A period karaoke line | a film set in the 1980s | Film 4, the director's ask: "like the retro 80s karaoke, was it with the ball?": a heavy wide face with a hard outline, a ball landing on each sung onset, the word filling from the left as it lands; it runs on through real news shown on a set |
+| A giant word on a hit | short emphatic lines | Hold for a beat, even when the attack is a single frame. |
+| Beside the subject | spoken words | Use an empty field as a cover line. |
+| Switchable karaoke | a period performance | Film 8 showed the coming line early and wiped the letters on measured word starts. Keep a clean version. |
 
 A string is never set twice on the same frames. Where a quoted string lives on a surface, the quiet line carries
 only the narration around it.
@@ -73,7 +48,7 @@ fallback font changes every width the layout was tuned for.
 - **Nothing covers the lyric.** Other layers move off it, or are obstacles the lyric moves around.
 - The lyric's colour carries no meaning. Film 2: one fixed text colour, never the accent colours, so a lyric never
   counts toward the film's limit on emphasis.
-- Keep the sheet's own punctuation and typographic quotes. The data may hold plain apostrophes; the layer sets
+- Keep the confirmed sung text's punctuation and typographic quotes. The data may hold plain apostrophes; the layer sets
   typographic ones.
 - A line's print never outlives the shot it is sung in unless it is sung across the cut (section 7).
 - Balance line breaks so no last word is orphaned. Break after punctuation where there is a choice.
@@ -133,36 +108,39 @@ Without face boxes and tracks, do the same by hand: choose `place` per phrase wh
 
 ## 7. Words and cuts
 
-- **No word flashes on the tail of an outgoing shot.** A phrase due a few frames before a cut waits for the cut
-  (film 1: 3 frames at 30 fps).
-- **A line sung across a cut** stays put across it, is marked `crossesCut` in its data, and its slot is clear on
-  both sides. Film 2: 15 of 53 lines.
-- **Nothing crosses a cut unless its data says so.** That is checked, not trusted.
-- A phrase leaves **with its shot** once its last word has had time to be read (film 1: 8 frames), not a few frames
-  into the next one.
-- An edit where the framing carries straight on is not a cut for these rules: list those frames.
-- Nothing sung appears early, except a whole line that is designed to come in half a beat ahead.
+- A new phrase close to a cut waits for it. Check short pickups separately. The phrase may arrive
+  after the word has finished. Use [the generator's timings](hooks-and-cards.md#the-generator).
+- End with the shot after the last word has had time to read. Mark deliberate crossings and check the slot
+  on both sides. Film 2 kept 15 of 53 lines across cuts. Use `crossesCut` on text cards. In phrase data
+  keep intentional spans and list edits with continuous framing in `--not-cuts`.
+- A planned line preview can lead the sound. Time each arriving word or highlight to the recording.
 
-## 8. Reading: sizes and holds
+## 8. Reading sizes and holds
 
-Film 2's two tiers, stated for a 720-high plate at 24 fps. On a 6.1-inch phone held sideways one plate pixel is
-about 0.1 mm.
+Write one standard into the spec, scaled from a 720-high plate. Measure cap height after projection.
+The director missed a number and several news captions even though the data contained them.
 
-| Tier | Must read | Size floor | Hold |
-|---|---|---|---|
-| **A** | at speed, on a phone | cap height at least 16 plate px (a 600-weight sans of about 22 px) | at least max(18 frames, 6 frames a word); complete at least 6 frames before a cut, unless it types on with the voice |
-| **B** | on pause, on a laptop | cap height at least 9 px (type of about 12 px) | at least max(36 frames, 1.5 frames a character) |
+- **Film 2.** Tier A reads at speed. Allow at least 16 px cap height (about 22 px type) and
+  `max(0.75 s, 0.25 s per word)`. Complete the line 0.25 s before a cut it ends on. Tier B is evidence
+  for pause. Allow 9 px caps (about 12 px type) and `max(1.5, characters / 16)` seconds.
+  `check_text_cards.mjs` checks the time rules for documentary cards. For a sung line keep the minimum
+  hold but follow the voice for individual words.
+- **Film 3.** At most two essential strings at once, each at least 44 px and still for
+  `max(36, 24 + 2 × characters)` frames at 24 fps. Reserve 28 px or larger for records read on pause.
+  Scale through seconds. Measure the extra limits in the project even when the card check passes.
 
-In seconds: tier A is max(0.75 s, 0.25 s a word); tier B is max(1.5 s, 1/16 s a character).
-`scripts/check_text_cards.mjs` applies these to lower thirds, labels and quotes.
-
-A sung line holds as long as the song does, so it is exempt from the per-word rule, but not from the minimum hold.
-A string drawn on a tracked surface is measured after projection: its cap height on screen, not in its own
-coordinates.
+Two to twelve frames left screens unreadable. Apply these minimums on every cut, in addition to the spec.
+Use film-graphics `scripts/reading_audit.py` with `--bpm` and `--flashes CUT.mp4`. Feed it measured holds.
+A sung word `card` holds for one beat (nearest frame, 13 frames at 136 BPM and 30 fps). For a `screen`, sign or
+dialog, group contiguous shots of the same display. Hold for at least
+`ceil(max(24, 12 + 2.2 × characters) × fps / 24)` frames, including spaces. Inspect each flagged flash
+of four frames or less against the source in motion. Record any exception on its row and leave approval
+empty until the director signs. Run the audit with `--strict` to fail on pending signatures.
+A fast crawl needed that review.
 
 ## 9. Check frames
 
-The gate proves presence. Only stills prove legibility. Every revision gets a full set, rendered over the
+Check legibility on actual frames. Every revision gets a full set, rendered over the
 **delivered picture** (the base film's frames), never over the studio preview:
 
 - one still per phrase or line, on its first complete frame;
@@ -185,7 +163,7 @@ the type rules only; planning, rendering and checking Shorts and promos is the `
   **safe area**, not the frame. Phrase boundaries and accents come from the film's own phrases.
 - Safe area at 1080×1920: every word, title and call to action inside x 64 to 940 and y 240 to 1420. Phone apps
   put buttons down the right edge and titles over the bottom fifth (as recorded November 2026; re-check).
-- Feeds autoplay muted: words are burned in, the first frame is the hook, and there is no caption file.
+- Design for muted playback. Keep generated labels with their shots. For format and cover use film-shorts section 2.
 - Film 2: a line wider than 360 plate px in the 405 px window becomes two balanced lines. Its notes record the
   open problem: in the tall crop five lines landed on things the wide solver had kept them off, because the tall
   layout had no slot rule of its own. A re-set needs its own placement check and its own gate.
@@ -194,19 +172,13 @@ the type rules only; planning, rendering and checking Shorts and promos is the `
 ## 11. Fades and paint order
 
 - **A layer fades with the picture only if it is coded to.** Film 1's end fade wrapped only the plates; captions
-  and every graphics layer sat outside it and did not fade. Film 2 put every layer under one root fade.
+  and every graphics layer sat outside it and did not fade. Film 2 put every layer under one root fade. The same
+  holds for a dissolve between shots: a text layer fades across it only if wired to the dissolve's opacity.
 - Decide the paint order and write it in the spec. Film 2: screens and world graphics, then the lyric, then a
   picture-dimming effect, then cards and the log. An effect that dims the picture dims the lyric with it and does
   not count as covering.
 - A film-level layer paints over everything mounted before it, including opaque replacement screens.
 
-## 12. What failed
-
-| What happened | Rule |
-|---|---|
-| The video model built lyrics into the scene as glass letters: "the words are kinda place haphazardly in space" | Draw words in code, after |
-| A graphic was specified where a thumb covers it | Judge a design on the frames it lands on; move it or cut it |
-| A line sat over a graphic the solver thought was elsewhere | The solver reads the layers' own geometry |
-| The tall crop put lines on a phone, a face and a dial | A vertical re-set has its own slots and its own gate |
-| A line over a white roof was the weakest read in the film (slot luma 0.609, just under the ink threshold) | Look at the stills near every threshold; a rule's edge is where it fails |
-| A label typed into a component was forgotten when a shot changed | Words are data rows, generated and checked |
+Check near thresholds. A white roof at luma 0.609 almost triggered the ink change and gave the weakest
+read. A thumb covered a planned graphic. Move it or drop it after inspecting the frames. Draw words in
+code because a model scattered glass letters across a scene.

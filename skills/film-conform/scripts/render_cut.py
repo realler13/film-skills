@@ -20,8 +20,7 @@ What it does:
   2. Encodes each shot on its own with no B-frames and a keyframe at its first frame, with the fade applied on
      the film's clock (so it runs unbroken across cuts).
   3. Joins the shots without re-encoding, stamping frame N at exactly N/fps, and only then adds the sound
-     (and a caption track, switched off until the viewer selects it: ffmpeg's MP4 muxer marks the first
-     subtitle track as shown by default whatever it is told, so the script clears that bit itself).
+     (and a caption track with its default display flag cleared, see caption_tracks_off).
   4. Checks the result: frame count, every timestamp on the clock, sound and caption tracks present.
   5. Writes OUT beside its final name and renames it into place, plus OUT's cut record (--record PATH, by
      default NAME-cut.json beside OUT):
@@ -166,8 +165,8 @@ def render_shot(shot, source, kind, dest, cfg):
 def caption_tracks_off(path):
     """Clear the 'enabled' bit of every subtitle track header in an MP4, in place. Returns how many it cleared.
 
-    ffmpeg's MP4 muxer sets that bit on the first subtitle track whatever -disposition says, and players read it
-    as "show by default" (learned on film 1, where a player then drew captions over the film's own lyrics).
+    In the November 2026 test the first subtitle track stayed enabled despite -disposition.
+    On film 1 a player drew those captions over the film's own lyrics.
     One byte per track changes. Only ever called on a file this script has just written under a temporary name.
     """
     import struct
@@ -332,8 +331,11 @@ def main():
     sound = Path(args.sound)
     if not sound.is_file():
         die(f"sound not found: {sound}")
-    seconds = float(ffprobe("-select_streams", "a:0", "-show_entries", "stream=duration", "-of", "csv=p=0",
-                            str(sound)).strip().strip(",") or 0)
+    try:   # MKV, WebM and MKA report stream duration N/A: fall back to the container's
+        seconds = float(ffprobe("-select_streams", "a:0", "-show_entries", "stream=duration", "-of", "csv=p=0",
+                                str(sound)).strip().strip(",") or 0)
+    except ValueError:
+        seconds = 0.0
     if not seconds:
         seconds = float(ffprobe("-show_entries", "format=duration", "-of", "csv=p=0", str(sound)).strip())
     drift = seconds * float(fps) - total

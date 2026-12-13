@@ -10,11 +10,11 @@ review led to 30 shots re-made or added and 24 fixed in the edit with no new foo
 
 1. **A shots table** (JSON): per shot the id, title, film range, whether it is sung, the
    lines under it, the prompt its take was made from, the editor's note, and each segment
-   (take, in, out, frames on the timeline, playback speed, crop, other shots that use the
+   (`file` of the take, in, out, frames on the timeline, playback speed, crop, other shots that use the
    same take). `take_sheets.py shots` reads the same file (it needs only `id` and
    `segments`; `film`, `still`, `plate`, `title`, `sung` improve the sheet).
 2. **A sheet per shot and per spare take**:
-   `python3 scripts/take_sheets.py shots table.json <scratch>/sheets/ --takes-dir 09-takes/flow/out/ --spares`
+   `python3 scripts/take_sheets.py shots table.json "$SCRATCH/sheets/" --takes-dir 09-takes/flow/out/ --spares`
 3. **A lineup of the character**: the largest face of each shot in one image, and the full
    figure for walking shots. This is the fastest identity check there is.
 4. **A sync measurement of every sung shot** as cut (see `lip-sync.md`), so reviewers judge
@@ -37,9 +37,9 @@ review led to 30 shots re-made or added and 24 fixed in the edit with no new foo
 
 ## 3. Merge into one decisions file
 
-One file, one entry per shot: `keep`, `edit` (changed in the cut, no new footage: say the
+One file, one entry per shot: `keep`, `fix-in-edit` (changed in the cut, no new footage: say the
 take and source frames), `regenerate` (what the new take must show, in one or two
-sentences, and whether the still changes), `new` (a shot that does not exist yet). Group it
+sentences, and whether the still changes), `new-footage` (a shot that does not exist yet). Group it
 the way the regeneration will run (by place or look), and merge the director's own notes in.
 
 Then, in this order:
@@ -49,7 +49,7 @@ Then, in this order:
    written (film-characters): film 2 fixed the camera's point of view, one description of
    the recurring hands and prop, named looks with wardrobe text, and "every screen blank in
    footage, all interface drawn in code".
-3. Only then the regeneration list (film-stills, film-flow, film-seedance).
+3. Then write the regeneration list (`data-files.md` section 5).
 
 ## 4. What such a review finds (film 2)
 

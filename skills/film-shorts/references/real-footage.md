@@ -21,11 +21,10 @@ variant · 12 screen recordings, and punch-ins from logged clicks · 13 checks.
 ## 1. What may be used
 
 - **Only the director's own footage, recorded with his consent for this use**: the edit file names the recording,
-  its hash and a consent line, and `scripts/punch_in.py` and `scripts/check_shorts_plan.py` refuse a recording
-  without one. Footage of anyone else (a guest, a colleague, a stranger in frame) needs their written clearance,
+  its hash and a consent line. `scripts/punch_in.py` and `scripts/check_shorts_plan.py` check consent.
+  Compare the hash against the original separately. Footage of anyone else (a guest, a colleague, a stranger in frame) needs their written permission,
   recorded the same way; without it, mask them or leave the take out ([real-people.md](real-people.md)).
-- **Real footage is labelled as real** and never mixed with a generated face of the director. A Short that shows
-  both says which is which on screen.
+- **Real footage is labelled as real** and never mixed with a generated face of the director.
 - **Never make anyone seem to say what they did not**: no reordering of a person's words that changes their meaning,
   no bleep that turns a sentence into a different one. Cutting a long answer down to its point is fine; joining
   half of one answer to half of another is not.
@@ -53,7 +52,7 @@ times before any punch-in. `punch_in.py` warns on every crop smaller than the ou
 
 ## 3. Intake
 
-- **The recording is never changed.** Hash it (SHA-256) on arrival, keep it read-only outside the repository, and
+- **The recording is never changed.** Hash it (SHA-256) on arrival, keep it read-only in `14-shorts/media/`, and
   record the hash in the edit file. Every derived file is a new file with a new name.
 - **Prepared copies are where masks go.** Film 1 made 30 fps copies of its 60 fps screen recordings and burned the
   privacy masks (a browser, a sudo line that showed the account name) into the copies; promos name only the copies,
@@ -72,17 +71,17 @@ times before any punch-in. `punch_in.py` warns on every crop smaller than the ou
 
 ## 5. Hook candidates
 
-Claude reads the whole transcript and lists 5 to 10 candidate hooks for the director, each with its in and out
+Read the whole transcript and list 5 to 10 candidate hooks for the director, each with its in and out
 (seconds), the exact words, and one line on why it would stop a thumb. **He picks; nothing is cut before his pick.**
 Write the pick into the edit file (`hook`).
 
 If the candidates miss what he finds funny or useful, he names the moments by hand (a time, or the words) and
-Claude only assembles them in the format. That is faster than a second round of guessing.
+assemble his choices in the format. That is faster than a second round of guessing.
 
 ## 6. Cuts on silences
 
 ```bash
-python3 scripts/cut_on_silence.py 14-shorts/media/REC.mp4 --words 14-shorts/<id>.words.tsv --from 60 --to 180
+python3 "$SHORTS/scripts/cut_on_silence.py" 14-shorts/media/R1-take1.mp4 --words 14-shorts/rf-01-slug.words.tsv --from 60 --to 180
 ```
 
 - `cut_on_silence.py` runs ffmpeg's `silencedetect` on the recording (read only) and prints every pause with two
@@ -113,11 +112,7 @@ python3 scripts/cut_on_silence.py 14-shorts/media/REC.mp4 --words 14-shorts/<id>
 - **Choose the view by what the viewer needs to understand**: the speaker full frame for an introduction, a punch
   line or a reaction; a close crop of the screen only while it stays readable at phone size; a split (speaker above,
   screen below) held fixed through one continuous explanation rather than switched every sentence.
-- **Never a 16:9 player shrunk inside a 9:16 frame**, with bars or a blurred fill around it, for footage that is
-  meant to be watched. Crop to what matters, full frame.
-- The same holds for every Short: each 9:16 frame is full height or two 16:9 pictures stacked to fill it, never a
-  16:9 picture over a blurred fill (director, 8 Dec 2026; the skill, section 7). The old `fit` type in
-  `render-vertical.md` is not used for 9:16 any more.
+- Both crops must fill their panels. See [render-vertical.md](render-vertical.md), section 2.
 
 ## 9. The edit file is the record
 
@@ -136,7 +131,7 @@ framing, the length of the pauses and the caption choice are cheapest to change 
 A teaser hides one or two words (a result, a name) to make the viewer curious. The word gets a bleep on the sound
 and a black bar over the mouth on every frame it is spoken, a bar that follows the head's tilt. The layer, its data
 and its check are `film-graphics` (`film-graphics/references/bleep-and-bar.md`, `scripts/check_hidden_words.py`):
-only on footage the director owns or has cleared, the bleep spanning the word's measured times plus padding.
+only on footage the director owns or has written permission to use, the bleep spanning the word's measured times plus padding.
 **(untested, Nov 2026).**
 
 ## 12. Screen recordings
@@ -144,7 +139,8 @@ only on footage the director owns or has cleared, the bleep spanning the word's 
 From film 1's recording sessions (November 2026), for tips Shorts:
 
 - Whole display, no audio unless the plan says so, at the display's own size. The recorder capped the rate at
-  60 fps there; the copies used in the edit were 30 fps.
+  60 fps there. The edit used 30 fps copies. For silent footage use picture timing and add the planned audio
+  to a prepared copy before `punch_in.py`, which expects an audio stream.
 - **Notifications silenced**, night light and idle lock off, a neutral folder outside the home folder, an empty
   workspace, nothing personal in frame (history, clipboard, account names, other windows, file lists of private
   folders). Clear the clipboard history before a take that shows it.
@@ -155,9 +151,9 @@ From film 1's recording sessions (November 2026), for tips Shorts:
   take in the plan.
 - Every key in the plan is checked on the machine it is recorded on: film 1's plan found a key that did not exist
   on the director's laptop, a menu item that never showed, and a card naming a window the take did not show.
-- **Recorders** (December 2026): gpu-screen-recorder or wf-recorder on this machine. OpenScreen (a recorder and
-  editor that zooms on clicks) was looked at and not adopted: it has no Linux arm64 build. Its idea of placing
-  zooms from logged clicks is taken below, in our own words.
+- **Recorders**: any screen recorder that saves a constant frame rate file on the recording machine. The idea
+  of placing zooms from logged clicks (seen in the OpenScreen recorder, December 2026) is taken below, in our
+  own words.
 
 ### Punch-ins placed from logged clicks **(untested, December 2026)**
 
@@ -165,8 +161,8 @@ By eye, a punch-in on a screen recording lands a little late or a little off the
 
 - **Log the pointer beside each take**: a small logger started with the recorder writes one line per click (time
   in seconds, x, y, button) and, if wanted, the pointer position a few times a second, to
-  `14-shorts/media/<take>.pointer.tsv`, saved by the director with the take, never inside it. Which logger runs on
-  this machine is not settled; whatever it is, it reads the pointer only and records nothing typed.
+  `14-shorts/media/<take>.pointer.tsv`, saved by the director with the take, never inside it. Any logger will do
+  if it reads the pointer only and records nothing typed.
 - **Line the log up with the picture**: the first click of the take is found by eye on its frame; the difference
   between that frame's time and the logged time is the offset for the whole log. Write the offset in the edit file.
 - **Place the keys from the log**: each punch-in key on a click takes its time from the logged click (a few frames
@@ -183,20 +179,7 @@ By eye, a punch-in on a screen recording lands a little late or a little off the
 
 - `punch_in.py` passes (consent, `punchInMax`, ranges, keys); `check_shorts_plan.py` passes for the Short (ranges,
   length range, consent).
-- `ffprobe`: both aspects at their sizes, the sound as long as the picture.
-- Loudness: the music Shorts used -14 LUFS integrated and a true peak at or under -1 dBTP. A target for speech is
-  not recorded: agree one per format and write it into `14-shorts/FORMATS.md`.
-- The dark-region scan (`film-conform` `scripts/black_region_scan.py`) on both files.
-- One full play with sound, and a contact sheet with every join (`14-shorts/out/sheets/`).
-- **Joins in the sound**: the momentary loudness of the speech just before and just after each join differs by
-  6 dB or less (the skill, section 4), measured on the exported file.
-- **A look at frames of the exported file, as a gate** (December 2026; idea from OpenScreen, in our own words): from
-  the encoded file in `14-shorts/out/`, not the edit's preview, take frame 0, a frame on every punch-in and every
-  join, and every caption frame, and look at each at full size and at 390 px wide. Pass when: frame 0 is a strong
-  cover with the speaker or the screen already there; each punch-in shows the thing clicked or said, sharp enough
-  (the upscale warning from `punch_in.py` checked by eye); the speaker's face is whole and not cut by a caption;
-  screen text in a crop reads at phone size; nothing private shows; no 16:9 picture sits letterboxed in the 9:16.
-  The commands and the table are in [render-vertical.md](render-vertical.md), section 12. The Short is not shown to
-  the director until this pass is written in `14-shorts/reviews/QC-NN.md`.
-- If Gemini made a cut too, the same checks on its output, and both cuts shown side by side
-  (`templates/gemini-cut-brief.md`).
+- Agree speech loudness per format in `14-shorts/FORMATS.md`. Apply the main skill's section 4 to speech joins.
+- Use [render-vertical.md](render-vertical.md), section 12 on both aspects and any second edit. Include
+  every punch-in, join and caption at full size and 390 px. Inspect each upscale warning. Check the click
+  or speaker stays in view, captions clear the face, screen text reads and no private detail is visible.

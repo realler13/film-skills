@@ -1,161 +1,90 @@
-# The bibles: every person, object and place written down before any image
+# Write the book against the shot list
 
-The bibles are the written half of a film's casting and art department. They are finished, and reviewed, before the
-first sheet is generated (gate G4 in `film-project`). Every sheet, first frame and take prompt is then built from
-them, and every review judges a picture against them.
+## Files and ownership
 
-The worked example is film 7: 90 shots, 46 cast entries (41 active), 67 props (66 active), 31 sets
-(30 active) with four wall views each, 11 motion-graphics layers, 137 active book entries. Those counts are a depth
-reference for a music video with a story, not a quota. Film 4, is the example of a continuity
-bible written as data with ids (`continuity-bible.md`).
+Use paths below inside `06-production/`. Start with the film's `SHOT-LIST.md` and treatment. For
+catalog structure use `film-project/templates/catalog.json.tmpl` and for source ownership use
+`film-project/references/consistency.md` section 1.
 
-## Why the order matters
-
-Film 7 made its first sheets and location plates before the books had settled. The bibles review then found the
-same faults across sheets, plates and stills at once: a wrist band on the wrong wrist, the scientist drifting into
-another face, the cradle bay with two different looks, the lab door flipped, the season changing between plates and
-rain long before the rain shot. Each fault had been copied from one early picture into every later one. A wall view
-that drew something the text never said (a second cradle in one view, a card on a monitor in another) came back in
-every frame made from it.
-
-The rule taken from it: **write the book, review the book, then draw.** A picture made before its entry exists
-teaches the image model a version of the object that the book will later contradict.
-
-## The files
-
-| File | Holds | Written by | Hand or generated |
-|---|---|---|---|
-| `06-production/CAST-AND-PROPS.md` | The index: every reference to make, what must match, the views needed and the shots each view must support | Claude or Codex, edited by Claude | hand |
-| `06-production/cast/README.md` | List of character files, links to the scale file, the location bible and the model book | same | hand |
-| `06-production/cast/NN-<role>.md` | One file per principal, per age variant worth its own story, and per ensemble group | same | hand |
-| `06-production/cast/SCALE.md` | Heights, shoulder breadth, build and landmarks for everyone on one floor (`scale.md`) | same | hand |
-| `06-production/locations/README.md`, `locations/NN-<place>.md`, a plan in `locations/plans/` | The location bible (`locations.md`) | same | hand |
-| `06-production/locations/props.md` | The measured props table: size, owner, state, placement | same | hand |
-| `06-production/catalog.json` | One entry per cast member, prop, set and graphics layer: the data every builder reads | film-characters writes entries; film-stills adds sheet paths and hashes | hand data |
-| `06-production/MODEL-BOOK.md` and the pages in `06-production/pages/` | Generated from the catalog by the builders in `film-project` and `film-books` | builder | generated, never edited by hand |
-| The continuity bible, `06-production/continuity/BIBLE.md` (optional data with ids) | Light per story hour, counts and states per scene, blocking, lettering, timeline | Claude | generated from its data (`continuity-bible.md`) |
-
-One kind of fact lives in one place. A cast member's size line and description live in the catalog; the character
-file tells the story around them and links to the sheet. When the two disagree, the catalog is wrong or the file is
-stale, and both are fixed before the next round.
-
-## A character file
-
-Film 7's character files are about 20 lines of prose each, in four parts: who the person is and what they want;
-`## Appearance and continuity`; `## Performance`; `## Coverage and checks` with the shot IDs; then links to the sheet
-and to the scale file. The template (`templates/character-bible.md.tmpl`) keeps those parts and adds three blocks
-that film 7 kept elsewhere (its prompts took the identity and wardrobe text from constants in a pass script):
-
-- **The canon block**, pasted word for word from the canon (`canon.md`): identity sentence in both lengths, age as
-  a number, marks with their sides in both terms, the never-list.
-- **The wardrobe block**, one paragraph per look, naming every garment that can come into view.
-- **Props owned**, by catalog id: what this person carries, in which hand, from which shot to which.
-- **Height on the scale**: the size line exactly as in the catalog (`162 cm tall · 37 cm across shoulders · slight,
-  compact`).
-
-What the prose parts carry in film 7, and what each is for:
-
-- **Appearance and continuity**: the details a reviewer checks, written as checks ("one stitched yellow cuff on the
-  anatomical left wrist"; "the closed smile rising on picture right"), and what never happens ("It never establishes
-  a younger version of her").
-- **Performance**: what the person does in the shots, with shot IDs ("Take the coat off at H220 and leave it on the
-  hook"), and the mouth rule. Film 7: both leads keep their lips closed throughout; officials and people on TV may
-  speak naturally, independent of the song.
-- **Coverage and checks**: the shot range, the marks to hold through it, what is drawn in post instead of generated
-  ("her screen appearances are separate drawn inserts for post"), and who must not carry whose prop ("Keep her yellow
-  band off the scientist").
-
-## Groups, variants and special entries
-
-- **Extras as groups.** One file per group (delegation, guards, research teams, city extras). Each person in a group
-  is one catalog entry with a letter or number (`X01-1` to `X01-4`, `X05-A` to `X05-L`), a size line and one
-  distinguishing line. The group sheet's panel order is the key: "Use the sheet's panel order as the cast key". Give
-  every group member a job and a mark ("A grips the attached rear push bar with both hands and B guides by the bolted
-  side rail"), so a reviewer can say which person is wrong.
-- **Reserve a colour.** Film 7 kept pine green for the scientist alone, so a background extra never reads as him.
-- **Age variants are entries of their own.** The security-director character twenty years younger is `C03-Y`, with
-  "the same eyes and jaw", its own sheet and the shots that use it. A variant is never made by a prompt sentence on
-  the main sheet. On a film that shows one person at many ages, write a canon per age on one scale (`canon.md`).
-- **A measuring-only entry.** Film 7's `C06` puts the two leads on one baseline for height. It is never attached to
-  a generation (`scale.md`).
-- **Retired, never deleted.** A role cut from the film keeps its file, marked "Archive only", and its catalog entries
-  carry a `"retired"` flag (film 7's five drawn fans, the flag's value the date and reason: "action pass 29 Nov:
-  the imagined arena and its fans are cut"). Builders leave retired entries out of the book; the history
-  stays readable.
-- **Superseded and never-attach.** A sheet replaced by a newer one keeps its entry with `"replacedBy"`, so a job
-  that names it is routed to the replacement; a measuring sheet carries `"neverAttach": true`. Both flags are read
-  by `film-project`'s attachment checker.
-- **Pending until the sheet exists.** A catalog entry that is specified but has no approved sheet carries
-  `"pending": true`. The gate checker and the first-frame batches treat a pending entry as a hold.
-
-## Every role in the shot list has a file
-
-Before gate G4, list every person, group, object and place the shot list names and check that each has a bible
-entry. Film 7 planned an eleventh character file for a security group added in the action pass and never wrote it; the
-group existed only as a paragraph in `CAST-AND-PROPS.md` and in the catalog. The bibles review also listed more than
-a dozen things the shot list needed that no entry covered: a younger version of a principal, a drawing seen in a photograph,
-a test sheet, a printout, a portrait, a hearing panel, a reporter, a ministry exterior, a turned display, a peel pile,
-a pair of chopsticks before it is split. Each missing entry is a picture the image model will invent.
-
-## Names stay out of prompts
-
-A character has a story name in the books and on the pages, and is described by look in every image and video
-prompt. Names come back as lettering, and a real-sounding name pulls in a likeness. Film 7 enforced this with a
-script that refused any prompt containing the lead's story name. Write the story name in the character file's title
-and nowhere in its canon block.
-
-## `CAST-AND-PROPS.md`: the index
-
-Film 7's shape:
-
-- `## Principal cast`: a table `Reference | What must match | Views to make and why`, the views tied to shot IDs
-  ("Put H060, H610 and H650 side by side").
-- `## Supporting cast`: `Group sheet | Coverage`.
-- `## Props, graphics and continuity`: `Sheet or file | Versions and use`, including the graphics that are drawn in
-  post rather than generated.
-- `## First batch`: which references are made first and the tests they must pass before anything recurs.
-- Decisions written inline with their date: "Her name is Sagi (director's decision, 30 Nov)".
-
-## The book review, before any sheet
-
-Claude reads the whole written book against the treatment and the shot list and writes `06-production/reviews/BOOK-REVIEW.md` with two
-tables: contradictions inside the book, and entries the shot list needs that do not exist. The director then decides
-faces, casting and look. Both happen before round 1 of the sheets (G4).
-
-The contradictions film 7's review found are the kinds to look for:
-
-| Kind | Film 7 example |
+| File | What to record |
 |---|---|
-| One object, two descriptions | A folder entry said "unsigned award"; the story needs it signed and dated the week before |
-| One entry serving two owners | One green phone for the scientist and for the negotiator, who never meet: split into `PHONE-S` and `PHONE-R` |
-| Numbers that collide | Desk top 75 cm plus a 42 cm monitor case is 117 cm; the board above began at 112 cm |
-| A part one entry relies on and another's sheet lacks | The brake entry names the cradle's brake; the cradle sheet has no brake pedal |
-| A place given two positions | A transformer box "at the brick wedge" in one line and "on the left branch" in another |
-| A copied value | Three rooms with the same 5.6 × 7.2 × 2.9 m size |
-| An open state | A door open in one wall view and closed in the others |
-| Text and source picture disagree | Extras' lines added glasses, hoods and parkas the source people did not have; the sheets followed the text, the crops followed the source |
+| `CAST-AND-PROPS.md` | Principal references, required matches and views by shot ID, group coverage, graphics and prop versions, first batch and tests, dated decisions |
+| `cast/README.md` | Index of role files, scale, locations and model book |
+| `cast/NN-<role>.md` | Story, checks and shot coverage from `templates/character-bible.md.tmpl` |
+| `cast/SCALE.md` | Body measurements and comparison landmarks from `scale.md` |
+| `locations/README.md` and `locations/NN-<place>.md` | Index, connected spaces, plans and camera coverage from `locations.md` |
+| `locations/props.md` | Physical objects, states, placement and incompatible sheets |
+| `catalog.json` | IDs, size lines, descriptions, set dimensions and walls. The stills round registers paths and hashes. |
+| `continuity/BIBLE.md` | Scene state and time from the underlying data in a complex film (`continuity-bible.md`) |
+| `MODEL-BOOK.md` and `pages/` | Rebuild from the catalog with `film-project/scripts/build_model_book.py` and the page builders in `film-books` section 2 |
 
-Write a suggested resolution beside each. The director's answers go into `DECISIONS.md` and inline in the book with
-their date.
+## Cast files and groups
 
-## After the sheet: the book wins, and how it changes
+- Describe the character's goal first. In the checks, name visible details and exclusions such as
+  “one yellow band on the anatomical left wrist, never on the other lead”. Give the action and
+  mouth rule by shot, for example “hang the coat at S220, lips closed throughout”. Mark post inserts.
+- Copy the canon and wardrobe strings exactly and the size line from `SCALE.md`. Give every prop
+  its catalog ID, hand or resting place and shot range. A sleeve hiding a mark is different from a
+  mark on the wrong arm.
+- Give extras stable IDs such as `X01-1` and `X01-2`. Index the group sheet by panel. Vary height
+  and build and reserve identifying colours for the lead. Give every extra a job and a mark. A crowd
+  that stood frozen for an entire cut needed individual actions and checks for movement.
+- Key action to the person as well as the seat. A second scene shuffled the seating and the cue
+  still named the old seat. Check handoffs through the cut so a player picks up the new instrument
+  before playing it.
+- Give adult variants, doubles and look-alikes distinct IDs, sheets and shot ranges. Preserve shared
+  features explicitly, for example “same jaw and eyes at 35”. Distinguish them by job, prop, posture
+  and costume. A label alone left viewers unsure who was who.
 
-The full rule is in SKILL.md section "Books first, pictures second, and the book wins". The mechanics:
+## Catalog state
 
-1. **A sheet that departs from the book** is FIX or REDO, with the repair wording quoted from the book.
-2. **A detail the book never stated** and the approved sheet settled (the exact helmet, the number of rivets, which
-   side the hinges are on) is written into the entry the same day, so no later prompt can contradict the sheet.
-3. **When the director decides the picture is better**, record the decision with its date, change the book first
-   (catalog, character or location file, every pass script that holds the text), rebuild the generated files, and
-   only then regenerate the prompts that depend on it. Film 7: the security lobby sheet came out as a 5 × 5 m lobby
-   with the corridor beyond a shutter; the director kept the image and the catalog, model book and pass document
-   were changed to match, with one image edit to lower a desk.
-4. **Nothing is patched by hand in a generated file.** Film 7 changed a name by editing each builder's source and
-   rebuilding; one old publishing script was marked "do not re-run" because it would have written old shot actions
-   back into the shot list.
-5. **A change after approval makes dependent approvals stale.** List every shot, still and prompt that attaches the
-   changed sheet or quotes the changed text, and mark them for re-review (`scripts/book_stale.py`).
-6. **Grep the outputs after a rebuild.** Stale text survives in places nobody rebuilt. Film 7's shot list kept
-   "green negotiator phone" after the phone was split, four shot cards still named the measuring sheet, and the
-   security-director character file still says "plain brushed oval badge" where the catalog and model book say a
-   square badge.
+| Field | Effect |
+|---|---|
+| `pending: true` | Keep the written entry. Hold dependent shots while its sheet is missing or awaiting approval. Clear only with the checked file and hash. |
+| `retired` | Preserve the old ID and file marked “Archive only”, with date and reason. Exclude it from new work. |
+| `replacedBy` | Route the cast, look or prop ID to the replacement. Replace explicit file references too. A raw superseded path fails the attachment check. |
+| `neverAttach: true` | A measuring sheet stays outside prompts. Where appropriate use `resolvesTo` for the individual cast IDs. |
+
+For the exact checks use `film-project/scripts/attachments.py` and `film-project/references/gates.md`,
+“The package check”. Check every shot against the index and the actual files. A late security group
+once had a catalog entry and a paragraph in the index but no character file. Missing states included
+joined chopsticks, a peel pile and a rotated display.
+
+## Review before sheets
+
+Follow `SKILL.md` section 2. Check each contradiction against the story, measurements and source.
+These cases from film 7 show why a list of existing files is insufficient.
+
+| Check | Symptom | Proposed correction |
+|---|---|---|
+| State and story time | A folder was unsigned a week after signing | Give the signed version a dated state |
+| Owner | Two people who never meet shared one handset | Split `PHONE-S` and `PHONE-R` |
+| Clearance | A 75 cm desk plus 42 cm monitor reached 117 cm under a board starting at 112 cm | Move the board above the case and verify the gap |
+| Missing part | A brake named in the story was missing on its parent assembly | Specify the pedal on both entries |
+| Registration | Two marks for one fixture or a door open in only one view | Use one coordinate and a state by scene |
+| Copied data | Three rooms had identical dimensions | Check each against its own plan |
+| Source mismatch | Written extras wore glasses absent from their references | Reconcile the source and wording before attaching |
+
+## Find affected shots
+
+Run from the film root. The project resolver expands `set`, `wall`, `cast`, `looks` and `props`
+in `shot-inputs.json` and handles explicit `files`. Use the resolved paths for path and pair checks.
+Set `SCRATCH` to a verified disk scratch directory. Refresh the export whenever inputs change.
+
+```bash
+# after a retire or never-attach edit attachments.py refuses and writes nothing: its REFUSED lines are the
+# affected shots. Fix those rows first, then run the stale check.
+python3 "$SKILLS/film-project/scripts/attachments.py" . --out "$SCRATCH/attachments.json" || exit
+check="$SKILLS/film-characters/scripts/book_stale.py"
+shots=06-production/shot-inputs.json
+python3 "$check" --shots "$shots" --attachments "$SCRATCH/attachments.json" \
+  --catalog 06-production/catalog.json --changed LOBBY --text "green negotiator phone"
+python3 "$check" --shots "$shots" --attachments "$SCRATCH/attachments.json" \
+  --pairs 06-production/never-together.json
+```
+
+Use `--sheet` for a path change or `--prefix` for group IDs. Use `--strict` to fail on stale rows.
+A forbidden pair always fails. The tool lists candidates without editing approvals. Search the source
+and generated outputs for the old terms too. One phone split left its old words in the shot list and
+a square badge was still described as oval in the cast file. Review old and new attachment lists if
+references were removed. A current list alone cannot identify a deleted dependency.

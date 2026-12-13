@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // review_check.mjs: the acceptance run for the location review page (film-blockout skill).
 //
-//   node review_check.mjs [PAGE] [--project DIR] [--out DIR] [--chromium PATH] [--no-serve]
+//   bash scripts/blockout.sh review-check [PAGE] [--project DIR] [--out DIR] [--chromium PATH] [--no-serve]
 //
-// PAGE defaults to the film's 06-production/pages/locations.html (project.json "paths.productionPages").
-// Screenshots go to --out (default: $TMPDIR/blockout-review-check). Chromium runs on SwiftShader only
+// The default PAGE is the film's 06-production/pages/locations.html (project.json "paths.productionPages").
+// Screenshots go to --out (give a folder on disk such as 06-production/blockouts/out/review-check; the default,
+// $TMPDIR/blockout-review-check, may be RAM-backed). Chromium runs on SwiftShader only
 // (--use-angle=swiftshader --use-gl=angle), never the GPU. The test shots are picked from the page's own data:
 // the first shot, the first shot with two or more quick answers, the first straight-down camera, a location
 // with several cameras. Fails (exit 1) on: a console or page error; horizontal scroll; the band, plan, camera
@@ -71,13 +72,15 @@ const bytes = fs.statSync(PAGE).size;
 if (html.includes('\u2014')) fail('em-dash in the page'); else ok('no em-dash in the page');
 if (bytes > 4 * 1024 * 1024) fail(`page is ${bytes} bytes (limit 4 MB)`); else ok(`page size ${(bytes / 1048576).toFixed(2)} MB`);
 const DATA = JSON.parse(html.match(/<script type="application\/json" id="review-data">([\s\S]*?)<\/script>/)[1]);
+const STAMP = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} PT$/;   // date and time, director 12 Dec 2026
+if (!STAMP.test(DATA.pageBuilt || '')) fail(`pageBuilt is ${JSON.stringify(DATA.pageBuilt)}, not YYYY-MM-DD HH:MM PT`); else ok(`built ${DATA.pageBuilt}`);
 const ORDER = DATA.sets.flatMap((s) => s.shots);
 const sceneShot = (id) => DATA.scenes[DATA.shots[id].set].shots.find((x) => x.id === id);
 const isTop = (id) => { const c = sceneShot(id).camera; const hd = Math.hypot(c.target[0] - c.pos[0], c.target[1] - c.pos[1]); return Math.atan2(c.target[2] - c.pos[2], hd) * 180 / Math.PI <= -89.5; };
 const T = {};
 T.first = ORDER[0];
 T.answer = ORDER.find((id) => (DATA.choices[id] || []).length >= 2 && !isTop(id)) || null;
-T.drag = T.answer || ORDER.find((id) => !isTop(id));
+T.drag = T.answer || ORDER.find((id) => !isTop(id)) || ORDER[0];   // every camera straight down: drag the first
 T.top = ORDER.find(isTop) || null;
 T.dragSet = DATA.shots[T.drag].set;
 T.others = DATA.sets.find((s) => s.key === T.dragSet).shots.length - 1;
@@ -190,6 +193,7 @@ for (const V of VIEWS) for (const scheme of ['light', 'dark']) {
       const j = JSON.parse(exp);
       const e = j.shots.find((x) => x.shot === T.drag);
       if (j.schema !== 'film-blockout-review/1') fail(`${label}: export schema ${j.schema}`);
+      if (!STAMP.test(j.pageBuilt || '')) fail(`${label}: export pageBuilt ${JSON.stringify(j.pageBuilt)}`);
       if (!e || !e.camera || Math.abs(e.camera.pos[0] - after.pos[0]) > 0.006) fail(`${label}: export lacks the dragged camera`);
       if (T.answer && (!e || !e.answer || e.answer.id !== DATA.choices[T.answer][1].id)) fail(`${label}: export lacks the answer`);
       if (!e || !e.cameraFrom) fail(`${label}: export lacks cameraFrom`);

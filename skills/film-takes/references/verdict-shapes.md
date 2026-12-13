@@ -12,26 +12,12 @@ write ranges as [in, out) with out exclusive.
 | `ALT` | a usable alternate to the chosen take | the window and its trade-off |
 | `FAIL` | no usable window | the issue, with frames |
 
-USE, PART and ALT with a window in the take's own time are the Claudia films' takes log
-(their examples: "USE 0.0–4.3: bullet-time orbit; 4.5–5 = a cut to a top view (never
-use)"; "PART 0.0–1.3: from about 2 s the car turns into another car"; "ALT 0.0–1.5: a cut
-at 1.6 to a generic head-on (use take 2)"). A take may have more than one window. FAIL is
-this skill's addition, so that a rejected take is recorded with its reason. Film 2 used
-`usable | flawed | fails`; read those as USE, PART or ALT, and FAIL.
-
-Rules:
-- The window ends before the first wrong frame: a cut, a drifted face, invented set,
-  lettering, an open mouth where it must be shut.
-- Write down what goes wrong after the window, and when, so nobody stretches it later.
-- Never include the take's first two frames.
-- Windows are enforced: the edit draws only inside them. `check_verdicts.py` checks the
-  chosen segment against the window; film-conform's data should keep the window beside the
-  take.
+Film 6's KEEP, PARTIAL and REJECT read as USE, PART and FAIL.
+A take can have several windows. See `data-files.md` sections 3 and 4 for the cut check.
 
 ## 2. A reviewer's result (one round)
 
-`templates/verdict.schema.json` is the schema; give it to the agent call as the enforced
-result shape. An illustrative example, modelled on film 2's round 4 (the issue texts are shortened and partly invented):
+Use `templates/verdict.schema.json` for each result. Validate the returned data. An illustrative example, modelled on film 2's round 4 (the issue texts are shortened and partly invented):
 
 ```json
 {"reviewer": "walks",
@@ -52,7 +38,8 @@ result shape. An illustrative example, modelled on film 2's round 4 (the issue t
 ```
 
 The fields that make it checkable:
-- `frames` in a segment equals the shot's film length; `speed` = (outFrame - inFrame) / frames.
+- `frames` in a segment equals the shot's film length. Set `filmFps` on the shot and
+  `takeFps` on each take if the clocks differ. See `placement.md` section 1 for speed.
 - Every issue has `frames` with a number in it.
 - A re-roll quotes the exact change: the text to replace in the video prompt or the still
   prompt, and the replacement. "Make her more consistent" is not a change. (Writing the new
@@ -71,11 +58,9 @@ python3 scripts/check_verdicts.py 09-takes/reviews/r03-walks.json 09-takes/revie
         --out 09-takes/reviews/r03-computed.json
 ```
 
-It prints `use`, `reroll` or `INVALID` per shot and exits 1 on any invalid shot, uncovered
-shot or empty review. Its speed bands are options; the defaults are film 2's house rules
+It prints `use`, `reroll` or `INVALID` per shot and exits 1 on any invalid shot, shot missing from `--shots` coverage or empty review. Its speed bands are options; the defaults are film 2's house rules
 (sung 0.9 to 1.15x with anything but 1.0x flagged; other shots 0.9 to 1.3x, the upper bound
-from the Claudia films' "a motion take may run up to about 1.3x"). It proves a review is
-complete and consistent. Whether it is right is the cross-checker's job, by looking.
+from the Claudia films' "a motion take may run up to about 1.3x"). The checks cover the supplied ids and numbers. The cross-checker inspects the picture.
 
 ## 4. The cross-checker's final list (the project's review file)
 
@@ -113,18 +98,18 @@ Verdicts: `keep`, `fix-in-edit` (say exactly how: take and source frames), `rege
 `sync`. Then a second array of notes across shot boundaries: `{"between": "28-29", "note"}`.
 See `inherited-cut.md`.
 
-## 6. The project's verdict file (film 6)
+## 6. Merging rounds
 
-The per-round shapes above are merged into one current file, `verdicts.json`, keyed by take name,
-with the clean seconds of each take as `windows` in the take's own seconds
-(`templates/take-verdicts.json.tmpl`). Film 6 wrote KEEP, PARTIAL and REJECT; read them as USE,
-PART and FAIL. `scripts/check_windows.py` stops a cut build when a segment reaches outside them.
-Frames convert to seconds at the take's own fps (the Flow takes of films 1, 2 and 6 were 24 fps; check each with
-ffprobe). Full rules: `data-files.md` section 3.
+Follow `data-files.md` section 3 to convert the reviewed frames into current take seconds.
+Probe each source rate with ffprobe. Previous Flow takes ran at 24 fps, even on a 30 fps cut.
 
 ## Picks and regeneration lists (films 3 and 4)
 
-A hand-run film with one clip per still does not need the per-shot JSON for every take. Two flat files carried the
-same decisions: `PICKS.csv` (`templates/PICKS.csv`; the first row per clip is the pick, later rows are spares, in
-and out in take seconds) and a regeneration list per round (`templates/regen-N.json.tmpl`; film-takes writes it, film-flow reads it). Film 3's
-`VERDICTS.csv` used KEEP, USABLE, REJECT, REGEN-FLOW, REDO-STILL and DROP-CLIP. See `references/strict-review.md`.
+Use [PICKS.csv](../templates/PICKS.csv) for the edit. The first row per clip is the pick,
+later rows are spares. Use source seconds, exclude the first two frames of exposed generated
+starts and end before the first fault. Match `clip,take` to `source.clip,source.take` in
+the edit data. For example, `K003,2` identifies file `K003-t02.mp4`. The verdict key is `K003-t02`.
+
+When importing old logs, map KEEP, USABLE and REJECT to USE, PART and FAIL. REGEN-FLOW,
+REDO-STILL and DROP-CLIP describe next actions. Preserve the reason and cover for a drop in
+the [regeneration list](../templates/regen-N.json.tmpl).

@@ -14,7 +14,7 @@ between channels · 5 placing a pack · 6 gates per Short · 7 what is already p
 - **The director's own scheduled or posted rows are never touched**: no new time, no new text, no draft. They carry
   flags (`scheduled`, `posted`, or "scheduled by him" on X) and are exempt from the caps; when they push a day over
   a cap, the build warns and names them, and he decides.
-- Nothing in the calendar is posted by Claude. Drafts reach the scheduling tool through `references/delivery.md`.
+- Prepare drafts only. See [delivery.md](delivery.md).
 
 ## 2. The caps live in the calendar, and its build enforces them
 
@@ -29,7 +29,9 @@ between channels · 5 placing a pack · 6 gates per Short · 7 what is already p
 
 ## 3. Worked example: the caps of 30 Nov 2026 ("X 5/5/4")
 
-What the director approved on 30 Nov 2026, as enforced by film 4's calendar build:
+Historical limits from film 4. Check live counts and dated decisions before placing each pack.
+A later exception for one slot or a higher cap needs explicit approval recorded against its scope.
+Never apply it across other channels or dates.
 
 | Channel | Rule |
 |---|---|
@@ -57,13 +59,12 @@ crazy" without a plan); X "target 3, at most 4" (28 Nov). A cap is a ceiling, no
 
 ## 5. Placing a pack
 
-A placing script per pack (film 4's `schedule-shorts.py` is the pattern; in the layout it lives in `tools/`):
+Use a project placement script in `tools/` with this behaviour.
 
-- It reads the Shorts plan (`14-shorts/shorts.json`), the texts (`14-shorts/texts/`) and a slot list, and writes one YouTube row and one X row per Short into the
+- It reads the Shorts plan (`14-shorts/shorts.json`), the texts (`14-shorts/texts/`) and a slot list, and writes a row per eligible channel and approved aspect into the
   calendar data, new file beside the old and renamed into place.
 - A row already there is replaced, unless the director scheduled or posted it: then it is left alone.
-- **Shorts waiting for the director's yes get no row**: they are built and shown on the Shorts page under "waiting
-  for his yes", never put in the calendar or the scheduling tool.
+- Do not place a Short awaiting approval. Show the decision on the plan page only.
 - `--dry-run` prints the rows; the calendar build runs after it and must pass.
 - Slots: a fixed set of daily times (film 4: 08:30, 12:30, 17:30 Pacific for YouTube; 09:00, 12:30, 17:30 for X,
   a fourth at 20:00 only when needed). Write the slot list as data so a re-plan can move a whole pack.
@@ -71,11 +72,11 @@ A placing script per pack (film 4's `schedule-shorts.py` is the pattern; in the 
 ## 6. Gates per Short
 
 Each planned Short carries `notBefore` (a date: the film's release, a fact that becomes true) and `waitsOn` (its
-build, a recording, a quote's yes, the film's X link). The calendar shows a gated row as waiting and the sync skips
+build, a recording, a required source). The calendar shows a gated row as waiting and the sync skips
 it with the reason.
 
 ## 7. What is already posted
 
 **Check the channel, not the repository.** Build the "posted" list from the channel's public list of videos,
-matched by exact title. In one pack every "ready" Short of a film had already been made public by the director,
+matched by exact title and video id. Compare with the live queue before trusting counts. In one pack every "ready" Short of a film had already been made public by the director,
 while the repository still called them ready.

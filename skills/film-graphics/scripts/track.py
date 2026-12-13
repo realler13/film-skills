@@ -1,22 +1,23 @@
+#!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["numpy", "opencv-python-headless", "scipy"]
 # ///
 """Track one box through a run of film frames, for a label, a tag or any mark that must sit on a moving thing.
 
-    uv run --script track.py ID --frames DIR --in F0 --out F1 --key F:x,y,w,h [--key F:x,y,w,h ...]
+    python3 track.py ID --frames DIR --in F0 --out F1 --key F:x,y,w,h [--key F:x,y,w,h ...]
         [--mode flow|lerp] [--smooth 7] [--repeat-threshold 1.0] [--colour vivid|mean]
         [--event NAME=F[,F...]] [--note TEXT] [--outdir DIR] [--debug DIR]
 
-    uv run --script track.py s07-wheel --frames 11-cut/out/base-v01-frames --in 681 --out 739 --key 684:914,408,263,302 \\
+    python3 track.py s07-wheel --frames "$SCRATCH/base-v01-frames" --in 681 --out 739 --key 684:914,408,263,302 \\
         --key 738:640,380,300,330 --outdir src/vfx/data/tracks --debug 11-cut/motion/out/tracks
 
-Paths follow film-project's numbered layout: base frames in 11-cut/out/ (git-ignored), tracks in src/vfx/data/tracks/
+Paths follow film-project's numbered layout: base frames in disk scratch, tracks in src/vfx/data/tracks/
 (tracked), debug sheets in 11-cut/motion/out/ (git-ignored).
 
 DIR holds the delivered picture as fNNNNN.jpg, one file per film frame, zero-based (--pattern changes the name):
 
-    ffmpeg -i BASE.mp4 -start_number 0 -fps_mode passthrough -q:v 3 DIR/f%05d.jpg
+    See references/preview.md section 2 for extraction and the frame count check.
 
 F0 is the first film frame and F1 the frame after the last (exclusive). Boxes are x, y, w, h in the pixels of those
 frames (read them off grid.sh). Give a key box wherever you know the answer: the track is pinned to every
@@ -309,7 +310,7 @@ def main():
     if args.note:
         result['note'] = args.note
     result['plate'] = plate
-    result['make'] = 'uv run --script track.py ' + shlex.join(sys.argv[1:])
+    result['make'] = 'python3 "$GRAPHICS/scripts/track.py" ' + shlex.join(sys.argv[1:])
 
     os.makedirs(args.outdir, exist_ok=True)
     path = os.path.join(args.outdir, f'{args.id}.json')

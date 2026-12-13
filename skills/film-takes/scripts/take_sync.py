@@ -1,4 +1,4 @@
-#!/usr/bin/env -S uv run --script
+#!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
 # dependencies = ["faster-whisper", "numpy"]
@@ -9,7 +9,7 @@ For takes whose model did NOT hear the song (it sang or spoke the words from the
 The take's own soundtrack is transcribed, its words are matched in order to the song's
 measured word onsets, and one speed is fitted: film_time = a + take_time / speed.
 
-  uv run --script take_sync.py --words 03-review/analysis/words.json --fps 24 --out <scratch>/sync.json \\
+  python3 take_sync.py --words 03-review/analysis/words.json --fps 24 --out <scratch>/sync.json \\
       22:856:900:09-takes/flow/out/22-t01.mp4  47:2120:2162:09-takes/seedance/out/47-t02.mp4
 
 Each job is SHOT:FILM_IN:FILM_OUT:TAKE (film frames, out exclusive). --words is the file
@@ -22,18 +22,17 @@ This is the weakest of the three sync measurements. Use it to rank takes and to 
 starting in-point, then decide by the lips:
  - Recogniser onsets fail on short hooks (two or three words): a first word reported at
    0 s, or inside the previous word. The tool prints a warning; believe it.
- - A fit below 1.0x means the take sings slower than the song; slowing or speeding a
+ - A fit above 1.0x means the take sings slower than the song; slowing or speeding a
    singing face shows. Outside about 0.9x to 1.15x, make the take another way
    (film-seedance: a take generated from the vocal stem itself).
  - Confirm any fit by reading lip closures (b, m, p) against the stem: take_sheets.py
    strip --every 1 --crop ..., and stem_level.py --frames.
-A take generated FROM the stem carries the stem as its soundtrack: place that by its
-sound (references/kit-sync.md), not with this tool.
+If the take returns the supplied vocal as its soundtrack, align it to the same window
+(references/kit-sync.md) and verify the lips. An invented soundtrack cannot place it.
 
 Needs ffmpeg and ffprobe. Adapted from a scratch tool of the film "Please Approve".
 """
 import argparse, difflib, json, os, re, subprocess, sys
-import numpy as np
 
 
 def norm(w): return re.sub(r"[^\w']", '', w.lower().replace('’', "'"), flags=re.UNICODE).replace('_', '')
@@ -49,6 +48,7 @@ def probe(path):
 
 
 def main():
+    global np
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('jobs', nargs='+', metavar='SHOT:FILM_IN:FILM_OUT:TAKE')
     ap.add_argument('--words', required=True, help='the song\'s word table (word_times.py output)')
@@ -59,6 +59,10 @@ def main():
     ap.add_argument('--model', default='medium.en'); ap.add_argument('--language', default='en')
     ap.add_argument('--threads', type=int, default=max(1, (os.cpu_count() or 4) - 2))
     o = ap.parse_args()
+    try:
+        import numpy as np
+    except ImportError:
+        ap.error("install numpy and faster-whisper in the python3 environment")
 
     table = json.load(open(o.words, encoding='utf-8'))['lines']
     song = []
@@ -67,7 +71,10 @@ def main():
             t = w.get('onset') if w.get('onset') is not None else w.get('label_t')
             if t is not None and norm(w['w']): song.append((float(t) + o.song_offset, norm(w['w']), L['line']))
     text = {L['line']: L['text'] for L in table}
-    from faster_whisper import WhisperModel
+    try:
+        from faster_whisper import WhisperModel
+    except ImportError:
+        ap.error("install faster-whisper in the python3 environment")
     model = WhisperModel(o.model, device='cpu', compute_type='int8', cpu_threads=o.threads)
     out = []
     for arg in o.jobs:

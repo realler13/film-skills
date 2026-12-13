@@ -3,13 +3,13 @@
 master WAV and the dry vocal stem (and, optionally, the current cut), for the director to place by eye and ear.
 
   python3 lipsync_timeline.py TAKES.json --base 11-cut/lipsync-r01.json --project 11-cut/lipsync-r01.kdenlive
-  python3 lipsync_timeline.py TAKES.json --base ... --project ... --offset 17     # a learned offset (see below)
-  python3 lipsync_timeline.py TAKES.json --base ... --dry-run                     # print the layout, write nothing
+  python3 lipsync_timeline.py TAKES.json --base 11-cut/lipsync-r01.json --dry-run
 
 This is the lip-sync checkpoint of film-seedance and film-conform (references/lipsync-timeline.md): it runs right
 after the sung takes land, before any cut is built around the singing. Open the project in Kdenlive
-(open_lipsync_editor.sh), then read the placement back with lipsync_readback.py. Nothing is rejected here: every
-take in TAKES.json goes on the timeline, full length, and the measured lag is only its starting position.
+(open_lipsync_editor.sh), then read the placement back with lipsync_readback.py. The script screens nothing:
+every take in TAKES.json goes on the timeline, full length, at its measured lag as a starting position. So list
+only the runnable takes; failed takes stay out and are logged with the reason (references/lipsync-timeline.md).
 
 TAKES.json (paths relative to the project root, see --root):
   {"fps": 30,                         film frame rate (default 30)
@@ -33,11 +33,10 @@ Per take, on the film clock (frame 0 = sample 0 of the master):
   trimOut  first take frame NOT used (exclusive)
   use      false: the take is hidden and not used
 The used part plays at film frames start + ceil(trimIn x fps / takeFps) .. start + ceil(trimOut x fps / takeFps)
-(exclusive), at 1x: a sung take is never retimed.
+(exclusive). This timeline models 1x only. Keep any approved speed variant in the cut data.
 
---offset FRAMES adds a fixed slide to every start. On film 8 the director slid most takes a median of +17 frames
-(30 fps) later than the measured lag. Whether that was a sign error in the lag correction or a correction that was
-too small is NOT settled (Dec 2026): check the sign on the new film's first placed takes before trusting it.
+--offset FRAMES adds a fixed slide to every start. Use only a measured common correction.
+Film 8's +17-frame median mixed two window origins. Check w0 against the submitted recording first.
 
 Writes the base layout (--base, JSON: the numbers the read-back compares against) and the Kdenlive project
 (--project; never overwritten, because it may hold the director's placement). Media is referenced by absolute
@@ -47,15 +46,18 @@ plus ffprobe.
 import argparse
 import json
 import math
+import os
 import subprocess
 import sys
+sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 import uuid
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import edl_roundtrip as er  # noqa: E402
-from edl_roundtrip import add_root_arg, rel, replace_file, set_root, write_new  # noqa: E402
+from edl_roundtrip import add_root_arg, rel, set_root, write_new  # noqa: E402
 
 KDENLIVE_VERSION = "26.08.3"
 MLT_VERSION = "7.42.0"
@@ -82,14 +84,17 @@ def seconds_of(path):
 
 
 def layout(spec, offset):
-    fps = int(spec.get("fps", 30))
+    rate = float(spec.get("fps", 30))
+    if not rate.is_integer() or rate <= 0:
+        sys.exit("this timeline needs a positive whole film fps")
+    fps = int(rate)
     for k in ("master", "vocal"):
         if not spec.get(k):
             sys.exit(f"TAKES.json has no {k!r}")
         if not (er.REPO / spec[k]).exists():
             sys.exit(f"{spec[k]} is missing under {er.REPO}")
     total = int(spec.get("frames") or math.floor(seconds_of(er.REPO / spec["master"]) * fps))
-    rows, seen = [], set()
+    rows, seen, files = [], set(), set()
     for t in spec["takes"]:
         tid = t["take"]
         if tid in seen:
@@ -98,12 +103,17 @@ def layout(spec, offset):
         path = er.REPO / t["file"]
         if not path.exists():
             sys.exit(f"{t['file']} is missing")
+        if path.resolve() in files:
+            sys.exit(f"{tid}: duplicate media path. Readback identifies takes by file.")
+        files.add(path.resolve())
         if t.get("fps") and t.get("frames"):
             tfps, n = float(t["fps"]), int(t["frames"])
         else:
             tfps, n = probe(path)
         if "start" in t:
             exact = float(t["start"])
+            if not exact.is_integer():
+                sys.exit(f"{tid}: start must be a whole film frame")
             w0 = lag = None
         else:
             w0, lag = float(t["w0"]), float(t["lag"])
@@ -235,7 +245,7 @@ def kdenlive(L, base_path, name):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("takes", help="the takes file (shape above)")
-    ap.add_argument("--base", required=True, help="where the base layout JSON goes (rewritten on every run)")
+    ap.add_argument("--base", required=True, help="base layout JSON (use a fresh name for a changed round)")
     ap.add_argument("--project", help="where the .kdenlive project goes (never overwritten); default: --base with "
                                       ".kdenlive")
     ap.add_argument("--offset", type=int, default=0, help="film frames added to every start (default 0; see above)")
@@ -255,15 +265,32 @@ def main():
     if args.dry_run:
         print("dry run: nothing written")
         return
-    replace_file(base, json.dumps(L, indent=1) + "\n")
-    print("wrote", rel(base))
+    # The saved edit and its reference layout must stay paired across reruns.
+    if base == proj:
+        sys.exit("choose distinct paths for --base and --project")
+    if base.exists():
+        if json.loads(base.read_text(encoding="utf-8")) != L:
+            sys.exit(f"{rel(base)} differs from this layout. Use new base and project names for a new round.")
+        print("kept", rel(base))
+    elif proj.exists():
+        sys.exit(f"{rel(proj)} already exists. Recover its original base or start a new round.")
+    else:
+        write_new(base, json.dumps(L, indent=1) + "\n")
+        print("wrote", rel(base))
     if proj.exists():
-        print("kept", rel(proj), "(exists: it may hold the director's placement; never overwritten)")
+        recorded = ET.parse(proj).findtext(
+            "./playlist[@id='main_bin']/property[@name='kdenlive:docproperties.lipsync.base']")
+        if not recorded or (er.REPO / recorded).resolve() != base:
+            sys.exit(f"{rel(proj)} does not reference {rel(base)}. Check the original pair before readback.")
+        print("kept", rel(proj), "(existing edit, run lipsync_readback.py --check to compare)")
         return
     write_new(proj, kdenlive(L, base, base.stem))
     print("wrote", rel(proj))
     try:
-        r = subprocess.run(["melt", "-quiet", str(proj), "-consumer", "xml:/dev/null"], capture_output=True, text=True)
+        # A qtblend transition makes MLT start Qt; with no display (an agent's sandbox, a headless box) Qt aborts
+        # (SIGABRT, 12 Dec 2026). The offscreen platform needs no display.
+        r = subprocess.run(["melt", "-quiet", str(proj), "-consumer", "xml:/dev/null"], capture_output=True, text=True,
+                           env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
         print("melt load check:", "ok" if r.returncode == 0 else r.stderr[-400:])
     except FileNotFoundError:
         print("melt not installed: open the project in Kdenlive to check it loads")

@@ -1,7 +1,7 @@
 # Determinism: frame f is always the same picture
 
 A code-made frame is a pure function of its frame number. Everything else in this skill (resuming a render,
-re-rendering one frame after a fix, two machines making the same picture, a review note that points at frame
+re-rendering one frame after a fix, testing whether machines agree, a review note that points at frame
 1990 and is still true tomorrow) depends on it.
 
 ## The contract
@@ -11,7 +11,7 @@ renderFrame(f):
   t = f / fps                      # fps of the film clock, 30 in films 5 and 6
   state = scene(t, beats, data)    # every pose, camera, screen and effect from t and data only
   draw(state)                      # into a canvas of the requested size
-  return { frame: f, id: shotAt(t).id }   # metadata the renderer checks
+  return { frame: f, id: shotAt(f).id }   # metadata the renderer checks
 ```
 
 1. **Time comes only from `f`.** Never `Date.now()`, `performance.now()`, the `requestAnimationFrame` timestamp, a
@@ -34,12 +34,12 @@ renderFrame(f):
 7. **Ties are broken by an authored rule.** Film 5 replaced Three.js's default opaque sort: ties had been broken by
    material ids handed out globally, which depended on which set the editor opened first, so two touching faces
    resolved one way after a cold seek and the other way after a warm one. The custom sort uses authored layers,
-   then depth, then object id.
+   then depth, then a stable authored object ID.
 8. **The renderer is fixed.** Same browser build, same GL backend (SwiftShader), same canvas size and device scale
    factor 1, antialiasing setting written down. Film 5's 4K render fingerprinted the Chromium version and backend
    and refused to continue if they changed.
 9. **Sub-frame times are fixed too.** A piece with motion blur draws frame `f` from N captures at
-   `t_k = (f + 0.5 x k / N) / 30`. N, the shutter and the averaging rule are data in the manifest, never chosen at
+   `t_k = (f + 0.5 x k / N) / fps`. N, the shutter and the averaging rule are data in the manifest, never chosen at
    render time ([rendering.md](rendering.md#motion-blur-optional)).
 
 ## Pages we did not write
@@ -56,15 +56,15 @@ recorder writes JPEG, ours writes PNG.
     timestamp;
   - `setTimeout` and `setInterval` fire in order when `T` passes their due time, never on the real clock;
   - `Math.random` is a seeded generator (rule 2).
-- **Step, settle, capture.** For frame `f`: set `T = f / 30 x 1000`; run the timers due by `T`; run the queued
+- **Step, settle, capture.** For frame `f`: set `T = f / fps x 1000`; run the timers due by `T`; run the queued
   animation frames once; pause every CSS and Web Animation (`document.getAnimations()`) and set its
   `currentTime` to `T`; pause every `<video>`, set its `currentTime` to the clip time and wait for `seeked`; wait
   for `document.fonts.ready` and image decodes; then capture a PNG at the canvas size.
 - **What it does not reach**: workers, audio worklets, cross-origin iframes and anything that reads time on a
   server. Look for them in the page first; if one drives the picture, the page cannot be filmed this way.
 - **Third-party pages often keep state.** Run the reverse-order proof below. If it fails because the page
-  accumulates (rule 4) and its code cannot be changed, render forward in one page, freeze the frames and let the
-  manifest be the record ([The gate](#the-gate)).
+  accumulates state, reset it and replay from the start for each sample, or bake its state into data.
+  If neither works, use [The gate](#the-gate).
 
 ## Frame clocks
 
@@ -84,22 +84,21 @@ recorder writes JPEG, ours writes PNG.
   seeking and finds state leaking from one frame to the next. Film 5 v8 re-rendered 4,135 reviewed frames this
   way; every PNG matched. Film 6 compared independent seeks in a fresh page with the saved native frames for a
   fixed list of sample frames plus the in, still and out frame of every shot and slot.
-- `scripts/frame_hashes.py compare A B` reports the non-deterministic frames by number.
+- `python3 "$SKILLS/film-code/scripts/frame_hashes.py" compare A B` reports the non-deterministic frames by number.
 - **A mismatch is a bug, never noise.** Find the input that differs. The usual causes, in the order found: an
   unseeded random, an accumulating state, a font or texture not ready, an unstable sort, a time read from the
   clock, a different canvas size.
 
 ## The gate
 
-A code piece enters the rough cut (G8) only when:
+Use the commands in `film-code` section 3. Compare the sample filenames with the planned list. Two identical
+but incomplete samples can pass a comparison. Check the full expected range, dimensions, hashes and count.
+Attach the command results and fingerprint to the proof. A renderer exit code alone proves none of these.
 
-1. two renders of its sample frames are byte-identical (`frame_hashes.py compare`, exit 0), and
-2. no frame of its range is missing or invalid (`frame_hashes.py missing --from IN --to OUT --size WxH`, lists
-   no frame on stdout and exits 0).
-
-Record both outputs in the piece's folder next to its manifest. If an engine cannot give identical bytes on a rerun (not
-recorded for Blender in any project: test it on a few frames), render the piece once, hash and freeze its frames,
-and let the cut use only those frames: the manifest is then the record, and any re-render is a new version.
+If a pinned renderer still cannot repeat, report the mismatch and ask the director about treating the
+result as a frozen plate. Keep it out of the deterministic route. If approved, hash and freeze the one
+complete render, record the exception and use only those bytes. Any rerender is a new version.
+Byte-identical Blender reruns were unverified in the November 2026 record. Test samples before a full job.
 
 ## Bugs that taught the rules (film 5)
 

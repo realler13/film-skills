@@ -13,20 +13,19 @@ shots. Studio is for playing with sound, not for judging position.
 ## 2. The base frames
 
 ```bash
-mkdir -p 11-cut/out/base-v01-frames
-ffmpeg -i 11-cut/out/my-film-base-v01.mp4 -start_number 0 -fps_mode passthrough -q:v 3 11-cut/out/base-v01-frames/f%05d.jpg
-export BASE_FRAMES=11-cut/out/base-v01-frames
+export BASE_FRAMES="$SCRATCH/base-v01-frames"
+bash "$SKILLS/film-conform/scripts/base_frames.sh" 11-cut/out/my-film-base-v01.mp4 "$BASE_FRAMES"
 ```
 
-One JPEG per film frame, zero-based, five digits, in a git-ignored `out/` folder of `11-cut/` named after the base
-it was split from. Stills, sheets and strips go in `11-cut/motion/out/` (the `OUT` below), never at the project
-root. Make them again whenever the picture changes; a stale folder
-gives confident, wrong previews. A finished cut split the same way works with the sheet tools too.
+Use a new folder per edit (`film-conform` §7). The script checks frame count and records
+the hash. A stale folder made previews look correct over the wrong cut. Allow about 500 MB
+for 5,847 frames at 1280x720. The sheet tools can also read a finished cut split the same way.
+Keep stills, sheets and strips in `11-cut/motion/out/` (`OUT` below).
 
 ## 3. Many stills from one bundle
 
 ```bash
-node scripts/stills.mjs OUT 660 2611 5714-5725 --entry=src/index.ts --id=FilmVfx [--scale=N] [--props=JSON] [--root=PROJECT]
+bash "$GRAPHICS/scripts/graphics.sh" stills OUT 660 2611 5714-5725 --entry=src/index.ts --id=FilmVfx [--scale=N] [--props=JSON] [--root=PROJECT]
 ```
 
 `remotion still` bundles the project again for every frame; this bundles once, opens one browser and renders back
@@ -35,17 +34,14 @@ ends. Files are `OUT/fNNNNN.png`. It starts Chromium with the scale forced, as `
 pixels match a real render, and passes the `disable-partial-raster` flag (`references/layer-contract.md`).
 `--passes=over,light` renders once per pass name with `{"pass": name}` added to the props.
 
-It renders on Chromium's software renderer (`--gl=swangle`) by default. Leave that alone: stills are what agents
-fire most often, and bursts of GPU stills from several agents ended a whole desktop session (`traps.md`,
-"Rendering"). Give one run many frames instead of starting one run per frame, and take a render slot
-(`film-workflows`) when other agents are working. `--gl=angle-egl` is for one watched check of a composition that
-needs the GPU.
+Have the lead collect many stills in one job. See `traps.md` under Rendering for the crash
+that motivated the software backend and `film-workflows` §7 for the shared slot.
 
 ## 4. Stills over the delivered picture
 
 ```bash
-scripts/preview.sh OUT 660 2611 3595-3600 --entry=src/index.ts --id=FilmVfx --props='{"picture":false}' --scale=0.6666666666666666
-scripts/preview.sh OUT 208-232 --entry=src/vfx/dev/hud.entry.tsx --scale=0.6666666666666666        # one layer's bench
+bash "$GRAPHICS/scripts/preview.sh" OUT 660 2611 3595-3600 --entry=src/index.ts --id=FilmVfx --props='{"picture":false}' --scale=0.6666666666666666
+bash "$GRAPHICS/scripts/preview.sh" OUT 208-232 --entry=src/vfx/dev/layer.entry.tsx --id=Dev --scale=0.6666666666666666        # one layer's bench
 ```
 
 Everything after `OUT` goes to `stills.mjs`; the transparent PNGs land in `OUT/overlay/` and each is laid over its
@@ -57,10 +53,10 @@ refuses a size mismatch, a missing base frame, and a failed render (it never com
 ## 5. Sheets, strips and a grid
 
 ```bash
-scripts/sheet.sh A B STEP OUT.jpg [COLS=4] [W=426]            # frames A to B-1, every STEP-th, each labelled with its film frame
-BASE_FRAMES=OUT scripts/sheet.sh 1450 1463 1 strip.jpg 7 640   # consecutive preview stills as one strip
-CROP=480:300:0:380 BASE_FRAMES=OUT scripts/sheet.sh 1451 1464 1 strip.jpg 7 480     # only a region: a press, a seal, a word rising
-scripts/grid.sh F OUT.jpg [X Y W H ...]                        # one frame with a labelled pixel grid and optional boxes
+bash "$GRAPHICS/scripts/sheet.sh" A B STEP OUT.jpg [COLS=4] [W=426]            # frames A to B-1, every STEP-th, each labelled with its film frame
+BASE_FRAMES=OUT bash "$GRAPHICS/scripts/sheet.sh" 1450 1463 1 strip.jpg 7 640   # consecutive preview stills as one strip
+CROP=480:300:0:380 BASE_FRAMES=OUT bash "$GRAPHICS/scripts/sheet.sh" 1451 1464 1 strip.jpg 7 480     # only a region: a press, a seal, a word rising
+bash "$GRAPHICS/scripts/grid.sh" F OUT.jpg [X Y W H ...]                        # one frame with a labelled pixel grid and optional boxes
 ffmpeg -start_number 5712 -i OUT/overlay/f%05d.png -vf "crop=820:180:240:478,tile=2x6" -frames:v 1 strip.png   # the same by hand
 ```
 
@@ -86,7 +82,7 @@ project's own (`PHRASES=FILE`).
 ## 7. A preview clip
 
 ```bash
-FRAMES=600-760 BASE=11-cut/out/my-film-base-v01.mp4 ID=FilmVfx WORK=~/.cache/my-film-scratch/test scripts/export-cut.sh test   # .../test/preview.mp4
+FRAMES=600-760 BASE=11-cut/out/my-film-base-v01.mp4 ID=FilmVfx WORK="$SCRATCH/test" bash "$GRAPHICS/scripts/export-cut.sh" test   # .../test/preview.mp4
 ```
 
 Renders only that range, composites it as the export would, keeps the base's sound for those frames, and writes
@@ -95,6 +91,6 @@ written: the clip's first frame is the cut's frame of that number.
 
 ## 8. The director
 
-Send pictures, not descriptions: a contact sheet or numbered stills with the question and a default
-(`film-books`). Open nothing that plays unless asked, and never autoplay; list the path of a preview clip instead.
-Embedded caption tracks do not show in every browser player: say so when captions matter.
+Use `film-books` §§3-6 for a paused clip with the question, recommendation and controls
+beside the relevant picture. Keep failed attempts in the log. Check caption visibility on the
+actual player. Some players omit embedded tracks.

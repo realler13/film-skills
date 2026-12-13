@@ -1,6 +1,6 @@
 # Recording plan: {{RECORDING IDS}} for Shorts {{NUMBERS}}
 
-<!-- Written by Claude with the director before he records (Branch C, references/real-footage.md). The shape follows
+<!-- Fill with the director before he records (Branch C, references/real-footage.md). The shape follows
      film 1's recording plan for its tips Shorts (November 2026): setup checklist, one section per take with timed
      steps, must-be-visible and avoid lists, a close-the-session checklist, and every key checked on the machine
      it is recorded on. Plain steps; the director reads it while recording. Saved, filled, as
@@ -28,11 +28,11 @@ Recorded on {{camera or machine}}; every key and menu below was checked on that 
 - [ ] Camera: {{position, height, distance}}; light: {{source}}; framing wide enough that a 9:16 window at zoom
       1.0 holds head and shoulders with room above.
 - [ ] Screen recordings: whole display, {{no audio}}, a neutral folder outside the home folder, an empty workspace.
-- [ ] **Test take, 10 s.** Check it with `ffprobe` (size, rate, sound) and step through it. Delete it.
+- [ ] **Test take, 10 s.** Check it with `ffprobe` (size, rate, sound) and step through it. Keep it out of the edit.
 
 **Every take:** hold still about **2 s** before the first word or key and **2 s** after the last. Leave about 1 s
-between presses. Rename the file at once: **`{{R1}}-take{{N}}.mp4`**. Keep the takes outside the repository; the lead
-makes the working copies and any masks.
+between presses. Rename the file at once: **`{{R1}}-take{{N}}.mp4`**. Keep originals read-only in `14-shorts/media/`.
+The lead prepares masked copies in `14-shorts/out/`.
 
 ## 2. The takes
 

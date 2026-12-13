@@ -1,46 +1,40 @@
-# Frozen media: {{slug}}-cut-{{VERSION}}
+# Frozen media for {{slug}}-cut-{{VERSION}}
 
-Put this note beside the manifest (for example `checkpoints/before-graphics-{{YYYYMMDD}}/README.md` next to
-`SHA256SUMS-media`). Fill every line; delete nothing.
+Keep this note beside `SHA256SUMS-media`. Fill every field.
 
-- **What is frozen:** the picture version {{VERSION}} of {{FILM}}: the film `11-cut/out/{{slug}}-cut-{{VERSION}}.mp4`,
-  its plates, its sound. {{N}} files.
-- **Frozen on:** {{DATE}}
-- **Approved by:** the director, after watching `11-cut/out/{{slug}}-cut-{{VERSION}}.mp4` on {{DATE}}.
-- **Manifest:** `SHA256SUMS-media`, made with
-  `freeze.sh make -C <project> checkpoints/before-graphics-{{YYYYMMDD}}/SHA256SUMS-media 11-cut/out/plates 01-song/media 11-cut/out/{{slug}}-cut-{{VERSION}}.mp4`
-- **Check:** `freeze.sh verify -C <project> checkpoints/before-graphics-{{YYYYMMDD}}/SHA256SUMS-media`
-  (or, from the project folder, `sha256sum -c --quiet checkpoints/before-graphics-{{YYYYMMDD}}/SHA256SUMS-media`).
-  Silent means unchanged. Run it before and after every later pass.
-- **Clock:** zero-based film frames at {{FPS}} fps, out points exclusive; {{TOTAL_FRAMES}} frames.
+| Field | Record |
+|---|---|
+| Picture | `11-cut/out/{{slug}}-cut-{{VERSION}}.mp4` for {{FILM}} |
+| Scope | Picture, plates and sound, {{N}} files |
+| Frozen on | {{DATE}} |
+| Approval | The director watched and approved this version on {{DATE}} |
+| Clock | {{TOTAL_FRAMES}} frames at {{FPS}} fps, zero-based with exclusive outs |
 
-## While this is frozen
+## Manifest and names
 
-- Nothing in `11-cut/out/plates/`, `01-song/media/`, `09-takes/` or `checkpoints/` is rewritten.
-- `11-cut/out/` only receives new files, under new names.
-- Later passes (graphics, captions, promos) write only into their own folders.
-- The conform and the cut are not run. Running them is a decision to change the picture: it is taken with the
-  director and starts with a new checkpoint.
+Run from the film root with `conform` set as in film-conform. Record the actual inputs below.
+Run `make` once. Run `verify` before and after every later pass. A silent exit 0 means unchanged.
 
-## Other names of the frozen film
+```bash
+manifest=checkpoints/before-graphics-{{YYYYMMDD}}/SHA256SUMS-media
+picture=11-cut/out/{{slug}}-cut-{{VERSION}}.mp4
+bash "$conform/freeze.sh" make -C . "$manifest" 11-cut/out/plates 01-song/media "$picture"
+bash "$conform/freeze.sh" verify -C . "$manifest"
+bash "$conform/names_of.sh" "$picture" .
+```
 
-List every name the film has (`names_of.sh 11-cut/out/{{slug}}-cut-{{VERSION}}.mp4 <project>`), and which of them
-are also the default output of a command:
+List every name of the frozen film and mark any command that writes there by default.
 
 - `11-cut/out/{{slug}}-cut-{{VERSION}}.mp4`
-- ...
+- {{OTHER_NAMES_AND_WRITERS}}
 
-## What may still change, and how
+## While frozen
 
-- A correction the next pass needs (an offset, a reframed take) is made by a separate script that reads the
-  frozen plates and writes a new base film under a new name. It never writes into the frozen files.
-- A changed shot makes a new revision: new plates by rename, a new film name, a new manifest and a new copy
-  of this note. This manifest stays as the record of {{VERSION}}.
+Follow film-conform `references/revisions.md`, “Freezing” and “Corrections to a frozen picture”.
+Record later graphics, captions and promos in their own folders. Keep this manifest for {{VERSION}}.
 
-## If the check fails
+## If a hash differs
 
-1. Do not "fix" the manifest.
-2. Find which file changed and when (`ls -l --time-style=full-iso`), and what ran then.
-3. Check whether the file has other names that still hold the approved bytes (`names_of.sh`), and whether the
-   checkpoint made at the freeze does.
-4. Tell the director what changed before restoring anything.
+Keep the original manifest. Check the modified file's time with `ls -l --time-style=full-iso` and
+identify the command that ran then. Check the other names and the checkpoint for the approved bytes.
+Tell the director what changed before restoring anything.

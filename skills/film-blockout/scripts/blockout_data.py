@@ -33,9 +33,11 @@ DEFAULTS = {
     "productionReviews": "06-production/reviews",
     "frames": "08-frames",
     "firstFramePattern": "08-frames/out/current/{id}-start.png",
+    "sheetPattern": "07-sheets/out/{group}/{id}.png",
+    "wallPattern": "07-sheets/out/walls/{id}-{d}.webp",
+    "blockoutPromptPattern": "08-frames/prompts/{id}-blockout.md",
     "decisions": "DECISIONS.md",
 }
-WALL_VIEW = "07-sheets/out/walls/{set}-{side}.webp"  # film-project references/naming.md, set wall views
 GUIDE_SENTENCE = ("The second image is the camera and layout guide: copy its camera position, lens, horizon, wall "
                   "positions, furniture and the place and facing of every figure. Its grey shapes are stand-ins; "
                   "take people, materials and light from the other images.")
@@ -147,6 +149,21 @@ def cam_same(a, b, pos=2e-3, focal=0.5, roll=0.05):
     return True
 
 
+def approved(shot, camera_ids):
+    """An answer choosing another angle cannot approve this one, even in an old export."""
+    review = shot.get("review") or {}
+    choice = (review.get("answer") or {}).get("id")
+    return (review.get("verdict") == "right" and cam_same(review.get("cameraApproved"), shot.get("camera"))
+            and (choice not in camera_ids or choice == shot["id"]))
+
+
+def open_question(shot):
+    review = shot.get("review") or {}
+    choice = (review.get("answer") or {}).get("id")
+    return bool(shot.get("decision") and (not choice or choice == "other")
+                and not (review.get("note") or "").strip())
+
+
 # ---------------------------------------------------------------- locations
 class Location:
     def __init__(self, key, geo_path, cam_path, geo, cams):
@@ -219,8 +236,15 @@ def read_rows(path):
         return []
     data = json.loads(p.read_text(encoding="utf-8"))
     if isinstance(data, dict):
+        if data.get("_template"):   # an unfilled template is not a shot list
+            return []
         data = data.get("shots") or data.get("rows") or []
-    return [r for r in data if isinstance(r, dict) and r.get("id") and not str(r["id"]).startswith("<")]
+    if isinstance(data, dict):   # documentary shape: {"shots": {"D01": {...}}}
+        data = [dict(v, id=v.get("id", k)) for k, v in data.items() if isinstance(v, dict)]
+    if not isinstance(data, list):
+        return []
+    return [r for r in data if isinstance(r, dict) and r.get("id") and not r.get("_template")
+            and not str(r["id"]).startswith("<")]
 
 
 def compass_side(bearing):

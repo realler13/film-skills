@@ -1,4 +1,7 @@
-# Template: the performer on screen, no voice (Seedance 2.5, reference mode)
+# Template: the performer on screen, no voice (Seedance, reference mode)
+
+Use a short description such as “the singer” for `<ROLE>`. Story names can appear as lettering. In
+“Only one <ROLE> appears.” drop the article (“Only one singer appears.”).
 
 The filled prompt is saved as `09-takes/seedance/prompts/<ID>.md`, the take plan's `promptFile`.
 
@@ -11,10 +14,10 @@ take's length.
 
 【Reference Asset Roles】
 Use @Image1 as the first frame.
-This first frame defines <NAME>'s clothes, the set (<the place as the first frame shows it>), the light and the camera's starting view.
-@Image2 is <NAME>'s character reference sheet: use it for her face, her hair and her skin. It is never shown as a shot; its layout, its plain background and its several views are not used.
+This first frame defines <ROLE>'s clothes, the set (<the place as the first frame shows it>), the light and the camera's starting view.
+@Image2 is <ROLE>'s character reference sheet: use it for her face, her hair and her skin. It is never shown as a shot; its layout, its plain background and its several views are not used.
 
-【Subject】 <NAME>: <the identity text, word for word, once>, <the look>. Only one <NAME> appears.
+【Subject】 <ROLE>: <the identity text, word for word, once>, <the look>. Only one <ROLE> appears.
 
 【World】 <one paragraph: the place, the light, the medium>.
 
@@ -26,7 +29,7 @@ This first frame defines <NAME>'s clothes, the set (<the place as the first fram
 
 【Core Requirements】
 1. Nobody sings or speaks: her lips stay closed (a smile is fine).
-2. Keep <NAME>'s face, hair and clothes as in @Image1 and @Image2 throughout; the set, its colours and the light stay as in @Image1.
+2. Keep <ROLE>'s face, hair and clothes as in @Image1 and @Image2 throughout; the set, its colours and the light stay as in @Image1.
 3. Natural anatomy: hands with five fingers, no extra or fused fingers, no distorted limbs.
 4. No on-screen text, captions or subtitles appear.
 ```

@@ -3,34 +3,32 @@
 "Fine for video" is not a verdict. A fault in the first frame is in every frame of the take made from it, and a
 video model does not repair a hand: it animates it.
 
-Worked example, film 4. The stills agent had put ten start frames on a "held" list with notes such as "won't show
-in video". The list was cleared by decision so that generation could start. The director then looked at the picks
-and rejected ten at sight: hands "made of rubber", a hand with four fingers, three hands for two people, a ring like
-a lump, a ring on the wrong finger, the wrong television, a plug that could not go into its socket. A strict review
-of every still and take followed and sent about thirty stills back.
+Film 4 released ten held starts on the assumption that motion would hide the faults. The director
+rejected all ten. A full review sent about thirty stills back. Reviewers had counted fingers at
+fit-to-screen size, missed how arms connected and compared props against combined sheets. Two end
+frames inherited bad starts. Apply a later sheet to earlier shots too. A correct first frame still
+needs a separate motion review.
 
-Why the stills had passed, in the review's own words (the honest list):
+## 1. Establish the side
 
-1. The maker's held list was accepted wholesale "for video".
-2. Earlier rounds counted fingers and stopped there. Counting is not enough.
-3. Props were compared with a combined sheet, or with nothing: there was no single-prop sheet to lay beside them.
-4. A sheet made later was not run back over the stills already passed.
-5. Reviewers were not given the standard in words, so each used their own.
-6. Two end frames were made from starts that had the fault, and inherited it.
-7. Everything was judged at fit-to-screen size. And matching a take's first frame says nothing about what the model
-   adds during the motion.
+- A profile facing picture left shows the person's left side. Facing picture right shows their right.
+  Imagine facing east with the camera to the south. It sees your right side as you face picture right.
+- With fingers up and palm toward the camera, thumb on picture right means a right hand. With fingers
+  down and palm forward, thumb on picture right means a left hand. A hanging-hand test on a raised palm
+  put a cuff on the wrong hand.
+- In front view the person's left wrist is on picture right. Check every profile and sided panel against
+  the approved layout and the side rule, not against the front panel. Mirroring moves pockets, badges and buttoning too.
 
 ## The check, on every try, at full size
 
-Write each answer in the log. Give this list to reviewers word for word.
+Give reviewers these eight tests plus the bible entries and single-prop sheets. Log each answer or why it does not apply.
 
-1. **COUNT.** Every visible hand: a thumb and four fingers, each finger with its own knuckle, none fused, none
-   doubled. Count the hands in the frame and the people they belong to: never more than two per person.
+1. **COUNT.** For a standard hand expect a thumb and four fingers, each finger with its own knuckle, none fused, none
+   doubled. Document any deliberate exception in the shot plan first. Count the hands in the frame and the people they belong to: never more than two per person.
 2. **NAME THE HAND.** Left or right, worked out from the side the thumb is on and whether you see the palm or the
    back. Check it against the prompt and the continuity entry (which hand holds the remote, which wears the ring).
-   In profile: facing picture LEFT shows the person's LEFT side, facing picture RIGHT their RIGHT side (film 7's
-   checks had this backwards until 30 Nov 2026). With a blockout, the shot's `layout.json` words give the side and
-   which picture side the anatomical right hand is on.
+   Use the side rules above and the shot's `layout.json` when available. Describe any occlusion. Do
+   not invent hidden fingers to make a count pass.
 3. **FOLLOW THE ARM.** From each hand back along the wrist and forearm to the shoulder or the frame edge: the arm
    must reach a body standing where that person is. No wrist bent further than a real wrist bends, no forearm lying
    along a frame edge, no finger bending backwards, no arm longer than its pair, no limb passing through a solid
@@ -50,37 +48,24 @@ Write each answer in the log. Give this list to reviewers word for word.
 8. **NOTHING ELSE MOVED.** For an edit, lay the try over the pick it came from: only the one thing changed. For an
    end frame, lay it over its start: only the one change of its prompt.
 
-Verdicts: ACCEPT, or REDO with the line that failed. There is no "note" for a hand or a prop.
+Mark PASS or REDO with the failed line for the hand and prop test. Report unrelated faults under
+`references/review-doc.md`.
 
 ## The props continuity check, before any take
-
-Done once the shot stills exist and before the first video credit is spent.
 
 1. For each prop in the continuity bible, list every still that shows it.
 2. Crop the prop from each, enlarge it, and lay the crops side by side with the prop's sheet (one comparison sheet
    per prop, saved in `08-frames/out/props-check/`). Do the same for sets of identical objects (a wall of televisions: count rows and columns, compare
    sizes and proportions).
-3. Grade every difference:
-   - **FIX**: it would be noticed in the cut, or the start and end frames of one clip disagree, so the take would
-     morph one into the other.
-   - **NOTE**: wrong against the bible but soft, small, brief, or consistently wrong across the cut.
-4. Write each FIX as a one-change edit: the still first, the single-prop sheet second.
+3. Treat a mismatch as REDO. A difference between start and end can morph during a take. An unclear
+   detail remains held until checked. Record missing sheets and compare related views again when they arrive.
+4. For an isolated prop correction use the still first and its single-prop sheet second. For example:
 
    ```text
    Change only the shape of the television's screen: make it a 4:3 convex tube, narrower, with more cabinet on both
-   sides, as in the second image; keep the reflections and everything else exactly as it is. No text, no letters,
-   no logos.
+   sides, as in the second image. Keep the reflections and edge-to-edge framing. No text, no letters,
+   no logos. Change nothing else.
    ```
-5. Report totals (film 4: 19 FIX items on 17 stills, 17 NOTE rows), the comparison sheets' paths, and which props
-   still have no sheet of their own, as one report in `08-frames/reviews/` (`FRAMES-props-check.md`).
-
-The check also tells you which sheets are missing: the faults cluster on the props that had none.
-
-## Briefing reviewers
-
-- Give them the eight lines above, the bible entries and the sheets' paths. A reviewer told only "check the hands"
-  counts fingers.
-- They open every pick at full size and make their own crops; the maker's log is read after their own look, not
-  before, and is not evidence.
-- Reviewers work by group (by scene or batch); the lead confirms every REDO itself before it goes on the list, and
-  does not overrule a strict hold to keep the schedule (`film-workflows`).
+5. Save totals, missing sheets and comparison paths in `08-frames/reviews/FRAMES-props-check.md`.
+   Film 4 logged 19 repairs on 17 stills plus 17 notes. Faults clustered on props without their own
+   sheets. Those old notes do not make a present-day exception.

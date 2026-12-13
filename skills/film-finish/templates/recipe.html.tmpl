@@ -4,19 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{TITLE}} Recipe</title>
+<meta name="built" content="{{BUILT}}"><meta name="audience" content="print"><!-- YYYY-MM-DD HH:MM PT, when this file was built; also printed below the title (director, 13 Dec 2026) -->
 <!--
-  The recipe of a finished film: structure and CSS of the format the director approved on film 2, with no film
-  content. Save as 13-final/recipe/{{SLUG}}-recipe.html, fill every {{...}}, delete the comments you no longer need,
-  then:
-    scripts/build_pdf.sh 13-final/recipe/{{SLUG}}-recipe.html 13-final/recipe/{{SLUG}}-recipe.pdf --pages <scratch folder>
-    python3 scripts/check_recipe.py 13-final/recipe --slug {{SLUG}}
-  Rules (references/recipe-format.md): plain factual English, no em-dashes, only facts from the project's files,
-  "not recorded" (class nr) where a fact is missing, no keys, emails or paths outside the repository, images JPEG at
-  most 1200 px wide in 13-final/recipe/img/, the PDF under 7.5 MB. A code-only film renames section 6 "The code build" and may
-  replace sections 4 and 5 (see the reference). Keep the section numbers in order.
-  Fonts: the project's own font files may be loaded with @font-face from a path inside the repository, for example
-    @font-face { font-family: "Inter"; src: url("../../public/fonts/InterVariable.ttf") format("truetype"); font-weight: 100 900; }
-  Without them the stacks below fall back to system fonts.
+  Print template only. Fill and remove placeholders and these instructions before checking.
+  See film-finish section 6 for the checks and the separate director review page.
 -->
 <style>
 :root { --ink: #231b17; --muted: #6b5a50; --rule: #e2d6cd; --clay: #c9785a; --paper: #ffffff; --tint: #f7f1ec; }
@@ -77,6 +68,7 @@ ol.learn li { margin-bottom: 1.6mm; }
 <section class="cover">
   <p class="muted" style="letter-spacing:0.08em;text-transform:uppercase;font-size:8.5pt;margin-bottom:3mm">{{FESTIVAL OR OCCASION}} · Recipe</p>
   <h1>{{TITLE}}</h1>
+  <p class="muted built" style="font-size:8pt">built {{BUILT}}</p>
   <p class="log">{{ONE OR TWO SENTENCES: WHAT HAPPENS IN THE FILM}}</p>
   <figure class="cover-img"><img src="img/cover.jpg" alt="{{WHAT THE STILL SHOWS}}"><figcaption>Film frame {{N}} ({{M:SS}}), {{SHOT}}: {{HOW THIS FRAME WAS MADE}}.</figcaption></figure>
   <table class="kv">
@@ -111,7 +103,7 @@ ol.learn li { margin-bottom: 1.6mm; }
   <h3>Tools and versions, as recorded</h3>
   <table>
     <thead><tr><th>Stage</th><th>Tool</th><th>Version or settings recorded</th><th>Who ran it</th></tr></thead>
-    <tr><td>{{STAGE}}</td><td>{{TOOL, IN film-text's CREDIT WORDING}}</td><td>{{VERSION, or <span class="nr">not recorded</span>}}</td><td>{{THE DIRECTOR / CLAUDE / CODEX}}</td></tr>
+    <tr><td>{{STAGE}}</td><td>{{TOOL, IN film-text's CREDIT WORDING}}</td><td>{{VERSION, or <span class="nr">not recorded</span>}}</td><td>{{WHO RAN THIS STEP, AS RECORDED}}</td></tr>
   </table>
   <p class="small muted">{{RECORDED SPENDS, EACH WITH ITS SOURCE FILE; "Total spend across all tools is not recorded" WHEN IT IS NOT}}</p>
 </section>
@@ -173,7 +165,7 @@ ol.learn li { margin-bottom: 1.6mm; }
 <!-- 9 -->
 <section>
   <h2><span class="n">9</span>Shot table</h2>
-  <p class="small muted">Every shot of the final cut, in order. {{WHERE THE PROMPTS COME FROM}}. Thumbnails are the middle frame of each shot in the published film.</p>
+  <p class="small muted">Every shot of the final cut, in order. {{WHERE THE PROMPTS COME FROM}}. Thumbnails are the middle frame of each shot in the checked upload.</p>
   <table class="shots">
     <thead><tr><th></th><th>Shot</th><th>Timecode</th><th>Tool</th><th>Prompt, short form</th><th>Notes</th></tr></thead>
     <tr class=""><td class="th"><img src="img/t0.jpg" alt=""></td><td><b>{{ID}}</b><br><span class="muted">{{TITLE}}</span></td><td class="mono">{{IN}}<br>{{OUT}}<br><span class="muted">{{N}} f</span></td><td>{{TOOL}}<br><span class="muted">{{ROUND}}</span></td><td class="pr">{{FIRST WORDS OF THE PROMPT …}}</td><td class="nt">{{NOTE FROM THE EDIT DATA}}</td></tr>

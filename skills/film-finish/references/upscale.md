@@ -1,77 +1,82 @@
 # Upscaling the generated picture
 
-Everything here is dated November 2026: endpoints, model names, credits and prices are the service's own and
-change. Run `status` and `estimate` and read the numbers the service gives you. The worked examples are the runs
-of films 1, 2, 3 and 4 through the Topaz Labs video API, with this skill's script or an earlier copy of it.
-
-Contents: 1 when and in what order · 2 the tool · 3 spending rules · 4 the runs so far · 5 the check · 6 undoing
-the level shift · 7 audio · 8 a patch instead of a second full job · 9 archive material.
+Use the provider quote for this source and output. Section 4 lists previous bills.
+The script handles a single upload. Splitting a reel changes both the estimate and the map.
 
 ## 1. When, and in what order
 
-Upscale **after the director calls the cut final at C10**, never before, and only the picture that was generated
-(takes, stills moved in code, archive). Code-made picture is rendered again at the master size instead
-(`references/paths.md`, `film-code`).
-
-1. Correct the picture at its working size (conform, reframe, remove any canvas offset): this is the base film,
-   `11-cut/out/<slug>-base-vNN.mp4`.
-2. Measure every track and position on that picture (`film-graphics`).
-3. Get the free estimate and the director's yes with a number (C10).
-4. Upscale the base, picture only, into `13-final/master/out/`.
-5. Prove the upscale did not move, re-time or re-level the picture (section 5).
-6. Rejoin the approved sound by packet copy (section 7).
-7. Render the graphics overlay natively at the master size over the upscale, with the film's own base filter
-   (`film-graphics/references/export.md`).
-
-Upscaling a film that already carries graphics softens the type and lets the model re-draw it. Film 4 did it
-anyway, as one job; the trade-off is in `references/paths.md`.
+Follow `references/paths.md` to build the source after C10. Upload a silent stream copy only.
+Film 3 checked every decoded frame against its original after stripping sound. Check the
+returned picture before rejoining the approved audio and rendering the native overlay.
 
 ## 2. The tool
 
+Set `F` as in `film-finish`, `slug` to the film id and `version` to the locked version such as `v03`.
+For a reel, substitute the mapped reel for `base` and give its outputs distinct names.
+Bash needs GNU stat, ffprobe, jq, awk, curl and md5sum. The first two commands are offline.
+
 ```bash
-B=11-cut/out/<slug>-base-vNN.mp4
-scripts/upscale.sh dry $B --size 4k                  # free and offline: probes the file, prints the request
-scripts/upscale.sh status                            # free; needs no key
-scripts/upscale.sh balance                           # free
-scripts/upscale.sh estimate $B --size 4k             # free: creates a request without accepting it
-MAX_CREDITS=150 scripts/upscale.sh run $B 13-final/master/out/<slug>-base-vNN-4k.mov --size 4k     # SPENDS CREDITS
+M=13-final/master
+base="11-cut/out/$slug-base-$version.mp4"
+silent="$M/out/$slug-plates-$version.mp4"
+up="$M/out/$slug-base-$version-4k.mov"
+ffmpeg -n -i "$base" -map 0:v:0 -c copy "$silent"
+bash "$F/upscale.sh" dry "$silent" --size 4k
+bash "$F/upscale.sh" status
+bash "$F/upscale.sh" balance
+bash "$F/upscale.sh" estimate "$silent" --size 4k
 ```
 
 - **`--size` is required** for `dry`, `estimate` and `run`: `4k` (3840x2160), `1080p` (1920x1080) or any `WxH`.
   There is no default, so nothing is priced or paid at a size nobody chose. The size must keep the source's
   aspect within 0.5% and must not be smaller than the source. From 1280x720, 4K is a factor of 3 and 1080p 1.5.
-- Settings by environment: `FILTERS='[{"model":"prob-4","auto":"Auto"}]'` (Proteus: stays faithful to the
-  source, sharpens and cleans; every film so far); `ENCODER=ProRes PROFILE='422 HQ' CONTAINER=mov`; `POLL=20`.
-  Another model on the same API (Starlight Precise, `slp-2.6`) re-draws detail and cost about five times as much.
-- **No frame interpolation is requested**: the result keeps the source frame rate and frame count. The result has
-  no audio.
-- The key is `TOPAZ_API_KEY` in the environment or in `ENV_FILE`. Default: the film's root `.env` when it holds the
-  key, otherwise the machine's shared key file `~/.config/film-secrets/topaz.env` (folder mode 700, file mode 600,
-  only the `TOPAZ_API_KEY=` line; made 7 Dec 2026 so no film hunts for another film's `.env`). Never print it,
-  never copy that file into a checkpoint or into another project: pass it by path (film 3 read film 1's file
-  through `ENV_FILE`).
-- `run` writes `OUT.part`, renames it, checks frame count and size (exit 3 on a mismatch), and deletes source and
-  result from the service's storage (they would otherwise stay seven days).
-- Upload the picture alone: a stream copy without sound (`ffmpeg -i base.mov -map 0:v:0 -c copy picture.mov`,
-  written to `13-final/master/out/`).
-  Film 3 uploaded a 211 MB picture-only stream copy of its base, every decoded frame with the base's own hash.
+- The script defaults to `FILTERS='[{"model":"prob-4","auto":"Auto"}]'`, `ENCODER=ProRes`,
+  `PROFILE='422 HQ'`, `CONTAINER=mov` and `POLL=20`. Topaz lists Proteus with this id and
+  automatic settings. Starlight Precise 2.6 (`slp-2.6`) is legacy, succeeded by Starlight 2.7
+  (checked 12 Dec 2026). The older model redrew detail and cost about five times as much
+  in the November 2026 comparison. Check the chosen model and output settings before use.
+- The request omits interpolation and audio. Check the returned rate, count and streams.
+- Supply `TOPAZ_API_KEY` through the environment or point `ENV_FILE` at a protected file outside
+  the project. Never print or copy credentials into a project, log or checkpoint.
+- Download promptly. Polling again does not extend the link. Topaz deletes the files after
+  seven days by default, sooner with a shorter lifetime (checked 12 Dec 2026). `run` writes
+  `OUT.part`, probes it, renames it and requests remote deletion. Verify that response.
+  A count or size mismatch exits 3. Keep the source and investigate before using the result.
 
 ## 3. Spending rules
 
-- **Estimate first, then ask.** `estimate` is free and reserves nothing. Show the director the lower figure (the
-  one billed), the time, the frame count and the size, at C10 (`film-director`). The yes names the number.
-- **`MAX_CREDITS` is the number in the yes**, set just above the estimate. `run` refuses without it, when the
-  estimate's lower figure is over it, and when `OUT` exists.
+- Follow `film-director` section 4 and any active studio hold in the latest dated spending decision
+  (in December 2026: existing allowances or cashback only, no paid credits, fees or top-ups). Stop on unclear funding.
+- Topaz pricing and upload rules (checked 12 Dec 2026) apply to the standard video request.
+  Proteus costs 2 credits per billed gigapixel plus a data cost: 1 credit per GiB of estimated output, but
+  1 per GiB of the source file for ProRes and VP9 outputs (developer.topazlabs.com model pricing). The scale
+  step depends on the input and target. Creating an estimate spends no credits. Acceptance
+  reserves credits. Topaz specifies billing at the lower bound and recalculates on upload.
+  Show **both bounds**, estimated time, frame count, size, jobs and total cap at C10.
+  Confirm fees for status and balance queries, which were free in November 2026.
+- Check single-upload eligibility before reserving credits. Above both 500 MB and 1,000 frames
+  Topaz supplies multiple URLs. The script stops before acceptance. Split at suitable cuts,
+  update the map and quotes, and ask again. A multipart job needs a different uploader.
+- Include any test on a new source type and any patch. Deduct earlier charges and outstanding
+  commitments. Set `remaining` to the unused approved amount. The runner checks the full range
+  for the next job, including on resume before acceptance. It cannot total other jobs for you.
+  Using only the low estimate could put the reservation over the approved cap.
+
+```bash
+MAX_CREDITS="$remaining" bash "$F/upscale.sh" run "$silent" "$up" --size 4k
+```
+
+- `run` refuses an existing output. Keep the original input unchanged.
 - **Never submit twice.** The request id, the size and the step are kept in the job record: with `OUT` in an
   `out/` folder it is `<name>.topaz.json` one level up (`13-final/master/`, kept by git), otherwise `OUT.topaz.json`;
   `STATE=FILE` names it explicitly, and a record already beside `OUT` from an older run is used first. After an
-  interruption, run the same command again: it carries on with the same job. A rerun at another `--size` than
-  the record is refused. Deleting that file and starting over is a second charge.
+  interruption, run the same command again: it carries on with the same job. A different input path or size is refused.
+  If interrupted during acceptance or upload, check the request status before resuming. Deleting that file and starting over is a second charge.
 - Keep the job record in `13-final/master/` (estimate, settings, the service's reserve and
   commit transactions). Quote spend from that record, never from the estimate.
 - **A test clip first** on a new kind of source (film 1: 3 credits) and check it as in section 5.
 - **A refused spend is a stop.** When a permission check or the director's silence stops `run`, leave everything
-  prepared (the estimate, the upload file, the overlay rendered at full size, the remaining commands written into
+  prepared (the estimate, the silent input, the native overlay, the remaining commands written into
   `FINAL.md`) and wait. On film 3 the master waited that way and was made later the same day.
 
 ## 4. The runs so far
@@ -88,20 +93,20 @@ The 4K job cost about three times the 1080p jobs per frame. Use the estimate of 
 ## 5. The check
 
 ```bash
-uv run --script scripts/upscale_check.py 11-cut/out/<slug>-base-vNN.mp4 13-final/master/out/<slug>-base-vNN-4k.mov \
-  [--every 3] --report 13-final/master/<slug>-base-vNN-4k.check.json
+python3 "$F/upscale_check.py" "$silent" "$up" --every 1 --report "$M/$slug-base-$version-4k.check.json"
 ```
 
-It reads the luma plane of both films exactly as coded (a conversion to RGB reads 8-bit H.264 and 10-bit ProRes
+Install NumPy and OpenCV for Python 3.11 or newer. The default stride is 3. Use 1 for final checks.
+Frame counts and repeats always use every frame. The script reads the luma plane of both films exactly as coded (a conversion to RGB reads 8-bit H.264 and 10-bit ProRes
 slightly differently and would invent a difference) and reports:
 
 | Check | Passes when | Film 1 (1.5x) | Film 4 (3x) |
 |---|---|---|---|
-| frames | equal counts; each tested frame matches its own source frame better than its neighbours | 5,847 and 5,847; 174 of 174 | 4,771 and 4,771; 308 of 308 |
+| frames | equal counts; no neighbour has under 80% of the own-frame error on sampled motion (every fifth stride) | 5,847 and 5,847; 174 of 174 | 4,771 and 4,771; 308 of 308 |
 | shift (phase correlation against a plain Lanczos enlargement) | median within 0.227 source px, 95% of frames within 0.533 source px | median -0.15, -0.16 px | median -0.63, -0.61 px; 95% within 0.97 |
 | levels | mean luma within 2.5 codes; the fitted line `result = gain x source + offset` printed | 1.44 codes low (gain 1.00333, offset -1.652) | 0.88 codes low (gain 1.00143, offset -0.997) |
 | black | the result's mean on frames that are black in the source | not measured then | not measured then |
-| repeats | every repeated source frame still a near-copy | 1,265 intact | 148 intact |
+| repeats | broken repeats at most `max(1, repeat count // 50)`, inspect each exception | 1,265 intact | 148 intact |
 
 - **The shift limits are written in source pixels** so they hold at any factor (0.34 and 0.8 result px at 1.5x,
   0.68 and 1.6 at 3x). Film 4's own check carried fixed 1080p limits.
@@ -140,11 +145,11 @@ code values (times four for a 10-bit result):
 
 ## 7. Audio
 
-Rejoin the approved sound by packet copy, so the sound is the approved sound bit for bit:
+For a full-length base carrying the approved mix, rejoin it by packet copy. For a reel, wait until
+the composite is on the film clock and map the approved mix from the lock.
 
 ```bash
-M=13-final/master/out
-ffmpeg -i $M/<slug>-base-vNN-4k.mov -i 11-cut/out/<slug>-base-vNN.mp4 -map 0:v:0 -map 1:a:0 -c copy $M/<slug>-base-vNN-4k-sound.mov
+ffmpeg -n -i "$up" -i "$base" -map 0:v:0 -map 1:a:0 -c copy "$M/out/$slug-base-$version-4k-sound.mov"
 ```
 
 Write to a new name. Film 3 checked that the picture packets of the result hashed the same as the upscale's and
@@ -154,16 +159,14 @@ that the sound decoded to the same samples as the base's (9,198,000 samples). Si
 ## 8. A patch instead of a second full job
 
 When the cut changes after the upscale, upscale only the frames that are new. Film 2's preview-6 re-cut added 93
-frames with no match in the old picture. They went out as one 177-frame clip (four film segments, each with 6
-frames of the film's own neighbours on both sides, cuts included, dropped after; encoded near-losslessly with the
-source's BT.709 tags) for 2 credits; every other frame of the new base is the old upscale's ProRes packet, copied.
+frames with no match in the old picture. The November 2026 notes record a 177-frame upload,
+four segments and six neighbouring frames at each end. Those counts alone leave 36 frames
+unexplained. Map each segment, cut and handle explicitly. Encode the patch near-losslessly
+with the source's BT.709 tags, drop handles after the return and copy unchanged ProRes packets.
 Match frames by content, not by frame number, and check the patched base like any upscale (section 5).
-
-The same shape is the plan for a mixed film's generated segments (`references/paths.md`).
 
 ## 9. Archive material
 
-The same tool restores low-resolution archive, and the rules for real material apply: a model that re-draws
-detail invents detail. Use the faithful model on anything the film presents as record, never one that re-draws
-faces, and say in the credits that footage was upscaled (`film-director` owns the rules; `film-motion` lists which
-methods invent pixels).
+Follow `film-director` section 6 for provenance and `film-motion` section 7 for reconstruction.
+A model can invent faces. Keep documentary evidence intact. Ask before any restoration, document
+it in credits and never send archive or a generated still to a video service as a shortcut.

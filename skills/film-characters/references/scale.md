@@ -52,8 +52,8 @@ refused any prompt that told the artist to attach it. Mark the entry `"neverAtta
 
 ## Ages on one scale
 
-A character shown at several ages gets one canon per age on the same scale, with a sheet fraction so the sheets line
-up side by side (`canon.md`). Film 7's age variant (the security-director character twenty years younger) is a
+Give each adult age its own canon on the common scale. To align sheets, choose a baseline fraction of
+the page for the reference height. One study used `0.62 × height / reference height`. Film 7's age variant (the security-director character twenty years younger) is a
 separate catalog entry with its own sheet, and the drawing she measures in a photograph is a prop with its own
 height (104 cm), drawn in post rather than generated.
 
@@ -71,4 +71,4 @@ threshold still read.
   floor.
 - A close-up: the hand against its known size, the prop against the hand.
 - A set: a door 0.90 × 2.05 m against a person; a room's width by its door and board.
-- A face that must hold in a take: the eye distance floor (SKILL.md, "Face size is the main lever", `scripts/eye_distance.py`).
+- A face that must hold in a take: the eye distance floor (`drift-checks.md`, “Face size”).

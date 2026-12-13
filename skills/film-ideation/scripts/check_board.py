@@ -15,7 +15,8 @@ Gates (an ERROR fails the audit):
   windows     a sung take runs a whole number of seconds inside --sung-range and
               opens before its first word; a motion take is inside --motion-range
   plates      one plate is not the first frame of two takes, unless the later
-              shot says "continues": "<shot id>"
+              shot says "continues": "<shot id>". A motion shot without a start
+              frame needs stillPlanned=false and a nonempty list of ingredients
   banned      no word of the board's "banned" list (or --banned) anywhere in a shot
   todo        no TODO, TBD, FIXME, XXX or "???" left in any text field
   lead share  seconds with "lead_on_screen": true, against "lead_share_target"
@@ -40,7 +41,7 @@ learned from, generated seconds ran about twice what the cut shows).
 
 Examples:
   check_board.py 06-production/board.json
-  check_board.py 06-production/board.json --beats 03-review/analysis/beats.json --price-per-second 0.50   # your provider's list price today
+  check_board.py 06-production/board.json --beats 03-review/analysis/beats.json --price-per-second "$RATE"   # use a confirmed rate
   check_board.py 06-production/board.json --beats 03-review/analysis/beats.json --bars-only --require-provenance
   check_board.py 06-production/board.json --sung-range 4-15 --motion-range 4-12 --banned "brand,logo"
 
@@ -98,8 +99,9 @@ def main(argv=None):
                     help="how far a cut may sit from a beat, in seconds (default 0.03)")
     ap.add_argument("--sung-range", type=rng, default=(4, 15), metavar="LOW-HIGH",
                     help="whole seconds a sung or spoken take may run (default 4-15, Seedance 2.5 in November 2026: re-check)")
-    ap.add_argument("--motion-range", type=rng, default=(4, 12), metavar="LOW-HIGH",
-                    help="seconds a silent motion take may run (default 4-12; set it to your model's limits)")
+    ap.add_argument("--motion-range", type=rng, default=(3, 15), metavar="LOW-HIGH",
+                    help="seconds a silent motion take may run (default 3-15: Flow Omni, 3-10 s without a paid plan, "
+                         "checked 12 Dec 2026 in film-flow/references/flow-facts.md; set it to your model's limits)")
     ap.add_argument("--min-shot", type=float, default=1.0, metavar="S",
                     help="warn on a shot shorter than this outside a declared run (default 1.0)")
     ap.add_argument("--banned", default="", metavar="WORDS", help="comma-separated words added to the board's banned list")
@@ -126,7 +128,11 @@ def main(argv=None):
     banned = [w.strip().lower() for w in list(board.get("banned") or []) + args.banned.split(",") if w.strip()]
 
     grid = None
-    if beats:
+    if args.bars_only and not args.beats:
+        ap.error("--bars-only requires --beats")
+    if args.beats:
+        if not isinstance(beats, dict):
+            ap.error("--beats needs a JSON object")
         key = "downbeats" if args.bars_only else "beats"
         grid = sorted(float(t) for t in beats.get(key) or [])
         if not grid:
@@ -224,7 +230,11 @@ def main(argv=None):
                 err(f"plates: {sid} and {other} both start a take from plate {plate!r} "
                     f"(use another frame, or say \"continues\": \"{other}\")")
             starts.setdefault(plate, sid)
-        if tier in ("still", "parallax", "motion", "sung") and not plate:
+        if tier == "motion" and s.get("stillPlanned") is False:
+            refs = s.get("ingredients")
+            if plate or not isinstance(refs, list) or not refs or not all(isinstance(x, str) and x.strip() for x in refs):
+                err(f"plates: {sid} needs ordered ingredients and no plate for an ingredients-only shot")
+        elif tier in ("still", "parallax", "motion", "sung") and not plate:
             err(f"plates: {sid} is a {tier} shot with no plate")
 
         # banned, todo

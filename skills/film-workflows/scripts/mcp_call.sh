@@ -9,13 +9,14 @@ Usage:
   mcp_call.sh [--endpoint URL] TOOL 'JSON-ARGS' OUTFILE
   mcp_call.sh [--endpoint URL] --list OUTFILE
 
+Use for read-only lookups only. No image generation or spending.
 Calls one tool of an MCP server over HTTP (JSON-RPC "tools/call") and writes the text
 of the result to OUTFILE, so every answer an agent used is kept on disk and any agent
 can reach the server from a shell. --list writes the server's tool list (names,
 descriptions, input schemas) as JSON instead.
 
 Arguments:
-  TOOL         the tool's name, e.g. get_guide
+  TOOL         the name of a read-only tool from --list
   JSON-ARGS    the tool's arguments as one JSON object, e.g. '{"topic":"motion"}' ('{}' for none)
   OUTFILE      where the text goes; written as OUTFILE.part and renamed, so a failed
                call never leaves a half-written or empty answer under the final name
@@ -40,10 +41,12 @@ Limits:
   text/event-stream reply). A server that insists on an "initialize" handshake and a
   session id, or on an interactive sign-in, needs a real MCP client instead.
 
+  Needs bash, curl and python3.
+
 Examples:
-  mcp_call.sh --endpoint https://claudia.gallery/mcp get_recipe '{}' ~/.cache/myfilm-scratch/mcp/recipe.md
-  MCP_ENDPOINT=https://claudia.gallery/mcp mcp_call.sh get_guide '{"topic":"motion","offset":0,"max_chars":40000}' out/guide-motion.md
-  mcp_call.sh --endpoint https://claudia.gallery/mcp --list out/tools.json
+  mcp_call.sh --endpoint "$URL" --list "$SCRATCH/mcp/tools.json"
+  mcp_call.sh --endpoint "$URL" "$READ_TOOL" '{}' "$SCRATCH/mcp/answer.txt"
+
 USAGE
 }
 

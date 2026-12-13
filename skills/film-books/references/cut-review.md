@@ -6,15 +6,15 @@ film 4 wrote eleven by hand, cut v2 to cut v3k. This skill's builder generates t
 from the files the other skills write; a new version gets a new page and the old ones stay.
 
 ```bash
-# from the film root (film-project's folder standard, references/layout.md); scripts/ is this skill's folder
-python3 scripts/cut_sheets.py 11-cut/out/film-rough-v4b.mp4 11-cut/edit-decisions.json 11-cut/out/v4b
-python3 scripts/take_strip.py 09-takes/flow/out/S040-t02.mp4 11-cut/out/pool/S040-t02.jpg --frames 6     # one per pool clip
-python3 scripts/build_cut_review.py 11-cut/edit-decisions.json --film 11-cut/out/film-rough-v4b.mp4 \
+# Run from the film root. Only the lead runs --render, outside the Codex sandbox.
+python3 "$BOOKS/scripts/cut_sheets.py" 11-cut/out/film-rough-v4b.mp4 11-cut/edit-decisions.json 11-cut/out/v4b
+python3 "$BOOKS/scripts/take_strip.py" 09-takes/flow/out/S040-t02.mp4 11-cut/out/pool/S040-t02.jpg --frames 6     # one per pool clip
+python3 "$BOOKS/scripts/build_cut_review.py" 11-cut/edit-decisions.json --film 11-cut/out/film-rough-v4b.mp4 \
         --takes 09-takes/takes.json --verdicts 09-takes/verdicts.json \
         --lip 12-notes/lip-table-v4b.json \
         --response 12-notes/response-v4b.json --iterations 12-notes/iterations.json --reuse 12-notes/reuse-v4b.json \
         --strips 11-cut/out/pool --sheets 11-cut/out/v4b --out 12-notes/pages/review-v4b.html
-python3 scripts/check_pages.py 12-notes/pages/review-v4b.html --render 12-notes/out/page-shots-v4b
+python3 "$BOOKS/scripts/check_pages.py" 12-notes/pages/review-v4b.html --render 12-notes/out/page-shots-v4b
 ```
 
 ## 1. Where each part comes from
@@ -24,14 +24,18 @@ python3 scripts/check_pages.py 12-notes/pages/review-v4b.html --render 12-notes/
 | segments, sections, acts, open slots, archive | the edit (`11-cut/edit-decisions.json`) | film-conform |
 | the clean and the labelled cut | the cuts (`11-cut/out/NAME.mp4`, `NAME-labelled.mp4`) | film-conform |
 | take verdicts and windows | `09-takes/verdicts.json` | film-takes |
-| every take on disk (the pool) | `09-takes/takes.json` | film-takes |
+| kept takes with verdicts (the pool) | `09-takes/takes.json` | film-takes |
 | lip check rows | the lip table (`12-notes/lip-table-<ver>.json`) | film-takes |
 | "You said / Answer" rows | `12-notes/response-<ver>.json` | film-conform |
 | history per shot | `12-notes/iterations.json` | film-conform (appended at every version build) |
 | reuse counts | the reuse table (`12-notes/reuse-<ver>.json`, from `check_edit.py --reuse-json`) | film-conform |
 | pool strips, contact sheets, one frame per second | `11-cut/out/pool/<id>.jpg`, `11-cut/out/<ver>/contact-NN.jpg`, `persec-NN.jpg` | this skill (`take_strip.py`, `cut_sheets.py`) |
 
-The page computes no fact. If a number on it is wrong, the file it came from is wrong: fix that file and build
+Supply `--verdicts`. The pool excludes unjudged takes and rejected entries. An active take without a usable
+verdict stops the build. Check the source ids against `film-takes` section 3 before generating history,
+strips or contact sheets. Do not pass old rejection notes, clips or thumbnails into director data.
+
+The page reads production facts from the source files. If a number on it is wrong, the file it came from is wrong: fix that file and build
 again. A part whose file is not given is shown as one line saying which file and which skill would supply it.
 
 ## 2. What the page holds, top to bottom
@@ -61,7 +65,7 @@ again. A part whose file is not given is shown as one line saying which file and
 7. **Reuse count**, rule shown in the heading: a file at most 3 times, a moment at most twice; rows over it red.
 8. **Placeholders and open slots**: every slate or black segment and every open slot of the edit, with what
    will fill it and why it is still open.
-9. **The pool: every clip available**, each with a six-frame strip, its verdict and why, and where it is in the
+9. **The pool of kept options**, each with a six-frame strip, its verdict and why, and where it is in the
    cut; green rows are in use. The director can then say "swap segment 23 for S040-t02" with an id from the
    page. Film 6's pool listed 162 clips.
 10. **Contact sheet, one frame per segment, and the film at one frame per second**, from `cut_sheets.py`: the
@@ -79,7 +83,7 @@ again. A part whose file is not given is shown as one line saying which file and
   that the two files have the same length before building the page; the switch keeps the time only if they do.
 - **Real footage that is research only is said to be so on the page.** Film 6's talks layer carried the line
   "All talk footage is research only, rights not cleared" above its table.
-- **Check the page, then look at it**: `check_pages.py --render`, and open the two screenshots.
+- **Check the page, then look at it**: `check_pages.py --render`, and inspect all four views and interactions per section 9 of the main skill.
 
 ## 4. What film 4's hand-written pages added
 
@@ -93,8 +97,7 @@ Film 4's pages were written by hand per cut. Kept from them, and built into the 
 
 ## 5. Notes back
 
-The director answers on the page's terms: segment numbers, pool ids, times from the readout, or a click on the
-frame (section 6). His notes go into `12-notes/NOTES-<ver>.md` verbatim; film-conform routes each line by kind
+The director answers on the page's terms: segment numbers, pool ids, times from the readout, or a screenshot. Section 6 describes a future control. His notes go into `12-notes/NOTES-<ver>.md` verbatim; film-conform routes each line by kind
 (edit, still, take, code, graphics, text) and writes the next response file; film-director keeps the checkpoint
 record. The next version's page shows the answers.
 
@@ -119,7 +122,7 @@ What the feature does:
 - **Each click becomes a note row** in a "Notes on this version" list under the player: number, time with a
   jump button (pause, then seek), segment, his words. A dot marks the point on the frame while the playhead sits
   on that frame. Frame step buttons and keys (one frame back and forward) let him land on the exact frame first.
-- **Nothing leaves the machine.** No server and no network (the page check's offline rule). Rows are kept in the
+- **Nothing leaves the machine.** Use only local storage for notes. Rows are kept in the
   browser's local storage under the page's version name, so a reload keeps them. A **Copy notes** button copies
   the rows as Markdown lines and as JSON, the way the lip-sync pick page copies its picks. He pastes them to the
   agent; film-conform asks before saving them verbatim into `12-notes/NOTES-<ver>.md`, and the JSON goes beside

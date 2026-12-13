@@ -50,7 +50,7 @@ reviewer check each one on every still:
   filter), a contact shadow, blush cheeks. Avoid anything that reads as a product: a care tag, a brand label,
   packaging.
 - **`mirror`** flips the character, but text it holds must still read: flip the body, not the sign.
-- **A pose sheet bench** (`bench.entry.tsx`) draws every pose large on a neutral card, plus the lit variants and
+- **A pose sheet bench** (adapt `templates/layer.entry.tsx`) draws every pose large on a neutral card, plus the lit variants and
   a row at the actual in-film sizes. That sheet is what the director approves first.
 
 Template: [templates/cameo/Character.tsx](../templates/cameo/Character.tsx).
@@ -106,13 +106,13 @@ What made the cameo good was rounds of review with the director, each one lookin
 
 1. **The pose sheet** (section 3): is it cute, is it original, does anything read as merch?
 2. **One still per moment over the delivered picture.** A transparent `CameoOver` composition on the film clock
-   is laid over the same frames of the current preview (`over.sh OUT 84 521 1505 ...`). Add a sheet of all of
+   is laid over the same frames of the current preview (`scripts/preview.sh`, `references/preview.md` §4). Add a sheet of all of
    them, 3 by 2.
 3. **A guides still for every shot with a face:** the face track plus margin in one colour and the character's
    bounds in another, on several frames. The closest gap is written in the note.
-4. **Short clips with the film's sound** (`over.sh OUT 1448-1543 --clip=nod`): the only way to judge the beat
+4. **Short clips with the film's sound** (`FRAMES=1448-1543` with `scripts/export-cut.sh`): the only way to judge the beat
    lock by ear. The data check is not enough.
-5. **A reviewer agent** checks every rule against every still and against contact sheets of every clip (every
+5. **An independent reviewer** checks every rule against every still and against contact sheets of every clip (every
    4th frame), fixes small things inside the cameo's folder, and lists what needs the director.
 
 Work **on the bench** (the cameo's own folder) while other runs edit the film, and **mount it only after the
@@ -120,7 +120,19 @@ preview it was placed against is final.** Text that gains entrances or exits can
 
 ## 7. Mounting
 
-- One line in the over pass, inside `PlateSpace`: `<InPass pass="over"><Cameo f={f}/></InPass>`.
+Copy both files from `templates/cameo/` together. Import `createCameo` from the copied
+`moments.tsx`. Bind the film’s measured beat frames, face margin, fade and box lookup once.
+
+```ts
+const {Cameo, cameoAt} = createCameo({BEATS, FACE_MARGIN, rootFade, getTrack});
+```
+
+`getTrack(id)` returns `{filmIn, filmOut, boxes}` or `undefined`. Use `cameoAt(f)` in the
+checker. Replace the sample moment and beat indices together. Pass the absolute film
+frame as `f` from the clock wrapper. Use `guides` only for review.
+
+- One line inside `PlateSpace`: `<Cameo f={f}/>`. In a two-pass film it draws only in the over pass, read from
+  context as in [architecture.md section 8](architecture.md).
 - Add a prop switch (`cameo: false`) so a cut can be exported with and without it.
 - The cameo reads the shot map, the beats, the tracks and the fade from the film's own modules. Only numbers
   it keys to another graphic are its own, and the checker should compare those against the ledger.
@@ -128,7 +140,8 @@ preview it was placed against is final.** Text that gains entrances or exits can
 
 ## 8. A fan cameo of someone else's character
 
-Film 2's mascot belongs to a company the film is a fan of. A friendly cameo is fine as fan art if:
+Use an original design or material supplied with written permission for the film. Ask the director about
+rights and attribution. A disclaimer alone cannot grant permission. Film 2 kept these safeguards:
 
 - the drawing is **original** (no copied artwork, no logo, no product name), and reads as a **toy or fan
   drawing**, not official merchandise or an endorsement;
@@ -140,7 +153,7 @@ Film 2's mascot belongs to a company the film is a fan of. A friendly cameo is f
   If the project has no not-affiliated line yet, add one: the cameo's absence of one is easy to miss.
 - It never appears in promos or thumbnails, where it reads as an endorsement.
 
-Real people are never cameos: see `film-director`'s rules.
+Real people are never cameos: see `film-director` §6.
 
 ## 9. What the first round got wrong (film 2)
 

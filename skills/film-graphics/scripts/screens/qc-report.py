@@ -4,7 +4,7 @@
     python3 qc-report.py --title "..." --run NAME=DIR [--run NAME=DIR ...] --review FILE [--out FILE.md] [--strict]
 
 Each --run names a folder that holds what the tools wrote: bleed.json (qc-bleed.py), geom.json (qc-geom.py)
-and/or logos.json (qc-logos.py). --review is the hand-kept list of answers,
+and/or project-supplied logos.json. --review is the hand-kept list of answers,
 for example 11-cut/motion/reviews/qc-review.json: {"runs": {NAME: [rule, ...]}}, each rule
 
     {"tool": "geom" | "bleed" | "logos", "seg": "<segment name as the tools write it>" or "*", "kind": "FIT" (geom, logos) or "*",
@@ -12,11 +12,12 @@ for example 11-cut/motion/reviews/qc-review.json: {"runs": {NAME: [rule, ...]}},
      "answer": "FIXED: ..." | "SEEN: ..." (looked at, and why it is not a fault)}
 
 The first rule that matches a flag answers it. A flag no rule matches is UNREVIEWED; --strict exits 1 when any is
-left. v3j (REVIEW-V3I-A should fix 4, REVIEW-V3I-B should fix 5): under --strict a run's rules must name what they answer:
+left. Under --strict a run's rules must name what they answer:
 a rule whose "seg" or "kind" is missing or a wildcard, a geom or logos rule without its own "set", or a bleed rule
 without "frames" is an error, and so is the run-wide "*" list; a rule that answers no flag is listed as STALE. The Markdown lists, per run and tool, every flag with its answer, the unreviewed ones first. Standard library.
 """
 import argparse, json, os, sys
+sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 from pathlib import Path
 
 def match(pat, value):
@@ -33,11 +34,27 @@ def answer(rules, tool, seg, kind, name, frame=None):
             continue
         if r.get("frames") and frame is not None and not r["frames"][0] <= frame <= r["frames"][1]:
             continue
-        return r["answer"]
+        return r
     return None
 
 
-def flags_of(folder):
+def flags_of(folder, strict=False):
+    if strict:
+        files = [folder / f"{key}.json" for key in ("geom", "bleed", "logos")]
+        if not any(p.is_file() for p in files):
+            sys.exit(f"{folder}: no QC results")
+        for path in files:
+            if not path.is_file():
+                continue
+            data = json.loads(path.read_text())
+            if path.stem == "logos":
+                measured = data.get("bugs")
+            else:
+                measured = data and all(seg.get("frames", 0) > 0 for seg in data.values())
+                if measured and path.stem == "bleed":
+                    measured = all(len(seg["rows"]) == seg["frames"] for seg in data.values())
+            if not measured:
+                sys.exit(f"{path}: missing or incomplete QC measurements")
     out = []
     p = folder / "geom.json"
     if p.is_file():
@@ -59,7 +76,7 @@ def flags_of(folder):
         for row in json.loads(p.read_text())["flags"]:
             for k in row["flags"]:
                 d = f"{row['tape']} {row['mark']}" + (f": height {row['height']}, right {row['right']}, top {row['top']}" if "height" in row else "")
-                out.append(("logos", row["where"], k.split(":")[0], k.split(":")[1] if ":" in k else None, None, d))
+                out.append(("logos", row["where"], k.split(":")[0], k.split(":")[1] if ":" in k else row["mark"], None, d))   # a bare flag answers by its mark
     return out
 
 
@@ -79,31 +96,42 @@ def main():
     left_total = 0
     bad_rules = []
     if a.strict:
-        if review.get("runs", {}).get("*"):
+        if "*" in review.get("runs", {}):
             bad_rules.append('the run-wide "*" rules')
         for spec in a.run:
             name = spec.split("=", 1)[0]
             for i, r in enumerate(review.get("runs", {}).get(name, [])):
                 why = []
-                if r.get("seg") in (None, "*") or "*" in r.get("seg", ""):
+                if not str(r.get("answer") or "").strip():
+                    why.append("no answer")
+                if r.get("tool") not in ("geom", "bleed", "logos"):
+                    why.append("unknown tool")
+                if not r.get("seg") or "*" in r["seg"]:
                     why.append("no segment")
-                if r.get("kind") in (None, "*"):
+                if not r.get("kind") or "*" in r["kind"]:
                     why.append("no kind")
-                if r["tool"] in ("geom", "logos") and (r.get("set") in (None, "*") or r.get("set", "").endswith("*")):
+                if r.get("tool") in ("geom", "logos") and (not r.get("set") or "*" in r["set"]):
                     why.append("no set")
-                if r["tool"] == "bleed" and not r.get("frames"):
+                frames = r.get("frames")
+                if r.get("tool") == "bleed" and not (isinstance(frames, list) and len(frames) == 2
+                        and all(type(n) is int for n in frames) and 0 <= frames[0] <= frames[1]):
                     why.append("no frames")
                 if why:
-                    bad_rules.append(f"{name} rule {i} ({r['tool']} {r.get('seg')}): {', '.join(why)}")
+                    bad_rules.append(f"{name} rule {i} ({r.get('tool')} {r.get('seg')}): {', '.join(why)}")
+    if bad_rules:
+        sys.exit("Invalid QC rules:\n" + "\n".join(bad_rules))
     for spec in a.run:
         name, folder = spec.split("=", 1)
         folder = Path(folder).expanduser()
         rules = review.get("runs", {}).get(name, []) + review.get("runs", {}).get("*", [])
-        flags = flags_of(folder)
-        rows = [(t, s, k, n, fr, d, answer(rules, t, s, k, n, fr)) for t, s, k, n, fr, d in flags]
-        used = {r[6] for r in rows if r[6]}
-        present = {t for t in ("bleed", "geom", "logos") if (folder / f"{t}.json").is_file()}
-        stale = [r for r in review.get("runs", {}).get(name, []) if r["tool"] in present and r["answer"] not in used]
+        flags = flags_of(folder, a.strict)
+        rows, used = [], set()
+        for t, seg, kind, n, fr, detail in flags:
+            rule = answer(rules, t, seg, kind, n, fr)
+            if rule is not None:
+                used.add(id(rule))
+            rows.append((t, seg, kind, n, fr, detail, rule["answer"] if rule else None))
+        stale = [r for r in review.get("runs", {}).get(name, []) if id(r) not in used]
         left = [r for r in rows if r[6] is None]
         left_total += len(left)
         L += [f"## {name}", "", review.get("about", {}).get(name, ""), ""]
@@ -155,13 +183,11 @@ def main():
             L += [f"### Stale rules ({len(stale)}): they answer no flag of this run", ""]
             L += [f"- {r['tool']} {r.get('seg')} {r.get('kind', '')} {r.get('set', '')} {r.get('frames', '')}".rstrip() for r in stale] + [""]
         print(f"{name}: {len(rows)} flags, {len(left)} unreviewed, {len(stale)} stale rules")
+    L[1:1] = ["", f"{left_total} unreviewed flags across {len(a.run)} runs."]
     text = "\n".join(L) + "\n"
     if a.out:
         Path(a.out).write_text(text, encoding="utf-8")
         print("wrote", a.out)
-    if a.strict and bad_rules:
-        print("\n".join("WILDCARD RULE: " + b for b in bad_rules[:40]), file=sys.stderr)
-        sys.exit(f"{len(bad_rules)} rules answer flags without naming them")
     if a.strict and left_total:
         sys.exit(f"{left_total} flags are unreviewed")
 

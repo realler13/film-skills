@@ -37,7 +37,7 @@ Warnings (printed; they fail the run only with --strict)
   a reconstruction labelled only in the credits; a label card on a shot that is real material; a quote that
   is not marked "verbatim": true; a lower third longer than 8 seconds.
 
-  --shots FILE        the shot data with a provenance column (the film-director skill's shots.json; 06-production/shots.json):
+  --shots FILE        the shot data with a provenance column (the film-project skill's shots.json; 06-production/shots.json):
                       {"shots": [{"id", "startFrame", "endFrame", "provenance", "label", "labelWhere"}]}
   --cuts FILE         a JSON list of cut frames, {"cuts": [...]} or a shot map {"shots": [{"filmIn"}]}
                       (--shots also supplies cuts when --cuts is not given)

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Song intake: measure a song file without touching it, and print the SONG.md and CUES.md blocks.
 
-  python3 song_intake.py 01-song/media/<slug>-r3-take2.wav [--fps 30] [--title "R3 take 2"] [--json]
-  python3 song_intake.py 01-song/media/<slug>-r1-take1.mp3 --json   # the same numbers for a Suno candidate
+  python3 song_intake.py 01-song/media/song-r3-take2.wav [--fps 30] [--title "R3 take 2"] [--json]
+  python3 song_intake.py 01-song/media/song-r3-take2.wav --json   # measurements for the picked WAV
 
-Paths follow film-project's folder standard (numbered-v1): the master and the candidates are in
+Paths follow film-project's folder standard (numbered-v1): the picked WAV is in
 01-song/media/, the master block goes in 01-song/SONG.md (and 01-song/master.json), the cues header
 in 03-review/analysis/CUES.md. Run from the film root.
 
@@ -56,8 +56,8 @@ def probe(path):
 
 
 def loudness(path):
-    p = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', path, '-map', '0:a:0',
-                        '-af', 'ebur128=peak=sample+true', '-f', 'null', '-'], capture_output=True, text=True)
+    p = run(['ffmpeg', '-hide_banner', '-nostats', '-i', path, '-map', '0:a:0',
+                        '-af', 'ebur128=peak=sample+true', '-f', 'null', '-'])   # fail loudly: a failed ffmpeg would read as no silence
     err = p.stderr
     summ = err[err.rfind('Summary:'):] if 'Summary:' in err else ''
     def grab(label, unit):
@@ -75,8 +75,8 @@ def loudness(path):
 
 
 def silences(path, duration):
-    p = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', path, '-map', '0:a:0',
-                        '-af', 'silencedetect=noise=-50dB:d=0.25', '-f', 'null', '-'], capture_output=True, text=True)
+    p = run(['ffmpeg', '-hide_banner', '-nostats', '-i', path, '-map', '0:a:0',
+                        '-af', 'silencedetect=noise=-50dB:d=0.25', '-f', 'null', '-'])   # fail loudly: a failed ffmpeg would read as no silence
     starts = [float(x) for x in re.findall(r'silence_start:\s*(-?[\d.]+)', p.stderr)]
     ends = [float(x) for x in re.findall(r'silence_end:\s*([\d.]+)', p.stderr)]
     lead = ends[0] if starts and abs(starts[0]) < 0.01 and ends else 0.0
@@ -87,8 +87,8 @@ def silences(path, duration):
 
 
 def tail_level(path):
-    p = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-sseof', '-2', '-i', path, '-map', '0:a:0',
-                        '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True)
+    p = run(['ffmpeg', '-hide_banner', '-nostats', '-sseof', '-2', '-i', path, '-map', '0:a:0',
+                        '-af', 'volumedetect', '-f', 'null', '-'])   # fail loudly: a failed ffmpeg would read as no silence
     m = re.search(r'mean_volume:\s*(-?[\d.]+|-inf) dB', p.stderr)
     return None if not m or m.group(1) == '-inf' else float(m.group(1))
 
@@ -174,7 +174,7 @@ def markdown(m, title):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('audio', help='the master WAV in 01-song/media/, or a candidate file')
+    ap.add_argument('audio', help='the master WAV in 01-song/media/, or other supplied local audio')
     ap.add_argument('--fps', type=float, default=30.0, help='picture frame rate for the frame math (default 30)')
     ap.add_argument('--title', default='', help='a label for the block, such as "R3 take 2"')
     ap.add_argument('--json', action='store_true', help='print the measurements as JSON instead of Markdown')
@@ -191,7 +191,7 @@ def main():
             fh.write(markdown(m, a.title))
         os.replace(tmp, a.out)
     if 'POSSIBLE CLIPPING' in m['flags']:
-        print('warning: possible clipping; listen at the peaks before picking this file', file=sys.stderr)
+        print('warning: possible clipping; check the peaks by ear before locking the master', file=sys.stderr)
 
 
 if __name__ == '__main__':

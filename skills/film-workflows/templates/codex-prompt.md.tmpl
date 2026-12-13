@@ -1,56 +1,34 @@
-# Codex: {{PROJECT}} {{ROUND NAME}} ({{DATE}})
+# Handoff for {{round or build}}
 
-<!-- One hand-off, one file. The block below is what the reviewer reads and what the director pastes, unchanged.
-     A change after the review is a new review. Check it before handing over:
-       python3 <skill>/scripts/check_codex_prompt.py THIS-FILE.md
-     Paths inside the block are relative to the project root. Keep this file in the tasks/ folder of its stage:
-     07-sheets/tasks/CODEX-TASK-rNN.md, 08-frames/tasks/CODEX-TASK-bNN.md, 06-production/tasks/CODEX-BUILD-BRIEF.md. -->
+<!-- Keep one fenced block. Use relative paths. Delete inapplicable sections and fill each placeholder. -->
 
-Hand-off line (the one line the director pastes into Codex; Claude gives it with this file's full absolute path):
-Read {{full absolute path of this file}} and follow the instructions in it.
+```text
+Work inside the project layout (AGENTS.md). Read the stage README before writing.
+Task and scope: {{goal and round}}.
+Target folder: {{exclusive layout folder and allowed files}}.
+Read in order: {{decisions, spec, data, previous review, crops and current inputs}}.
+Shared files: {{owner and how to request changes}}.
 
-The block below is the prompt Codex follows.
+Steps and reporting stops
+1. {{Reconcile the book and source data before rebuilding dependent files.}}
+2. {{For code, give the locked facts, build order, checks and proof frames.}}
+3. {{For images, provide card inputs or check the director's downloads at full size.}}
+4. {{Log the step, hashes, evidence, holds and the next stop in the stage log.}}
 
-```
-Work inside the project layout (AGENTS.md). Never create a top-level folder.
-{{PROJECT}}: {{ROUND NAME}}. Project folder: the project root.
-Target folder: {{07-sheets/out/ | 08-frames/out/ | src/pieces/<piece>/ and 10-code/out/<piece>-vNN/}}.
+Image work only
+The director generates all images in Google Flow. Do not generate images or use image connectors.
+{{Run order, exact prompt, ordered attachments with roles, save-as name, or review checklist and crops.}}
+{{Give the lead the card data or PASS, FIX or REDO with the next card.}}
 
-Read these first, in full:
-- {{review file 1}} ({{what it holds: counts of PASS / FIX / REDO}})
-- {{review file 2}}
-The crops behind every verdict are in {{crops folder}}.
+CAMERA APPROVAL (keep for first-frame tasks)
+{{Gate result and date, batch IDs, approval export, guide render and layout lines for each shot.}}
+{{Shared camera order. Hold these shots until approved.}}
 
-Order of work (finish each step, log it, then the next):
-STEP 1: {{the book first, if anything in it changes: which entries, through which builder}}
-STEP 2: {{sheets: which REDO and FIX items, in which order}}
-STEP 3: {{first frames: which shots, which inputs, the fixed attachment order: place, guide render (blockout), character sheet, look sheet, prop}}
-STEP 4: {{pages and data: rebuild with the builders; never hand-edit a generated file}}
+Spend nothing. Do not launch browsers. Send browser checks and screenshots to the lead.
+Keep every try and preserve prior picks. Commit only if asked, by named code and text paths only.
+Run film-project/scripts/check_layout.py on the film and report the result. Lead with the outcome and open decisions.
 
-Rules for every step:
-- Check every image at full size against its sheets before keeping it: fingers, sides, faces, props. A fault in a
-  hand or a prop is a redo, never "fine for video".
-- Keep every try. Never overwrite a pick; a replaced file is kept under its SHA-256.
-- Log each step as you go in {{07-sheets | 08-frames}}/log.md, under a heading for this round, with every try and its SHA-256.
-
-CAMERA APPROVAL (first frames of shots whose place has a blockout; film-blockout). Delete for sheets and builds.
-- Camera gate: check_gates.py --before-frames {{ids}} passed on {{DATE}}; cameras approved in {{06-production/reviews/LOCATIONS-....json}}.
-- {{ID}}: camera approved {{DATE}}. Attach the place sheet, then 06-production/blockouts/out/{{L##}}/{{ID}}-guide.png with
-  the guide sentence, then cast, look, props. Paste the layout lines from 08-frames/prompts/{{ID}}-blockout.md as written.
-- Shared cameras, in this order: {{ID after ID}}.
-- Held, camera not approved: {{IDs and why}}. Do not make them.
-- A still that disagrees with its guide render (walls, places, facing, the side to camera, props) is a redo.
-
-Stop and report:
-- after {{step}}, with the new SHA-256 of each file and what you checked at full size;
-- after {{step}}, for Claude's full-size review.
-
-The stills run on the director's subscription: no cost limit.
-Commit code and text by name, never the images, never git add -A.
-Before you report done, run check_layout.py on the project and fix what it lists inside your target folder.
-
-THE DIRECTOR'S DECISIONS ({{DATE}}). They override the reports where they differ.
-1. {{decision, in the director's terms; if it changes the book: the book first, then rebuild}}
-2. {{decision}}
-3. {{decision}}
+THE DIRECTOR'S DECISIONS ({{date}}). They override conflicting reports.
+1. {{decision in the director's words}}
+2. {{decision or remove this line}}
 ```

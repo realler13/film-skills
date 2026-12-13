@@ -1,11 +1,11 @@
-#!/usr/bin/env -S uv run --script
+#!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.10"
 # dependencies = ["numpy", "pillow"]
 # ///
 """Find where a picture stops moving: per-frame motion of a film's frames, and the still runs per shot.
 
-  uv run --script motion_scan.py FRAMES_DIR [--shots SHOTS.json] [--out REPORT.json] [options]
+  python3 motion_scan.py FRAMES_DIR [--shots SHOTS.json] [--out REPORT.json] [options]
 
 FRAMES_DIR holds the film (or one take) as one image per frame, numbered from 0, e.g.
   ffmpeg -i 11-cut/out/<slug>-rough-v03.mp4 -start_number 0 -fps_mode passthrough -q:v 3 FRAMES_DIR/f%05d.jpg
@@ -37,8 +37,6 @@ import json
 import sys
 from pathlib import Path
 
-import numpy as np
-from PIL import Image
 
 
 def load_shots(path):
@@ -46,6 +44,7 @@ def load_shots(path):
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as err:
         raise SystemExit(f"{path}: cannot read the shots file: {err}")
+    total_frames = data.get("totalFrames") if isinstance(data, dict) else None
     if isinstance(data, dict) and "shots" in data:
         data = data["shots"]
     if isinstance(data, dict):
@@ -57,11 +56,17 @@ def load_shots(path):
         pair = s.get("range") or s.get("film")
         if "startFrame" not in s and isinstance(pair, list) and len(pair) == 2:
             s = {**s, "startFrame": pair[0], "endFrame": pair[1]}
-        if "startFrame" not in s or "endFrame" not in s:
-            raise SystemExit(f"{path}: shot {s.get('id', i)} needs startFrame and endFrame (or a [start, end] pair "
+        if "startFrame" not in s:
+            raise SystemExit(f"{path}: shot {s.get('id', i)} needs startFrame (or a [start, end] pair "
                              "named range or film)")
         shots.append({"id": str(s.get("id", i)), "title": s.get("title"), "start": int(s["startFrame"]),
-                      "end": int(s["endFrame"]), "roi": s.get("roi")})
+                      "end": None if s.get("endFrame") is None else int(s["endFrame"]), "roi": s.get("roi")})
+    for k, sh in enumerate(shots):   # film-conform's shots.json may leave endFrame to the next shot's start
+        if sh["end"] is None:
+            nxt = shots[k + 1]["start"] if k + 1 < len(shots) else total_frames
+            if nxt is None:
+                raise SystemExit(f"{path}: the last shot {sh['id']} needs endFrame (or totalFrames in the file)")
+            sh["end"] = nxt
     return shots
 
 
@@ -92,6 +97,7 @@ def small(img, width):
 
 
 def main():
+    global np, Image
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("frames", help="folder with one image per frame")
     ap.add_argument("--shots", help="shots file (see above); default: the whole folder as one shot")
@@ -111,6 +117,11 @@ def main():
                     help="also list frames whose motion is under LEVELS as repeats of the frame before (try 0.02; off by default)")
     ap.add_argument("--all", action="store_true", help="print every shot, not only the flagged ones")
     args = ap.parse_args()
+    try:
+        import numpy as np
+        from PIL import Image
+    except ImportError:
+        ap.error("install numpy and Pillow in the python3 environment")
 
     folder = Path(args.frames)
     if not folder.is_dir():
@@ -201,6 +212,7 @@ def main():
     print(f"{flagged} of {len(report['shots'])} shots flagged; stops are [first frame, end frame (exclusive), mean motion]. "
           "These are candidates: look at each one.", file=sys.stderr)
     if out:
+        out.parent.mkdir(parents=True, exist_ok=True)
         part = out.with_name(out.name + ".part")
         part.write_text(json.dumps(report, indent=1), encoding="utf-8")
         part.replace(out)

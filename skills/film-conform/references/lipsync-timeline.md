@@ -1,145 +1,127 @@
-# The lip-sync checkpoint: the director places the sung takes
+# The lip-sync checkpoint
 
-Read this right after the sung takes (Seedance or any other lip-synced supplier) land, and before any cut is built
-around the singing. It is the rule of `film-seedance` and `film-conform`, and the tools are in this skill's
-`scripts/` (`lipsync_timeline.py`, `open_lipsync_editor.sh`, `lipsync_readback.py`); the pick page that comes
-before or beside it is in `film-books` (`scripts/build_lipsync_pick.py`).
+## 1. What the lag measured
 
-Contents: 1 what went wrong on film 8 · 2 the rule · 3 the takes file · 4 the commands, in order · 5 what to look
-at after each step · 6 Kdenlive, not Remotion Studio · 7 what is not settled · 8 what could be automated later.
+Film 8 had 107 s of singing in 24 takes. Several weak correlations, frame warnings and cover edits
+left 3.4 s in the cut. In Kdenlive the director kept 19 takes for 60.9 s and hid five. A loose middle
+can still leave three useful seconds. A poor score alone is no verdict.
 
-## 1. What went wrong on film 8 ("Post-Quantum Now", 6 Dec 2026)
+The saved timeline showed a median slide of **+17 film frames** at 30 fps, range −98 to +121.
+For 14 of 19 keeps the first layout used a wet window that started 15 to 17 frames before the dry
+window sent to the supplier. On the same clock typical differences were +3 to +10 frames. One −100
+was a move to an earlier repeat. **Do not apply +17 to another round.** Compare the exact submitted
+window and the same occurrence of each phrase before interpreting the sign or size of a correction.
 
-- 24 Seedance takes, 107 s of singing. The automatic sync filter, the frame reviews and the cut builder together
-  left **3.4 s** of singing in rough v26, about 2 % of the film; 21 of the 24 takes were on screen for 0.0 s.
-- Each step was defensible on its own: a weak measured lag (correlations of 0.24 to 0.45), frame reviews that rated
-  mouth rows high, a cut builder that kept every high row's frames out, a rule against mouths on a repeated phrase
-  tail, and cover footage filling the holes. Nobody showed the director what had been thrown away; he found out by
-  watching the cut.
-- In Kdenlive, by eye and ear, the director **kept 19 takes and hid 5: 60.9 s of singing**, 18 times what the cut
-  had used. He slid most kept takes later than the measured placement, by 6 to 34 frames, **median +17 frames**
-  (0.57 s at 30 fps). Three moved much further (-98, -67 and +121 frames): those are re-placements, not small
-  corrections.
-- A sync score had been used as a gate. A take with a loose middle can still hold three good seconds; the filter
-  dropped the whole take. "Not proven in sync" was treated as "out of sync".
+## 2. Who places the takes
 
-`lipsync_readback.py` run on the director's saved project prints exactly these numbers (kept 19 of 24, 60.9 s,
-median +17, range -98 to +121), which is how this port was tested.
+Use film-takes sections 5 and 6 for measurement and the lip table. Normally give the director the master
+WAV, dry stem waveform and one full-length track per runnable take before cutting around the singing.
+Use Kdenlive for dragging, trimming and hiding tracks. For the optional pick page use film-books
+section 3 for screening and the lead review. Log every omission, seconds
+lost and reason, including failed takes. Compare the kept singing time with the cut to catch silent losses.
 
-## 2. The rule
-
-1. **Right after the sung takes land, build the lip-sync timeline** in Kdenlive: the master WAV, the dry vocal stem
-   with its waveform, and every take **full length on its own track at the measured lag**. The director places
-   them. This is the lip-sync checkpoint; no cut is built around the singing before it.
-2. **Placed takes are locked.** The cut builder never removes, trims or replaces a take the director placed. A
-   review row on a placed take becomes a note for him, not a cut.
-3. **The automatic lag and the sync scores are hints, never gates**: the lag is the starting position on the
-   timeline, a score or a review row is a label beside the take. Absence of proof of sync is not proof of bad sync.
-4. **Any tool that drops material lists what it dropped**, with seconds, on the review page (`film-books`), so the
-   director sees what is not in the cut. `lipsync_readback.py` lists the takes he hid; a cut builder must list the
-   sung seconds it left out and why.
-5. Learn from his placements: compare the placed takes with the measured lags (`lipsync_readback.py` prints the
-   median and range of the slides) and keep the result in the project's notes for the next film.
+The director can explicitly request one lip review on the assembled cut. Record that scope and mark
+the lead's placements **pending**. Keep existing director placements locked. A new defect or window conflict
+is a decision to raise, never permission to remove, trim, replace or retime a lock. Resolve the verdict
+with film-takes section 3 before rendering. A pending arrangement cannot stand in for a director readback.
 
 ## 3. The takes file
 
-One JSON file per round, written by the project from its take records (film-takes' sync measurements, the windows
-the takes were made from). Paths are relative to the project root.
+Write `11-cut/lipsync-r01-takes.json` from the actual job windows, relative to the film root.
+Here master sample zero is film frame zero. The editor needs a positive whole film rate.
 
 ```json
 {
-  "fps": 30,
-  "frames": 5460,
-  "width": 1280, "height": 720,
-  "master": "01-song/media/<song>.wav",
-  "vocal": "<the dry vocal stem>.wav",
-  "cut": "11-cut/out/<slug>-rough-v05.mp4",
+  "fps": 30, "frames": 5460, "width": 1280, "height": 720,
+  "master": "01-song/media/master.wav", "vocal": "01-song/out/stems/vocals.wav",
+  "cut": "11-cut/out/example-rough-v05.mp4",
   "takes": [
     {"take": "S140-t01", "shot": "S140", "file": "09-takes/seedance/out/S140-t01.mp4",
      "w0": 41.25, "lag": -0.458, "slot": [1230, 1290],
-     "r": 0.32, "section": "Chorus 1", "action": "what the shot shows",
-     "verdict": "FIX", "reason": "the earlier review's words", "usedSeconds": 0.0}
+     "r": 0.32, "section": "Chorus 1", "action": "sings at the window",
+     "verdict": "PART", "reason": "first phrase clean", "usedSeconds": 0.0, "recommend": "keep"}
   ]
 }
 ```
 
-- `w0`: master seconds where the take's audio window starts, **the window the take was made from** (the dry stem
-  window). Film 8 first read another window file whose start was 15 to 17 frames earlier for 14 of the 19 kept takes,
-  which put them that much early on the first timeline: the window must be the one sent to the supplier.
-- `lag`: the measured lag in seconds, positive when the mouth is late (`film-takes`, `scripts/take_sync.py`).
-- `start` may replace `w0` and `lag`: the film frame of take frame 0, given directly.
-- `fps` and `frames` of a take are read with ffprobe when absent. `slot` (film frames) puts a guide at the shot's
-  place in the shot list.
-- `cut` (optional) puts the current cut on the lowest video track, so the takes are placed in context.
-- `r`, `section`, `action`, `verdict`, `reason`, `usedSeconds` are only shown on the pick page.
+- `w0` is the start of the submitted audio in master seconds. Positive `lag` means mouth late.
+  `start = round(fps × (w0 - lag)) + offset` places take frame zero. The script uses Python rounding.
+  Supply an integer `start` instead of the pair for a known placement. `--offset` shifts **all** starts.
+- Use unique ids and files. Readback identifies clips by file. FFprobe fills source `fps` and `frames`
+  if absent. `slot` sets a film-frame guide and `cut` adds context underneath. Check warnings for takes that
+  the editor may clip at the master boundary. Fields from `r` onward are for the pick page.
+  The `recommend` field suggests `keep` or `drop`. Only the director decides.
+- For `trimIn` and exclusive `trimOut` in take frames, convert each to
+  `start + ceil(trim × fps / takeFps)`. The timeline and readback represent 1× playback.
 
-Per take, on the film clock (frame 0 = sample 0 of the master): `start = round(fps x (w0 - lag)) + offset`, the film
-frame where take frame 0 sits. `trimIn` and `trimOut` (exclusive) count take frames at the take's own rate. The used
-part plays at 1x from `start + ceil(trimIn x fps / takeFps)` to `start + ceil(trimOut x fps / takeFps)`: a sung
-take is never retimed.
-
-## 4. The commands, in order
-
-Run from the project root. Commands handed to the director use full paths, because the skill folders are not on
-his PATH (`film-workflows`).
+For the optional page, convert the corrected film-takes word table to a flat list in master seconds.
+Set `master_start` to the film time of master sample zero. A film opener would otherwise shift every word.
 
 ```bash
-# 0. (optional) the pick page: every take with the master at its lag, keep/drop, IN/OUT by frame (film-books)
-python3 ~/.claude/skills/film-books/scripts/build_lipsync_pick.py 11-cut/lipsync-r01-takes.json \
-    --out 09-takes/pages/lipsync-pick.html --media 09-takes/seedance/out/pick \
-    --words 03-review/analysis/words.json --key <slug>-lipsync-r01
-
-# 1. the timeline: base layout (rewritten each run) and the Kdenlive project (written once, never overwritten)
-python3 ~/.claude/skills/film-conform/scripts/lipsync_timeline.py 11-cut/lipsync-r01-takes.json \
-    --base 11-cut/lipsync-r01.json --project 11-cut/lipsync-r01.kdenlive
-python3 ~/.claude/skills/film-conform/scripts/lipsync_readback.py 11-cut/lipsync-r01.kdenlive --check   # 0 differences
-
-# 2. the director places the takes (through a render slot)
-~/.claude/skills/film-workflows/scripts/render_slot.sh --slot 1 --mem 8G -- \
-    ~/.claude/skills/film-conform/scripts/open_lipsync_editor.sh 11-cut/lipsync-r01.kdenlive
-
-# 3. read his placement back: the locked input of every later cut
-cp 11-cut/lipsync-r01.kdenlive 11-cut/lipsync-r01-director-<date>.kdenlive        # a dated safety copy
-python3 ~/.claude/skills/film-conform/scripts/lipsync_readback.py 11-cut/lipsync-r01.kdenlive \
-    --out 11-cut/lipsync-r01-edit.json
+master_start=0
+python3 - "$master_start" "$scratch/pick-words.json" <<'PY'
+import json, sys
+from pathlib import Path
+table = json.loads(Path("03-review/analysis/words.json").read_text(encoding="utf-8"))
+words = [w for line in table["lines"] for w in line["words"]]
+if not words or any(w["onset"] is None for w in words):
+    raise SystemExit("Check missing words before making the pick page")
+rows = [{"word": w["w"], "start": w["onset"] - float(sys.argv[1])} for w in words]
+with open(sys.argv[2], "x", encoding="utf-8") as out:
+    json.dump(rows, out, ensure_ascii=False)
+PY
 ```
 
-`--dry-run` on `lipsync_timeline.py` and `build_lipsync_pick.py` prints the layout and writes nothing.
-`lipsync_timeline.py --offset N` adds N film frames to every start (section 7 before using it).
+Pass `"$scratch/pick-words.json"` to `--words`. Check one repeated line against the master.
 
-## 5. What to look at after each step
+## 4. Build, check and read back
 
-- **After step 1**: the `--check` read-back reports 0 differences (the round trip is exact); `melt` loads the project
-  (the script runs it when installed). Open it once yourself: every take on its own named track, the vocal stem's
-  waveform visible, the guides at the shot slots. Takes that overlap are normal here.
-- **After step 3**: the printed differences per take (`start +17`: the take plays 17 frames later), the NOTE lines
-  (takes with no clip, split clips, a take on another take's track, overlaps between used takes), the kept count,
-  seconds and slide median. Overlaps between used takes are a question for the director, not something to resolve
-  silently. Then build the cut with the placed takes locked, and say on the review page what the cut left out.
+Use the variables from film-conform. Change the round for each new layout.
 
-## 6. Kdenlive, not Remotion Studio
+```bash
+round=11-cut/lipsync-r01
+build=("$round-takes.json" --root . --base "$round.json" --project "$round.kdenlive")
+python3 "$conform/lipsync_timeline.py" "${build[@]}" --dry-run
+python3 "$conform/lipsync_timeline.py" "${build[@]}"
+python3 "$conform/lipsync_readback.py" "$round.kdenlive" --root . --check
+```
 
-Film 8 tried both. In Remotion Studio the takes' timing came from the composition's props, so the timeline could not
-drag them, and **a double-click on a clip opens the code**. Nudging number props with the arrow keys worked but was
-slow, and the props needed two fixes to work at all: **every frame number needs `step 1`** (Studio steps by the
-schema's `multipleOf`, 0.0001 without it) **and integer validation** (Studio saved 206.0001 while its field said
-"expected int"; the reader refuses anything that is not a whole frame). The same holds for any number field a person
-edits in a page (the pick page's IN and OUT fields have `step=1` and are rounded). For placing takes against audio,
-use Kdenlive: drag, trim, switch a track off. Both round trips were tested at 0 differences.
+Expect zero differences before editing. Check the `melt` load result when available, named tracks,
+guides and waveform. Initial overlaps are normal. Keep the base and project together. Replacing the
+base would make the old placement appear to be a new edit. The builder refuses a changed base.
+For the director's session use the full paths and film-workflows section 7.
 
-## 7. What is not settled
+```bash
+bash "$SKILLS/film-workflows/scripts/render_slot.sh" --slot 1 --mem 8G -- \
+  bash "$conform/open_lipsync_editor.sh" "$PWD/$round.kdenlive"
+```
 
-- **The sign or size of the lag correction.** On film 8 the automatic placement was early by about half a second.
-  Not proven: whether the correction was applied with the wrong sign, or was only too small. Before trusting the
-  lag on a new film, compare the first takes the director places with their measured lags (step 3's summary) and
-  check the sign in the code that turns the lag into a window and a start. Only then use `--offset`.
-- Whether the slide depends on the phrase or the take, rather than being one offset: not measured.
+After the director saves and closes the project, snapshot both files and use a fresh output name.
 
-## 8. What could be automated later (none replaces the pass by eye)
+```bash
+bash "$SKILLS/film-director/scripts/checkpoint.sh" before-lipsync-r01-readback "$round.json" "$round.kdenlive"
+python3 "$conform/lipsync_readback.py" "$round.kdenlive" --out "$round-edit-01.json"
+```
 
-- A phoneme check: force-align the dry vocal to the lyrics (a forced aligner, or word timestamps), then check the
-  mouth per phoneme from face landmarks per frame (closed on m, b, p; open on vowels), for a per-word verdict ("'now'
-  at 10.6 s: mouth open 3 frames late") instead of one correlation per take.
-- Calibrate any such check on the director's choices (the kept and hidden takes, his slides) and measure how often it
-  agrees with him on held-out takes before it decides anything.
-- A running sync curve per take, so the good stretch inside a loose take is visible and can be kept.
+## 5. Read the differences
+
+- A positive slide moves the mouth later. Check each delta, hidden track, missing clip and moved clip.
+  Only the first split clip is read. Resolve splits and kept overlaps with the director. Summed seconds
+  can double-count overlaps. `--check` compares placements and does not resolve NOTE lines.
+- Use `use`, `locked`, trims and film ranges in the next cut. Compare a repeated phrase at both
+  occurrences. Two apparent sync faults were the next repeats, 105.7 and 105.3 frames away.
+  Moving the picture 106 and 105 frames corrected them without stretching.
+- For a reopened shot, compare A (current) and B (measured placement or speed) in the same short
+  clip against the master. Record the director's choice, including any cover, hold or speed exception,
+  in the cut data. One pick stayed at 1×, four frames earlier with the tail held. Recheck the assembled cut.
+
+## 6. Editor limits
+
+See [cut editors](cut-editors.md#remotion-studio-trimming-only) for the December 2026 Studio test.
+For any number control use whole-frame steps and reject fractions. A field once saved 206.0001.
+
+## 7. Future checks
+
+A per-phrase lag curve can locate a good section. A phoneme check could compare closures on m, b and p
+and openings on vowels with the dry vocal. Test against held-out director choices and inspect the words
+in motion before drawing conclusions.

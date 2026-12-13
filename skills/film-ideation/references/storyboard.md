@@ -1,34 +1,20 @@
 # The storyboard: from the sound to an audited board
 
-The board is where the film is decided. Stills, takes, the edit and the graphics all read from it, so an hour
-spent here is cheaper than any take. This file gives the order of work, the rules with the numbers they came
-from, the audit, and the message that goes to the director.
+Use the same shot IDs and clock for stills, takes, the edit and graphics. The board tests the plan
+before a take is made. The page the director sees has a drawn panel per shot, never a stick figure or grey box
+(film-books, book-patterns.md, “Storyboard panels”; checked at gate G4). Every new film makes one, starting with
+the shot list at stage 3 (director, 13 Dec 2026); films already past G4 keep the boards they have.
 
 Where the rules come from: the Claudia wiki's storyboard guide (claudia.gallery, read November 2026; adapted
 with credit), which records ten music videos with their directors' notes, and the two films this skill set was
 written after ("Arch, by the Way", 53 shots in 190 s; "Please Approve", 71 shots in 151 s). They are worked
 examples. A different film may set different numbers, but it should set them on purpose.
 
-## Contents
-
-1. Write these before any shot
-2. The sound's map: lines, beats, bars, hits
-3. The hook
-4. Cut rhythm and the bar map
-5. How long a shot holds
-6. A shot row
-7. What moves, and what it costs
-8. The lead's share of the screen
-9. The audit
-10. The board message and the director's notes
-11. How boards were made (one writer, or a competition)
-
 ## 1. Write these before any shot
 
 - **The treatment**: one paragraph on what the film is. Build it from who is on screen and what their job in
   this world is.
-- **The device**: one object or surface that every shot carries and that escalates (section "One idea" in
-  SKILL.md has the examples).
+- **The device**: one object or surface that every shot carries and that escalates (`SKILL.md`, step 0).
 - **The chapter map**: the sound's sections grouped into chapters, each with its set, its light and its accent.
 - **The story's levels**, if it has worlds inside it (a memory, a dream, a simulation; in a documentary: now,
   then, and the reconstruction): how each level looks, so the viewer always knows which one they are in.
@@ -44,12 +30,12 @@ The picture follows the sound, so measure the sound first and write shots agains
 
 | File | What it holds | Who makes it |
 |---|---|---|
-| line table | each sung or spoken line with its real start and end, read from the vocal stem's level, not from a recogniser's guess | film-takes (stems, line and word tables) |
+| line table | each sung or spoken line with its real start and end, read from the vocal stem's level, not from a recogniser's guess | `film-takes` section 5 |
 | beat map | `beats` and `downbeats` in seconds, sections with their bars. The tempo drifts: never derive beats from one BPM | an audio analysis of the master |
 | hits | the declared accents a cut or a graphic may land on (a snare, a drop, a response line) | the same analysis, then picked by ear |
 
-For narration or interviews there are no bars: the map is the paper edit (see `documentary-structure.md`),
-phrases and breaths take the place of bars, and music cues bring their own beats where they play.
+Use the paper edit for narration and interviews (`references/documentary-structure.md` sections 3 and 4).
+Follow phrases and breaths between music cues.
 
 State the measured facts once at the top of the board or spec so nobody re-derives them. Film 2's spec opens
 with "Bar 1 beat 1 falls on frame 9.6. A beat is 11.28 frames and a bar is 45.1 frames. The snares fall on
@@ -87,7 +73,7 @@ full hit.
 
 **Rules.**
 
-1. Every cut lands within 0.03 s of a beat or a declared hit. If a word would straddle a cut, move the cut.
+1. Aim within 0.03 s of a beat or declared hit. Log editorial exceptions in `cut_note`. If a word would straddle a cut, move the cut.
 2. Section changes go on downbeats or impacts.
 3. Match the cut rate to the sound's energy section by section. One project put its busiest picture on its
    quietest music and had to be re-animated ("very off pace and off vibe with the song").
@@ -126,9 +112,8 @@ everywhere, even through its quietest section, was re-cut by these rules:
 Also: compose like a photograph (thirds, the subject big, nothing clipped at the edge, the lead touching the
 world); no two shots in a row from the same setup; no jump cuts inside a scene.
 
-On-screen text has its own holding time. Film 1's label rule: a typed label needs about `1 + characters / 2`
-frames to type, and "a pick shorter than a second says little". Film 2's news addendum has a whole section
-called "What reads in 2.17 s, and what waits for a pause". Decide for each string which of the two it is.
+Classify each string for speed or pause using `references/screen-copy.md` section 1. A typed label
+can use the whole hold before anyone reads it.
 
 ## 6. A shot row
 
@@ -144,7 +129,7 @@ called "What reads in 2.17 s, and what waits for a pause". Decide for each strin
 | action | what happens and the reaction to it, with an end state |
 | camera | one move, tied to a sound |
 | what moves | the tier (section 7) and, for a paid take, how many seconds it runs |
-| plate | the key of the first frame |
+| plate | the first frame ID when used. For a motion shot with only ingredients see section 7. |
 | graphic | what is drawn over it, in one line |
 | transition | a cut, or a motivated device |
 | provenance | what the shot is (documentary): archive, interview, photo-move, generated-broll, reconstruction, graphic; with `sourceId` on real rows and `label` on generated ones (film-director's field names) |
@@ -155,27 +140,25 @@ Ids are stable once the director has seen them. A shot added later gets a letter
 
 ## 7. What moves, and what it costs
 
-| Tier (`motion_tier`) | What it is | Use when | Cost |
-|---|---|---|---|
-| `still` | a picture moved in code (push, pan, crops on the beat) | the stillness is the design; a real photograph or document; a graphic says it better | free |
-| `parallax` | a still split by depth and moved in layers (2.5D) | a picture that deserves a shot of its own, where a take is not affordable | free; fills in hidden areas, so not for a photograph shown as record |
-| `motion` | a silent take from a first frame | a real turn, a fall, fabric, water, a camera move a still cannot give | paid per second |
-| `sung` | a take lip-synced to the real voice (also spoken) | the lead sings or speaks on camera | paid per second |
-| `graphic` | drawn in code, no plate | text, maps, timelines, interfaces: never ask a video model for text | free |
-| `footage` | real material | interviews, archive | rights, not credits |
+Use `film-motion` sections 1 and 2 for method and estimates. The board's
+`motion_tier` values are `still` (a code move), `parallax` (depth layers), `graphic` (drawn in code,
+including a shortlist's code piece), `footage` (track rights), `motion` (silent take) or `sung`
+(lip sync to the voice). Keep screens blank for the fill-in (`film-graphics/references/screens.md`). Record who sees
+each screen, why it is on at that story hour and what it carries.
 
+- A take can use ingredients without a start frame. On that `motion` row set `stillPlanned` to false
+  and list the ordered reference IDs in `ingredients`. Do not count a start image that will never be used.
 - Plan each paid take's length now. In November 2026 sung takes in Seedance 2.5 ran 4 to 15 whole seconds
-  and opened in silence before the first word, one or two lines a take; motion takes 4 to 12 s. Re-check the
+  and opened in silence before the first word, one or two lines a take. Flow Omni motion takes run 3 to 10 s, 3 to 15 s on a
+  paid plan (`film-flow/references/flow-facts.md`, checked 12 Dec 2026). Re-check the
   limits of the model you will use and pass them to the audit (`--sung-range`, `--motion-range`).
-- One image per take. Two takes never start from the same frame: use another frame, or continue from the
-  earlier take's own last frame.
+- When using a start frame, use it once. To continue a take record `continues` and use its actual
+  last frame. Reusing a finished clip is an edit, with no second generation.
 - A parallax treatment never repeats on two shots in a row, and "a still with a slow zoom is not a shot":
   give each move a reason (reveal a detail, follow a gaze, land on a face as its name is said).
-- **The budget.** Estimate planned seconds x list price x 2. On the films this came from, generated seconds
-  ran 1.9 to 2.0 times what ended in the cut (one planned 224 s and generated 421 s). Quote real spend only
-  from the provider.
-- Choosing the method for one shot in detail is film-motion; the prices and how to run each model are
-  film-flow and film-seedance.
+- Use `--price-per-second` only for a single confirmed rate. The default `--reroll-factor` of 2
+  reflects a film that generated 421 seconds for 224 planned. Keep allowances, supplier quotes and
+  actual charges separate. Never infer a price from an earlier film.
 
 ## 8. The lead's share of the screen
 
@@ -192,9 +175,9 @@ Ids are stable once the director has seen them. A shot added later gets a letter
 Run it after every edit to the board. The board does not go to the director until every gate passes.
 
 ```bash
-python3 scripts/check_board.py 06-production/board.json --beats 03-review/analysis/beats.json
-python3 scripts/check_board.py 06-production/board.json --beats 03-review/analysis/beats.json --bars-only   # a film on the bar map
-python3 scripts/check_board.py 06-production/board.json --require-provenance                # a documentary
+python3 "$SKILLS/film-ideation/scripts/check_board.py" 06-production/board.json --beats 03-review/analysis/beats.json
+python3 "$SKILLS/film-ideation/scripts/check_board.py" 06-production/board.json --beats 03-review/analysis/beats.json --bars-only   # a film on the bar map
+python3 "$SKILLS/film-ideation/scripts/check_board.py" 06-production/board.json --require-provenance                # a documentary
 ```
 
 | Gate | Fails when | Fix |
@@ -203,7 +186,7 @@ python3 scripts/check_board.py 06-production/board.json --require-provenance    
 | cuts | a cut more than 0.03 s from a beat, and not a declared hit or a written choice | move it, or write the `cut_note` |
 | framing | a shot with no framing or no action | write it |
 | windows | a sung take that is not whole seconds inside the range, or that does not open before its first word; a motion take outside its range | move its start into the gap before the first word |
-| plates | two takes from one start frame | another frame, or `continues` |
+| plates | a missing or reused start, or missing ingredients on a motion shot without a start | supply the inputs in section 7 |
 | banned | a taboo word anywhere in the board | rewrite |
 | todo | a placeholder left | write it |
 | lead share | the lead's seconds under the target | convert inserts; do not relabel |
@@ -211,71 +194,51 @@ python3 scripts/check_board.py 06-production/board.json --require-provenance    
 | provenance | a real picture planned as a generated take (always); with `--require-provenance`, a shot that does not say what it is, a real row with no `sourceId`, a generated or reconstructed row with no `label` | fix the row; move real pictures in code only |
 
 It warns without failing on: a shot under 1 s outside a run, four shots in a row of one length, the same
-set and framing twice in a row, the same transition twice in a row, a lead share above 85%, a real picture
+set and framing twice in a row, the same non-cut transition twice in a row, a lead share above 85%, a real picture
 planned as parallax.
 
 Gates the script does not run, to check by reading: every sung word has a place on screen if the film sets
-lyrics (film-text has the lyric gate); the first seconds pass the hook rules; each chapter has its set and
-light; every joke of the brief is placed or dropped with a reason.
+lyrics (`film-text/references/lyric-gate.md`). Check the hook, the set and light for each chapter and the
+placement of every joke in the brief. Log a reason for each cut.
 
 ## 10. The board message and the director's notes
 
-The sheet is one card per shot, in order: the picked frame (or the first words of its prompt), the id, the
-time and the line, the framing, the action in one line, what moves, the graphic in one line, and a FACE? badge
-on any still whose face may be off. film-books builds the page, from the file
-`scripts/board_to_book.py` writes. If the film has a grade, show graded frames.
+Run `python3 "$SKILLS/film-ideation/scripts/board_to_book.py" 06-production/board.json --fps 24`
+with the actual fps. It writes `06-production/board-book.json`. Give `--lines` the line table and
+`--stills` the folder of kept frames when available. Use `film-books/references/pagekit.md`,
+“Decisions sit next to their pictures”, for `06-production/pages/board.html`. Validate the card data with
+`python3 "$SKILLS/film-books/scripts/build_book.py" 06-production/board-book.json --check`. Put one decision at
+each shot with its frame, ID, time, line, framing, action, graphic and camera moves (the script copies these;
+a sung shot is marked and a paid take shows its length).
+Use graded frames when available. Flag a doubtful face internally until reviewed.
 
-The message, sent once (the audit prints its numbers):
+Lead with the audit totals (shots, lead share, take count, seconds, dated estimate if known) and
+ask for notes by ID. While waiting, do only approved work without cost. Record each note against
+its ID, apply the latest instruction and rerun the audit. Reopen changed approvals. Otherwise send
+the same board again only on request.
 
-```text
-The storyboard for <TITLE> is ready: <N> shots, <the lead> on screen <X>%, <M> takes (<S> s, about <E> at list).
-[the board sheet]
-Please flag anything by shot id: faces, repeats, boring moments, story logic, colour.
-<only if the director set a window:> I'll go ahead in <W> minutes unless you say stop.
-Open questions: <…>
-```
+Read the criticism before ordering a new take. A complaint about two heads together needed a new
+composition. Another shot needed a stronger graphic. Three consecutive dull shots needed a new beat.
 
-Rules:
+## 11. One writer or several
 
-1. Silence counts as approval only if the director set the window, and silence never approves spending.
-2. While you wait, do only work that costs nothing.
-3. Log every note verbatim against its shot id. Apply every note; when two conflict, the later one wins.
-4. Re-run the audit. Send the board again only if asked.
-5. A change after approval makes the approval stale: say in one line what changed, and ask again.
-
-A note is not always a re-roll. "its just two heads next to eachother" asked for a new idea for the shot;
-"feel like we could do more with this shot" asked for a stronger graphic; "s034-s036 could use more
-creativity, kind of a boring moment" had three shots rethought. Read what the note is about before fixing.
-
-## 11. How boards were made
-
-- **By competition** (two of the Claudia films): three director agents boarded the whole song independently
-  from different angles (on one film a fashion film, joke density and narrative), three judges scored the
-  boards, and a head director merged the best of the others onto the winner and checked the merge. The second
-  film, cut from real footage, had its judges score as the audience, as the director's taste, and as a
-  producer checking every source time and the budget; its head director wrote a checker and ran it until
-  every gate passed. About 1.5 hours and about 2 hours. See `design-panel.md`.
-- **By one writer with a critic**: one writer from the director's walkthrough, a critic agent reading each
-  version as the director would. One such board reached the director an hour and a quarter after the first
-  message; another went through fifteen versions against its bar map before the director saw it.
-
-Either way: one writer holds the whole film in one context when the final board is written, and the director
-reads it before anything is paid.
+One writer can work against an independent critic. One board took fifteen revisions against the bar
+map before review. For competing proposals use `references/design-panel.md`. In either case have
+one writer check continuity across the whole merged board.
 
 ## A package generator that checks itself
 
 Worked example, films 3 and 4. Once the board is approved, one generator wrote everything downstream from constants
-in one place: the continuity rules, every still prompt, the clip plan, the cards for the hand-run video tool and the
-task files for the stills agent. Nothing downstream was typed twice, so nothing could disagree.
+in one place: the continuity rules, every still prompt, the clip plan, the director's Flow cards for stills and video. This stopped hand copies drifting apart.
 
 Its `--check` failed on, among others:
 
-- a still shared by two clips (one still, one clip);
+- a start frame used for two independent generations;
 - an end frame that is not a one-change edit of its own start frame;
 - a prompt without the closed-mouth clause where the film's rule is "nobody sings on camera";
 - a mark on the wrong side for the framing (the character's left and right, stated per view);
 - light running backwards through the story's day;
-- a video prompt outside 60 to 140 words;
+- a video prompt outside that project's agreed 60 to 140 words;
 - a banned word (for example "young" anywhere near a person);
 - a prompt that does not cite the continuity entries it depends on.
 
@@ -284,4 +247,4 @@ the check does not report it. Without that, a check that silently stopped checki
 package.
 
 When to build one: more than about forty clips, or a second film in the same world. Below that, the board, the
-rules file and `check_board.py` are enough.
+rules file and `check_board.py` usually suffice for this audit.

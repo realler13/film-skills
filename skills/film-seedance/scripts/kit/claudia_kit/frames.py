@@ -1,29 +1,15 @@
-"""frames: the stills (first frames, last frames, plates) from the book's "stills" block, made with GPT Image 2.6
-Sunburst on Replicate.
+"""Inspect old still records offline. No generation, upload or polling.
 
-  python -m claudia_kit frames make BOOK.json [IDS] --max-usd N [--quality Q] [--again] [--dry-run]
-  python -m claudia_kit frames edit BOOK.json ID --from SRC --max-usd N [--dry-run]   # ID made as an edit of SRC
-  python -m claudia_kit frames list BOOK.json [IDS]                                    # made, in flight, failed or not made
+  python3 -m claudia_kit frames list BOOK.json [IDS]
+  python3 -m claudia_kit frames make BOOK.json [IDS] --max-usd N --dry-run
+  python3 -m claudia_kit frames edit BOOK.json ID --from SRC --max-usd N --dry-run
 
-The book's "stills" block, every path relative to the book's folder:
-  "stills": {"S1": {"prompt": "...", "images": ["refs/sheet.png", "frames/plate.png"], "aspect": "16:9", "quality": "high"},
-             "S1-end": {"from": "S1", "prompt": "The same photograph from the same camera, a moment later: ..."}}
-Each still is written to frames/<id>.png, with frames/<id>.json beside it (what was sent, without the uploads, and the
-prediction's id and numbers). "images" go up in that order: name them in the prompt as the first image, the second
-image ... "from" (or --from) is a still's id or an image path, and goes up first: a last frame made as an edit of its
-first frame shares its camera (two frames made separately do not, and a video model joins them with a dissolve).
-"aspect" is a ratio (16:9, 9:16, 3:2 ...) or a size (1536x1024, 2048x1152, 3840x2160 ...), by default the book's
-aspect_ratio; "quality" is low, medium, high (the default), xhigh or max. In a prompt, {subject}, {world} and
-{look:NAME} stand for the book's identity text, its world and that look, word for word.
-
-The same discipline as run: one image per call; --dry-run prints what would be sent and its list price; --max-usd is
-required to submit and caps the ledger (the book's "ledger" key, default build/ledger.jsonl), which the stills share with the takes; a paid submit is never retried.
-A still that exists is left as it is (--again makes a new one and keeps the old one as frames/<id>.<n>.png); a still in
-flight is polled again by the next make, never sent twice. The key comes from REPLICATE_API_TOKEN only, never printed.
+These are November 2026 schemas and prices, unverified today. The director makes
+new images from Flow cards. See film-director section 4.
 """
-import argparse, json, re, struct, sys, time
-from .common import Project, jload, jsave
-from .run import Replicate, RunError, UA, http, ledger, ledger_rows, spent, uploader
+import argparse, json, re, struct, sys
+from .common import Project, jload
+from .run import RunError, ledger_rows, spent
 
 MODEL = "openai/gpt-image-2.6-sunburst"
 PRICE = {"low": 0.05, "medium": 0.09, "high": 0.128, "xhigh": 0.25, "max": 0.50, "auto": 0.25}   # US$ an image: Replicate's list, November 2026
@@ -67,79 +53,21 @@ def state(P, sid):
     return ("ended" if rec.get("status") in ENDED else "new"), rec
 
 
-def keep_old(P, sid):
-    """--again: the still there is and its record move to frames/<id>.<n>.png and .json (n is never reused)."""
-    f, n = out(P, sid), 1
-    while f.with_name(f"{sid}.{n}.png").exists() or f.with_name(f"{sid}.{n}.json").exists(): n += 1
-    for x in (f, f.with_suffix(".json")):
-        if x.exists(): x.rename(x.with_name(f"{sid}.{n}{x.suffix}"))
-    return n
-
-
-def wait(P, sid, rec, timeout=600, every=4):
-    """poll a still's prediction until it ends, then download the image (free calls, ridden through dropped connections)."""
-    prov, t0, f = Replicate(), time.time(), out(P, sid)
-    while True:
-        d = http("GET", f"{prov.api}/predictions/{rec['id']}", prov.h(), retry=True); st = d.get("status")
-        if st not in ("starting", "processing") or time.time() - t0 > timeout: break
-        time.sleep(every)
-    o = d.get("output"); u = (o[0] if o else None) if isinstance(o, list) else o
-    if st == "succeeded" and not u: st, d["error"] = "failed", "the prediction ended with no image"
-    rec.update(status=st, metrics=d.get("metrics"), error=d.get("error"))
-    if st == "succeeded":
-        data = http("GET", u, {"User-Agent": UA}, retry=True); tmp = f.with_suffix(".part"); tmp.write_bytes(data); tmp.rename(f)
-        w, h = struct.unpack(">II", data[16:24]) if data[:8] == b"\x89PNG\r\n\x1a\n" else (None, None)
-        print(f"{sid}: {f.relative_to(P.dir)}" + (f" {w}x{h}" if w else "") + f" ({(d.get('metrics') or {}).get('predict_time', 0):.0f} s)")
-    elif st in ("starting", "processing"):
-        print(f"{sid}: still running after {timeout:.0f} s; run frames make again to collect it (it is not sent again)")
-    else:
-        print(f"{sid}: {st}: {str(d.get('error'))[:300]}", file=sys.stderr)
-    jsave(f.with_suffix(".json"), rec)
-
-
 def make(P, sid, st, cap, dry, planned=0.0, again=False, quality=None, src=None, made=(), timeout=600):
-    """one still (or, with dry, what it would send) -> its list price if it was sent (or would be), else 0."""
+    """Validate a legacy request and return its historical estimated cost."""
+    if not dry:
+        raise RunError("frames is offline only. Use the director's Flow cards for new stills.")
     inp, imgs = request(P, sid, st, quality, src); c = PRICE[inp["quality"]]; kind, rec = state(P, sid)
-    if kind == "flight":
-        if dry: print(f"{sid}: in flight ({rec['id']}): a real run collects it and sends nothing"); return 0.0
-        print(f"{sid}: in flight ({rec['id']}): collecting it"); wait(P, sid, rec, timeout); return 0.0
-    if kind != "new" and not again:
-        print(f"{sid}: " + (f"{out(P, sid).relative_to(P.dir)} exists" if kind == "made" else f"its last request {rec.get('status')}")
-              + ": left as it is (--again makes a new one" + (" and keeps this one)" if kind == "made" else ")")); return 0.0
+    if kind == "flight" or (kind != "new" and not again):
+        print(f"{sid}: {kind}, left unchanged")
+        return 0.0
     for x in imgs:
         if not str(x).startswith("http") and not P.p(x).exists() and not (dry and x in made): raise RunError(f"{sid}: missing image {x}")
     total = spent(P) + planned
     if total + c > cap + 1e-9: raise RunError(f"{sid}: ${c:.2f} would take the ledger from ${total:.2f} past the cap of ${cap:.2f}; nothing sent")
-    if dry:
-        print(f"--- {sid}: replicate {MODEL}, quality {inp['quality']}, {inp['aspect_ratio']}, {len(imgs)} image(s) in, ${c:.2f} list "
-              f"(ledger and this run ${total:.2f} -> ${total + c:.2f}, cap ${cap:.2f})" + ("; the one there is would be kept" if kind == "made" else ""))
-        print(json.dumps(dict(inp, **({"input_images": [x if str(x).startswith("http") else f"<upload {x}>" for x in imgs]} if imgs else {})),
-                         indent=1, ensure_ascii=False))
-        return c
-    if kind != "new": print(f"{sid}: the earlier still and its record are kept as frames/{sid}.{keep_old(P, sid)}.*")
-    prov = Replicate(); url = uploader(P, prov, "replicate"); body = dict(inp, **({"input_images": [url(x) for x in imgs]} if imgs else {}))
-    rec = dict(still=sid, model=MODEL, at=time.strftime("%Y-%m-%d %H:%M:%S"), prompt=inp["prompt"], images=imgs,
-               **{k: v for k, v in inp.items() if k != "prompt"}, **({"from": src or st.get("from")} if src or st.get("from") else {}), usd_est=c)
-    try:
-        d = http("POST", f"{prov.api}/models/{MODEL}/predictions", prov.h({"Content-Type": "application/json"}),
-                 json.dumps({"input": body}).encode())                # the paid call: one attempt, never repeated by the kit
-        if not isinstance(d, dict) or not d.get("id"): raise ConnectionError(f"no prediction id in the answer: {str(d)[:300]}")
-    except RunError as e:
-        if not (e.code or 0) >= 500: raise                          # a 4xx answer: nothing was started
-        rec.update(id=None, status="uncertain", error=str(e))
-    except ConnectionError as e:
-        rec.update(id=None, status="uncertain", error=str(e))
-    else:
-        rec.update(id=d["id"], status="submitted")
-    ledger(P, at=rec["at"], kind="still", still=sid, provider="replicate", model=MODEL, id=rec["id"], usd_est=c,
-           quality=inp["quality"], aspect=inp["aspect_ratio"], uncertain=rec["status"] == "uncertain")
-    jsave(out(P, sid).with_suffix(".json"), rec)
-    if rec["status"] == "uncertain":
-        print(f"{sid}: the submit did not come back cleanly ({rec['error'][:200]}), so the image may or may not have been "
-              "started. Check the Replicate dashboard before making it again (--again).", file=sys.stderr)
-        return c
-    print(f"{sid}: submitted {rec['id']} (${c:.2f}; ledger ${spent(P):.2f} of ${cap:.2f})")
-    wait(P, sid, rec, timeout); return c
+    print(f"{sid}: November 2026 list for {MODEL}, USD {c:.3f}, offline only")
+    print(json.dumps(dict(inp, input_images=imgs), indent=1, ensure_ascii=False))
+    return c
 
 
 def listing(P, ids):
@@ -160,11 +88,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="claudia_kit frames", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["make", "edit", "list"]); ap.add_argument("book"); ap.add_argument("ids", nargs="*")
     ap.add_argument("--from", dest="src", help="edit: the still (its id, or an image path) this one is an edit of; it goes up first")
-    ap.add_argument("--max-usd", type=float, help="the most the ledger may reach (required to submit)")
-    ap.add_argument("--quality", choices=list(PRICE), help="for every still made now, over the book's (low or medium for drafts)")
-    ap.add_argument("--again", action="store_true", help="make a still that exists, or whose last request ended, again (the old one is kept)")
-    ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--timeout", type=float, default=600)
-    o = ap.parse_args(argv); P = Project(o.book); S = stills(P)
+    ap.add_argument("--max-usd", type=float, help="historical estimate limit for a dry run")
+    ap.add_argument("--quality", choices=list(PRICE), help="historical quality override")
+    ap.add_argument("--again", action="store_true", help="inspect an existing or failed job too")
+    ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--timeout", type=float, default=600, help="ignored; kept so older commands still parse")
+    o = ap.parse_args(argv)
+    if o.cmd != "list" and not o.dry_run:
+        ap.error("frames is offline only. The director generates images in Flow.")
+    P = Project(o.book)
+    S = stills(P)
     if o.cmd == "list": return listing(P, o.ids or list(S))
     if o.cmd == "edit" and (len(o.ids) != 1 or not (o.src or (S.get(o.ids[0]) or {}).get("from"))):
         sys.exit("frames edit BOOK ID --from SRC: one still, and the still it is an edit of")
@@ -180,10 +112,7 @@ def main(argv=None):
                      o.src if o.cmd == "edit" else None, made, o.timeout)
             if c: planned += c; n += 1; made.add(f"frames/{sid}.png")
     except RunError as e:
-        print(e, file=sys.stderr)
-    except ConnectionError as e:
-        print(f"the connection failed while waiting ({e}): run frames make again to collect what is in flight (nothing is "
-              "sent twice)", file=sys.stderr)
+        sys.exit(str(e))
     if o.dry_run: print(f"dry run: {n} still(s) within the cap, ${planned:.2f} at list price; nothing was sent")
 
 

@@ -1,72 +1,27 @@
 #!/usr/bin/env python3
 """Write the Flow cards (FLOW-PROMPTS.md) and the generate-now list (generate-now.json) from the take plan.
 
-  python3 make_flow_cards.py --inputs 06-production/shot-inputs.json \\
+  python3 make_flow_cards.py --inputs 06-production/shot-inputs.json --root . --budget "$CAP" \\
       --out-md 09-takes/flow/prompts/FLOW-PROMPTS.md --out-json 09-takes/generate-now.json
-  python3 make_flow_cards.py --inputs 06-production/shot-inputs.json --regen 09-takes/regen-02.json \\
-      --takes-dir 09-takes/flow/out/ ...
-  python3 make_flow_cards.py --inputs 06-production/shot-inputs.json --check      # check only, write nothing
+  python3 make_flow_cards.py --inputs 06-production/shot-inputs.json --root . --regen 09-takes/regen-02.json \\
+      --budget "$ROUND_CAP" --out-json 09-takes/generate-now.json
+  python3 make_flow_cards.py --inputs 06-production/shot-inputs.json --root . --budget "$CAP" --check
 
-Paths follow the film folder standard (film-project/references/layout.md): the take plan in 06-production/,
-the take book in 09-takes/flow/prompts/, generate-now.json and regen-NN.json in 09-takes/, downloads in
-09-takes/flow/out/raw/ under Flow's own names, and the id links <ID>-tNN.mp4 that film-takes' ingest makes in
-09-takes/flow/out/. Run from the film root.
+Run from the film root. This builds data only. The director runs approved cards by hand.
+See film-motion/references/take-plan.md for the take schema, templates/flow-card.md.tmpl for
+examples and references/card-guide.md for checks that require looking at the pictures.
 
-The take plan lives in 06-production/shot-inputs.json: one row per shot, and in each row a `take` object
-whose schema film-motion owns (film-motion/references/take-plan.md). This script reads it and never writes
-it. It makes a card for every row whose take.supplier is "flow", and a zero-credit card for "local", "code"
-and "reuse" rows, so the book covers every shot; Seedance rows are skipped and counted (film-seedance). A row
-is a list item, or the file may be {"shots": [...]}. `--file` reads a standalone JSON of rows in the same
-shape, for a project without the package.
-
-Fields read from each row: id; start and end (film frames, end exclusive) or editSeconds; title or place;
-stillVerdict (optional: only GO, PASS or APPROVE reach the generate-now list without wait).
-Fields read from row["take"], film-motion's names first (older flat names in brackets, still read):
-  supplier          flow | local | code | reuse
-  model             as the picker shows it, e.g. "Omni Flash 1.2"
-  approach          start-frame (default) | start-end | continue | elements | local-edit | still-code-move | reuse | code
-                    [start-only, local]
-  batch             1 for the first five; batch 1 becomes the "run five first" list
-  inputs            {still, endStill, references, fromTake}: start frame, end frame (start-end), element or
-                    ingredient paths (elements; untested Nov 2026), the earlier take (continue)
-                    [first, last, and inputs as a plain list of element paths]
-  stillSha256       SHA-256 of the start frame the prompt was written from
-  promptFile        a path to a text file holding the prompt [prompt: the text itself]
-  secondsPerOutput  generated seconds per output (4, 6 or 8) [seconds]
-  outputs           first-pass outputs (default 1)     retries   planned extra outputs (default 0)
-                    [tries = outputs + retries, film 7's single field]
-  rate              {amount, per: second | output, unit: credits | usd, read: the date and where}
-                    [rate as a number per second; ratePerOutput]
-  ceiling           if given it must cover (outputs + retries) x the price
-  handleSeconds     seconds after the edit length (default 0); generated >= edit + handle [handle]
-  post              what code adds in post, or "Use the captured action."
-  reuse             reuse rows: {from, window}     render   code rows: {engine, frames, machine}
-  Optional, for the card only: perGeneration (Flow's x4 option), useFrom (which seconds the cut uses),
-  continuity (a list of continuity ids), checks (a list of things to see in each take).
-Paths are looked up relative to the folder holding the inputs file, then its parent (the standard writes
-them relative to the film root, which is the parent of 06-production/; film 7 wrote them relative to its
-production/ folder); --root sets one folder instead. The take book's first-frame links are written relative
-to the book's own folder.
-A row with no take object but with film 7's flat fields (flow, tries, seconds, post) is read the same way.
-
-Checks (exit 1 on any FAIL; nothing is written when a FAIL is found):
-  - every prompt passes veo_prompt_check.py (same folder) with no FAIL;
-  - generated seconds >= edit seconds + handle; seconds not in --lengths is a WARN;
-  - start-end has a last frame; elements has inputs; continue and start-only have a first frame;
-  - a given ceiling covers the planned outputs; the total with retries stays inside --budget;
-  - a start frame whose SHA-256 differs from stillSha256 makes the prompt stale (Claude looks at the new
-    still and rewrites or reconfirms the prompt, then the plan records the new hash);
-  - a missing start frame is not a FAIL: the clip is listed with wait=true ("first frame queued").
-
-generate-now.json lists the clips to run now: with --regen, only the clips in that list (written by
-film-takes), each with its reason; without it, every paid Flow row that has no take on disk in --takes-dir
-(09-takes/flow/out/; both <ID>-tNN.mp4 and an older film's <ID>-takeN.mp4 count). Clips of other suppliers
-already in the file (film-seedance's) are kept; each Flow clip carries supplier "flow". film-books renders it
-and computes nothing. The take names on each card (saveAs: the <ID>-tNN.mp4 links ingest will make) continue
-the take numbers found in --takes-dir.
-A regen clip runs that list's `takes` outputs (default 1) at its `length` (default the plan's seconds), with
-its own ceiling; `startOnly` drops the end frame; it waits while `wait` is true, while `reason` is new-still
-(until film-takes sets new-still-ok) or while film-takes' `state` is set and is not READY.
+Accept a list or {"shots": [...]}. Rows use id, title or place, start/end (exclusive) or editSeconds,
+optional stillVerdict and a take object. Fields include supplier, approach, model, resolution, batch,
+inputs, stillSha256, promptFile, outputs, retries, secondsPerOutput, handleSeconds, rate, ceiling,
+perGeneration, post, useFrom, continuity, checks, render and reuse. Older flat fields still work.
+Elements use inputs.references in attach order without a start frame. Frame modes use inputs.still,
+plus inputs.endStill for start-end or inputs.fromTake for continue. A changed start hash stops the build.
+The book includes local, code and reuse rows, but only actionable Flow rows go into clips.
+Without a cap, hold all Flow work. Waiting cards stay in waiting. Existing clips of other suppliers are preserved.
+--regen selects exactly its clips (even when empty). The cap then applies to that round,
+including waits, using its takes, length, startOnly and added prompt clause.
+A failed check leaves the book and list unchanged. No script here submits a generation.
 
 Exit status: 0 ok, 1 a check failed, 2 usage or input error. Standard library only.
 """
@@ -74,6 +29,7 @@ import argparse
 import datetime
 import hashlib
 import importlib.util
+import math
 import json
 import os
 import re
@@ -87,10 +43,10 @@ NUM = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven
 
 
 def load_checker():
-    path = HERE / "veo_prompt_check.py"
+    path = HERE / "flow_prompt_check.py"
     if not path.is_file():
         sys.exit(f"error: {path.name} not found beside this script")
-    spec = importlib.util.spec_from_file_location("veo_prompt_check", path)
+    spec = importlib.util.spec_from_file_location("flow_prompt_check", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -113,7 +69,7 @@ def write_atomic(path, text):
 
 
 def tc(frame, fps):
-    s, f = divmod(int(frame), fps)
+    s, f = divmod(int(frame), round(fps))   # timecode counts whole frames (23.976 counts as 24)
     m, s = divmod(s, 60)
     h, m = divmod(m, 60)
     return f"{h:02d}:{m:02d}:{s:02d}:{f:02d}"
@@ -125,10 +81,35 @@ def num(v, default=0):
     return float(v) if isinstance(v, (int, float, str)) and re.fullmatch(r"-?\d+(\.\d+)?", str(v)) else default
 
 
-APPROACH_ALIASES = {"start-frame": "start-only", "local-edit": "local", "still-code-move": "code"}
+APPROACH_ALIASES = {"ingredients": "elements", "start-frame": "start-only", "local-edit": "local", "still-code-move": "code"}
 FREE_SUPPLIERS = {"local", "code", "reuse"}
 GOOD_VERDICTS = {"GO", "PASS", "APPROVE", "APPROVED"}
 
+
+
+def disposed(row):
+    """A row, still or take marked failed, rejected, superseded, retired, replaced, or with a FAIL/REDO/FIX/DROP
+    status or verdict (the same test as film-books pagekit.failed)."""
+    if not isinstance(row, dict):
+        return False
+    if any(row.get(k) for k in ("failed", "rejected", "superseded", "retired", "replacedBy")):
+        return True
+    for key in ("status", "state", "verdict", "pictureStatus", "stillVerdict"):
+        v = row.get(key)
+        if isinstance(v, dict):
+            if disposed(v):
+                return True
+        elif re.match(r"^(?:fail(?:ed)?|reject(?:ed)?|redo|fix|drop(?:ped)?|discard(?:ed)?|superseded|retired)\b",
+                      str(v or "").strip(), re.I):
+            return True
+    return False
+
+
+def still_verdict(row, take):
+    """The start image's verdict: every stillVerdict given (on the shot and on its take) must agree, so a GO on the
+    row cannot hide a REDO on the take. Returns the first one that is not GO, else the first given, else ''."""
+    vs = [str(v).upper() for v in (row.get("stillVerdict"), (take or {}).get("stillVerdict")) if v]
+    return next((v for v in vs if v not in GOOD_VERDICTS), vs[0] if vs else "")
 
 def normalise(t):
     """Map film-motion's take fields (references/take-plan.md there) onto the names used below.
@@ -140,9 +121,11 @@ def normalise(t):
     t = dict(t)
     sup = str(t.get("supplier") or "flow").lower()
     t["supplier"] = sup
-    ap = str(t.get("approach") or ("start-only" if sup == "flow" else sup)).lower()
-    t["approach"] = APPROACH_ALIASES.get(ap, ap)
     inp = t.get("inputs")
+    refs = inp.get("references") if isinstance(inp, dict) else inp
+    default = ("elements" if refs else "start-only") if sup == "flow" else sup
+    ap = str(t.get("approach") or default).lower()
+    t["approach"] = APPROACH_ALIASES.get(ap, ap)
     if isinstance(inp, dict):
         if inp.get("still"):
             t.setdefault("first", inp["still"])
@@ -150,7 +133,7 @@ def normalise(t):
             t.setdefault("last", inp["endStill"])
         if inp.get("fromTake"):
             t.setdefault("fromTake", inp["fromTake"])
-        t["inputs"] = list(inp.get("references") or [])
+        t["inputs"] = inp.get("references") or []
     if "secondsPerOutput" in t and "seconds" not in t:
         t["seconds"] = t["secondsPerOutput"]
     if "handleSeconds" in t and "handle" not in t:
@@ -158,7 +141,8 @@ def normalise(t):
     rate = t.get("rate")
     if isinstance(rate, dict):
         amount = rate.get("amount")
-        if str(rate.get("per", "second")).lower() == "output":
+        t["rateBasis"] = str(rate.get("per", "second")).lower()
+        if t["rateBasis"] == "output":
             t["ratePerOutput"] = amount
             t.pop("rate")
         else:
@@ -175,7 +159,7 @@ def normalise(t):
 
 
 def take_of(row):
-    """The take object (normalised), or one built from film 7's flat fields."""
+    """Read the take object or the legacy flat fields."""
     t = row.get("take")
     if isinstance(t, dict):
         return normalise(t)
@@ -198,7 +182,7 @@ def main():
     ap.add_argument("--out-json", help="write the generate-now list here (standard: 09-takes/generate-now.json)")
     ap.add_argument("--check", action="store_true", help="run the checks and print the budget; write nothing")
     ap.add_argument("--regen", help="a regeneration list from film-takes (09-takes/regen-NN.json): generate only these")
-    ap.add_argument("--takes-dir", help="folder of the id-linked takes (standard: 09-takes/flow/out/), to number new takes and leave out shots with a take")
+    ap.add_argument("--takes-dir", default="09-takes/flow/out", help="folder of the id-linked takes (standard: 09-takes/flow/out/), to number new takes and leave out shots with a take")
     ap.add_argument("--title", default="Flow take book", help="heading of the take book")
     ap.add_argument("--prefix", default="", help="prefix of take names, e.g. 'FILM-' gives FILM-H020-t01.mp4")
     ap.add_argument("--pad", type=int, default=2, help="digits in the take number (default 2, the standard's -tNN)")
@@ -207,20 +191,26 @@ def main():
     ap.add_argument("--raw-dir", default="09-takes/flow/out/raw/",
                     help="where the director saves downloads under Flow's own names (printed on each card)")
     ap.add_argument("--log", default="09-takes/log.md", help="the director's download log (printed on each card)")
-    ap.add_argument("--fps", type=int, default=30, help="film frame rate for timecodes (default 30)")
-    ap.add_argument("--lengths", default="4,6,8", help="generated lengths the picker offers (default 4,6,8)")
-    ap.add_argument("--budget", type=float, help="credit cap for Flow; the total with retries must stay inside")
+    ap.add_argument("--fps", type=float, default=30, help="film frame rate for timecodes (default 30; 23.976 works)")
+    ap.add_argument("--lengths", default="3,4,5,6,7,8,9,10", help="comma-separated seconds to check against (default studio range 3 to 10)")
+    ap.add_argument("--budget", type=float, help="credit cap for the plan with retries or, with --regen, the requested round")
     ap.add_argument("--rate", type=float, help="default credits per generated second, for rows without a rate")
     ap.add_argument("--rate-date", default="", help="the day the rate was read from the picker, printed on the book")
     ap.add_argument("--run-first", type=int, default=5, help="how many paid clips to run first (default 5)")
     ap.add_argument("--min-words", type=int, default=60)
-    ap.add_argument("--max-words", type=int, default=140)
+    ap.add_argument("--max-words", type=int, help="override both prompt limits (frames 140, ingredients 470)")
     ap.add_argument("--allow", action="append", default=[], metavar="WORD",
-                    help="passed to veo_prompt_check.py (e.g. --allow lens)")
+                    help="passed to flow_prompt_check.py (e.g. --allow lens)")
     a = ap.parse_args()
     if not a.check and not (a.out_md or a.out_json):
         ap.error("give --out-md and/or --out-json, or --check")
 
+    if a.min_words < 1 or (a.max_words is not None and a.max_words < a.min_words):
+        ap.error("word limits must be positive and in order")
+    if a.fps <= 0 or a.run_first <= 0 or a.pad <= 0:
+        ap.error("fps, run-first and pad must be positive")
+    if a.budget is not None and (not math.isfinite(a.budget) or a.budget < 0):
+        ap.error("budget must be a non-negative number")
     src_path = Path(a.inputs or a.file)
     try:
         data = json.loads(src_path.read_text(encoding="utf-8"))
@@ -239,29 +229,55 @@ def main():
             return root / rel
         up = root.parent / rel
         return up if up.exists() else root / rel
-    lengths = {float(x) for x in a.lengths.split(",") if x.strip()}
+    try:
+        lengths = {float(x) for x in a.lengths.split(",") if x.strip()}
+    except ValueError:
+        ap.error("lengths must be comma-separated numbers")
+    if any(not math.isfinite(n) or n <= 0 for n in lengths) or (a.rate is not None and (not math.isfinite(a.rate) or a.rate < 0)):
+        ap.error("use positive finite lengths and a non-negative finite rate")
+    if a.budget is None:
+        print("WARN  no cap. Hold Flow cards until a budget is recorded")
+    sys.dont_write_bytecode = True  # --check must not create a cache beside the checker
     checker = load_checker()
     allow = {w.lower() for w in a.allow}
 
     regen = {}
     if a.regen:
-        r = json.loads(Path(a.regen).read_text(encoding="utf-8"))
-        regen = r.get("clips", {}) if isinstance(r, dict) else {}
-        if isinstance(regen, list):
-            regen = {c.get("id") or c.get("clip"): c for c in regen}
-    takes_dir = Path(a.takes_dir) if a.takes_dir else None
+        try:
+            r = json.loads(Path(a.regen).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            ap.error(f"cannot read regeneration list: {exc}")
+        if not isinstance(r, dict) or not isinstance(r.get("clips"), (dict, list)):
+            ap.error("expected a regeneration list with clips")
+        clips = r["clips"]
+        for key, entry in (clips.items() if isinstance(clips, dict) else enumerate(clips)):
+            if not isinstance(entry, dict):
+                ap.error("each regeneration entry must be an object")
+            sid = key if isinstance(clips, dict) else entry.get("id") or entry.get("clip")
+            if not sid or str(sid) in regen:
+                ap.error(f"missing or duplicate regeneration id: {sid}")
+            regen[str(sid)] = entry
+    takes_dir = at(a.takes_dir) if a.takes_dir else None
 
     fails, warns, skipped = [], [], 0
     cards, now = [], []
     tot = {"out1": 0, "sec1": 0.0, "cr1": 0.0, "outN": 0, "secN": 0.0, "crN": 0.0}
 
+    seen, other = set(), set()
     for row in rows:
-        if not isinstance(row, dict) or "id" not in row:
+        if not isinstance(row, dict) or row.get("id") is None or not str(row["id"]).strip():
+            fails.append("missing shot id")
             continue
         sid = str(row["id"])
+        if sid in seen:
+            fails.append(f"{sid}: duplicate shot id")
+            continue
+        seen.add(sid)
         t = take_of(row)
         if t is None or t["supplier"] not in {"flow"} | FREE_SUPPLIERS:
-            skipped += 1  # Seedance rows (film-seedance) and rows without a take object
+            if t:   # any other paid supplier: its rows in a shared regen list are not Flow work
+                other.add(sid)
+            skipped += 1
             continue
         approach = t["approach"]
         if t["supplier"] in FREE_SUPPLIERS and approach not in ("local", "code", "reuse"):
@@ -276,11 +292,21 @@ def main():
             edit = (end - start) / a.fps
         handle = num(t.get("handle"), 0)
         seconds = num(t.get("seconds"), 0)
-        outputs = int(num(t.get("outputs"), 1 if approach in PAID else 0))
+        default_outputs = 2 if approach == "elements" else int(approach in PAID)
+        outputs = int(num(t.get("outputs"), default_outputs))
         retries = int(num(t.get("retries"), 0))
         if "tries" in t and "outputs" not in t:
             outputs, retries = (1, int(num(t["tries"])) - 1) if num(t["tries"]) else (0, 0)
+        if any(k in t and (num(t[k], -1) < 0 or num(t[k], -1) % 1)
+               for k in ("outputs", "retries", "tries")):
+            fails.append(f"{sid}: output counts must be non-negative integers")
         paid = approach in PAID and outputs > 0
+        if (not paid and (outputs or retries)) or handle < 0 or edit < 0:
+            fails.append(f"{sid}: check the edit, handle and planned outputs")
+        if sid in regen and not paid:
+            fails.append(f"{sid}: cannot regenerate a zero-try row")
+        elif approach in PAID and outputs < 1:
+            fails.append(f"{sid}: a paid {approach} row needs at least one output (check_take_plan.py says the same)")
 
         prompt = t.get("prompt") or ""
         if not prompt and t.get("promptFile"):
@@ -291,18 +317,38 @@ def main():
                 fails.append(f"{sid}: prompt file not found: {t['promptFile']}")
         prompt = " ".join(prompt.split())
 
-        first = t.get("first") or t.get("still")
+        first = t.get("first") or t.get("still") or row.get("still")
+        if isinstance(first, dict):
+            first = first.get("file")
+        ingredients = approach == "elements"
+        refs = t.get("inputs") or []
+        if not isinstance(refs, list) or any(not isinstance(p, str) or not p.strip() for p in refs):
+            fails.append(f"{sid}: inputs.references must list file paths")
+            continue
+        if not ingredients and paid and refs:
+            fails.append(f"{sid}: choose ingredients or frames, never both")
+        tags = list(dict.fromkeys(checker.ASSET.findall(prompt)))
+        if ingredients and paid and len(tags) != len(refs):
+            warns.append(f"{sid}: match each ingredient to one @asset tag in attach order")
+        if ingredients and len(refs) > 5:
+            warns.append(f"{sid}: explain the extra references on the card. Check for drift")
         first_path = at(first) if first else None
         have_first = bool(first_path and first_path.is_file())
         digest = sha256(first_path) if have_first else ""
-        stale = bool(digest and t.get("stillSha256") and t["stillSha256"] != digest)
+        expected = str(t.get("stillSha256") or "").lower().removeprefix("sha256:")
+        stale = bool(digest and expected and expected != digest)
 
-        words, verdict = len(prompt.split()), "no prompt"
+        last = t.get("last") if approach == "start-end" else None
+        attachments = refs if ingredients else [p for p in (first, last) if p]
+        missing = [p for p in attachments if not at(p).is_file()]
+        verdict = "no prompt"
         if paid:
+            if isinstance(row.get("take"), dict) and edit <= 0:
+                fails.append(f"{sid}: give the positive edit length or frame range")
             if not prompt:
                 fails.append(f"{sid}: no prompt")
             else:
-                n, found = checker.check(prompt, a.min_words, a.max_words, allow)
+                n, found = checker.check(prompt, a.min_words, a.max_words, allow, ingredients)
                 bad = [m for lv, m in found if lv == "FAIL"]
                 verdict = f"{n} words, " + ("FAIL" if bad else "ok")
                 for m in bad:
@@ -310,35 +356,56 @@ def main():
                 for lv, m in found:
                     if lv == "WARN":
                         warns.append(f"{sid}: prompt: {m[:110]}")
-            if not seconds:
+            if seconds <= 0:
                 fails.append(f"{sid}: no generated seconds")
             elif lengths and seconds not in lengths:
-                warns.append(f"{sid}: {seconds:g} s is not a length the picker offers ({a.lengths})")
-            if seconds and edit and seconds + 1e-6 < edit + handle:
+                warns.append(f"{sid}: {seconds:g} s is outside the configured lengths ({a.lengths}). Confirm in the picker")
+            if seconds and seconds + 1e-6 < edit + handle:
                 fails.append(f"{sid}: generated {seconds:g} s is shorter than edit {edit:.2f} s + handle {handle:g} s")
-            if not first:
+            if not ingredients and not first:
                 fails.append(f"{sid}: no start frame in the plan")
+            if ingredients and (first or t.get("last") or expected or row.get("stillPlanned") is True):
+                fails.append(f"{sid}: ingredients use references without first or last frames")
+            if approach == "continue" and not t.get("fromTake"):
+                fails.append(f"{sid}: record the earlier take and join frame in inputs.fromTake")
+            if t.get("resolution", "720p") != "720p":
+                fails.append(f"{sid}: plan Flow at 720p (360p hid faces and props; 1080p and 4K are upscales, made after the final lock)")
+            if re.search(r"\bveo\b", str(t.get("model", "")), re.I):
+                fails.append(f"{sid}: retired studio model. Confirm the Omni picker entry and re-quote")
             if approach == "start-end" and not t.get("last"):
                 fails.append(f"{sid}: start-end without a last frame")
             if t.get("last") and approach != "start-end":
                 warns.append(f"{sid}: a last frame is given but the approach is {approach}; the card leaves it out")
-            if approach == "elements" and not t.get("inputs"):
-                fails.append(f"{sid}: elements without inputs")
-            if approach == "elements":
-                warns.append(f"{sid}: elements is untested (Nov 2026): run it as the one-clip trial in references/omni-modes.md")
+            if ingredients and not refs:
+                fails.append(f"{sid}: elements without inputs.references")
+            if missing and not (approach == "start-end" and regen.get(sid, {}).get("startOnly") and have_first):
+                warns.append(f"{sid}: waiting for files: {', '.join(missing)}")
             if stale:
                 fails.append(f"{sid}: start frame changed since the prompt was written (stillSha256 differs): "
                              "look at the new still, rewrite or reconfirm the prompt, record the new hash")
             if have_first and not t.get("stillSha256"):
-                warns.append(f"{sid}: no stillSha256 in the plan; the card records {digest[:12]}")
+                warns.append(f"{sid}: no stillSha256 in the plan: held until it is recorded (the file is {digest[:12]}…)")
 
         rate = t.get("rate", a.rate)
         per_out = t.get("ratePerOutput")
+        if paid:
+            if t.get("unit", "credits") != "credits" or t.get("rateBasis", "second") not in ("second", "output"):
+                fails.append(f"{sid}: use Flow credits per second or per output")
+            basis = per_out if per_out is not None else rate
+            if basis is not None and num(basis, -1) < 0:
+                fails.append(f"{sid}: invalid rate")
+            if seconds > 10 and per_out is None:
+                fails.append(f"{sid}: tiered pricing beyond 10 s needs the full quoted rate per output")
         price = (num(per_out) if per_out is not None else (num(rate) * seconds if rate is not None else None))
         if paid and price is None:
             fails.append(f"{sid}: no rate (give take.rate, take.ratePerOutput or --rate)")
             price = 0.0
         price = price or 0.0
+        rate_read = t.get("rateRead") or a.rate_date
+        model = str(t.get("model") or "").strip()
+        has_quote = bool(price and str(rate_read).strip() and model and "<" not in model)
+        if paid and not has_quote:
+            warns.append(f"{sid}: hold until the model and positive dated picker quote are recorded")
         ceiling = (outputs + retries) * price
         if paid and t.get("ceiling") is not None and num(t["ceiling"]) + 1e-6 < ceiling:
             fails.append(f"{sid}: ceiling {num(t['ceiling']):g} is below the planned {ceiling:g} credits")
@@ -355,11 +422,15 @@ def main():
         if takes_dir and takes_dir.is_dir():
             pat = re.compile(rf"^{re.escape(a.prefix + sid)}-t(?:ake)?(\d+)\.mp4$")
             done = max([int(m.group(1)) for f in takes_dir.iterdir() if (m := pat.match(f.name))] or [0])
-        n_now = outputs + retries if paid else 0
+        n_now = outputs if paid else 0
         if sid in regen:
-            n_now = int(num(regen[sid].get("takes"), 1))
+            requested = num(regen[sid].get("takes", 1), -1)
+            if requested < 1 or requested % 1:
+                fails.append(f"{sid}: regen takes must be a positive integer")
+                continue
+            n_now = int(requested)
         mark = "take" if a.old_names else "t"
-        save = [f"{a.prefix}{sid}-{mark}{str(done + i).zfill(a.pad)}.mp4" for i in range(1, max(n_now, 1) + 1)]
+        save = [f"{a.prefix}{sid}-{mark}{str(done + i).zfill(a.pad)}.mp4" for i in range(1, n_now + 1)]
 
         title = row.get("title") or row.get("place") or ""
         if approach == "local":
@@ -371,109 +442,154 @@ def main():
         else:
             budget_line = (f"{NUM.get(outputs, outputs)} {seconds:g}-second output{'s' if outputs != 1 else ''}, "
                            f"up to {outputs + retries} total. Ceiling {ceiling:g} {t.get('unit') or 'credits'}.")
-        mode = {"start-only": "start frame only, no last frame", "start-end": "start and end frame",
-                "continue": "start frame = the earlier take's own join frame", "elements": "elements (untested)"}
-        settings = (f"Frames to Video · {t.get('model') or 'the model the picker shows'} · "
-                    f"{t.get('resolution', '720p')} · 16:9 · {seconds:g} s · {mode.get(approach, approach)} · "
-                    f"sound off where offered" + (f" · x{t['perGeneration']} per generation" if t.get("perGeneration") else ""))
+        def card_settings(method, length, count, cost):
+            mode = {"start-only": "Frames to Video · start only", "start-end": "Frames to Video · start and end",
+                    "continue": "Frames to Video · extracted join frame", "elements": "Ingredients · no first frame"}
+            multiple = int(num(t.get("perGeneration", 1), -1))
+            if paid and (isinstance(t.get("perGeneration"), bool) or multiple < 1
+                         or multiple != num(t.get("perGeneration", 1)) or count % multiple
+                         or (not a.regen and retries % multiple)):
+                fails.append(f"{sid}: perGeneration must divide the number of outputs and the retries")
+            return (f"Flow · video · {t.get('model') or 'confirm picker model'} · {mode.get(method, method)} · "
+                    f"720p · {t.get('aspectRatio') or t.get('aspect') or '16:9'} · {length:g} s · {count} output{'s' if count != 1 else ''} · "
+                    f"sound off where offered · {cost:g} credits"
+                    + (f" · x{multiple} per generation" if multiple > 1 else ""))
+
+        settings = card_settings(approach, seconds, outputs, outputs * price) if paid else ""
         card = {"id": sid, "title": title, "approach": approach, "paid": paid, "settings": settings,
-                "first": first, "firstSha256": digest, "firstOnDisk": have_first, "last": t.get("last"),
+                "model": model, "unit": t.get("unit") or "credits",
+                "first": first, "firstSha256": digest, "firstOnDisk": have_first, "last": last,
+                "fromTake": t.get("fromTake"), "tags": tags if ingredients else [], "missing": missing,
                 "inputs": t.get("inputs") or [], "prompt": prompt, "lint": verdict, "seconds": seconds,
                 "editSeconds": round(edit, 3), "handle": handle, "outputs": outputs, "retries": retries,
-                "ceiling": ceiling, "budgetLine": budget_line, "saveAs": save, "useFrom": t.get("useFrom") or "",
+                "ceiling": ceiling, "budgetLine": budget_line, "saveAs": save, "rawDir": a.raw_dir, "renameOnSave": bool(a.old_names), "useFrom": t.get("useFrom") or "",
                 "post": "" if str(t.get("post") or "").strip() in ("", "-", "\u2014") else t["post"], "continuity": t.get("continuity") or [], "checks": t.get("checks") or [],
                 "start": start, "end": end, "stale": stale, "batch": t.get("batch"),
-                "stillVerdict": row.get("stillVerdict", t.get("stillVerdict")), "rateRead": t.get("rateRead") or ""}
-        verdict_ok = str(card["stillVerdict"] or "GO").upper() in GOOD_VERDICTS
+                "stillVerdict": still_verdict(row, t), "rateRead": rate_read}
+        verdict_ok = str(card["stillVerdict"] or ("GO" if ingredients else "")).upper() in GOOD_VERDICTS
+        if paid and not verdict_ok:
+            warns.append(f"{sid}: hold for input approval")
+        hold = (not verdict_ok or not has_quote or a.budget is None or (not ingredients and not expected)
+                or bool(t.get("wait") or t.get("stale") or t.get("problems"))
+                or bool(row.get("wait") or row.get("stale") or row.get("problems"))
+                or disposed(row) or disposed(row.get("still")) or disposed(t))
+        card["wait"] = paid and (bool(missing) or hold)
         cards.append(card)
 
-        if regen:
+        if a.regen:
             if sid in regen:
                 r = regen[sid]
                 add = (r.get("add") or "").strip()
-                closing = checker.NOTEXT.search(prompt)
-                if add and closing:  # the closing line ("No dialogue, no singing. No text, ...") stays last
-                    cut = closing.start()
-                    lead = re.search(r"No dialogue, no singing\.\s*$", prompt[:cut], re.I)
-                    if lead:
-                        cut = lead.start()
-                    joined = (prompt[:cut].rstrip() + " " + add + " " + prompt[cut:]).strip()
-                else:
-                    joined = (prompt + " " + add).strip()
-                # the round's own numbers: takes, length and startOnly from the regen list
-                r_len = num(r.get("length"), 0) or seconds
-                r_price = (num(per_out) if per_out is not None else
-                           (num(rate) * r_len if rate is not None else price))
-                r_takes = max(n_now, 1)
-                r_approach = "start-only" if r.get("startOnly") and approach == "start-end" else approach
-                if seconds and r_len != seconds:
-                    if edit and r_len + 1e-6 < edit + handle:
-                        fails.append(f"{sid}: regen length {r_len:g} s is shorter than edit {edit:.2f} s + handle {handle:g} s")
-                    if lengths and r_len not in lengths:
-                        warns.append(f"{sid}: regen length {r_len:g} s is not a length the picker offers ({a.lengths})")
-                r_settings = settings.replace(f" · {seconds:g} s · {mode.get(approach, approach)} ·",
-                                              f" · {r_len:g} s · {mode.get(r_approach, r_approach)} ·")
-                r_line = (f"{NUM.get(r_takes, r_takes)} {r_len:g}-second output{'s' if r_takes != 1 else ''} "
-                          f"this round. Ceiling {r_takes * r_price:g} {t.get('unit') or 'credits'}.") if paid else budget_line
+                cut = checker.closing_start(prompt)
+                joined = " ".join(p for p in (prompt[:cut].strip(), add, prompt[cut:].strip()) if p)
+                if ingredients and list(dict.fromkeys(checker.ASSET.findall(joined))) != tags:
+                    fails.append(f"{sid}: new repair references need an updated attachment list and prompt")
+                r_len = num(r.get("length"), seconds if "length" not in r else -1)
+                if r_len <= 0 or r_len + 1e-6 < edit + handle:
+                    fails.append(f"{sid}: regen length {r_len:g} s must cover edit {edit:.2f} s + handle {handle:g} s")
+                if lengths and r_len not in lengths:
+                    warns.append(f"{sid}: confirm regen length {r_len:g} s in the picker")
+                if r_len != seconds and (per_out is not None or r_len > 10):
+                    fails.append(f"{sid}: re-quote the full output for the new length in the plan")
+                cost = n_now * (price if per_out is not None else num(rate) * r_len)
+                if t.get("ceiling") is not None and cost > num(t["ceiling"]) + 1e-6:
+                    fails.append(f"{sid}: round cost {cost:g} exceeds the row ceiling. Update the approved plan")
+                drop_end = r.get("startOnly") and approach == "start-end"
+                if drop_end and re.search(r"\b(last|end) frame\b", joined, re.I):
+                    fails.append(f"{sid}: startOnly drops the end frame, but the prompt still names it; rewrite the prompt")
+                method = "start-only" if drop_end else approach
+                needed = ([first] if not have_first else []) if drop_end else missing
                 state = str(r.get("state") or "").upper()
+                cite = r.get("note") or r.get("verdict")
+                if not cite:
+                    fails.append(f"{sid}: cite the repair note or verdict")
+                ready = r.get("reason") in ("take-failed", "new-still-ok", "no-take") and state in ("", "READY")
                 item = dict(card, prompt=joined, reason=r.get("reason", ""),
-                            why=r.get("why", ""), cites=r.get("note") or r.get("verdict") or "",
-                            seconds=r_len, approach=r_approach, settings=r_settings,
-                            last=None if r_approach != approach else card["last"],
-                            outputs=r_takes, retries=0, ceiling=(r_takes * r_price) if paid else 0.0,
-                            budgetLine=r_line,
-                            wait=(bool(r.get("wait")) or not have_first or not verdict_ok
-                                  or r.get("reason") == "new-still" or (bool(state) and state != "READY")))
+                            why=r.get("why", ""), cites=cite, seconds=r_len, approach=method,
+                            settings=card_settings(method, r_len, n_now, cost), missing=needed,
+                            last=None if drop_end else last, outputs=n_now, retries=0, ceiling=cost,
+                            budgetLine=f"This round, {n_now} × {r_len:g} s at a total of {cost:g} credits.",
+                            wait=bool(r.get("wait") or needed or hold or not ready))
                 if add:
-                    n, found = checker.check(item["prompt"], a.min_words, a.max_words, allow)
+                    n, found = checker.check(joined, a.min_words, a.max_words, allow, ingredients)
+                    item["lint"] = f"{n} words, ok"
                     for lv, m in found:
-                        if lv == "FAIL":
-                            fails.append(f"{sid}: prompt with the regen clause: {m}")
+                        if lv in ("FAIL", "WARN"):
+                            (fails if lv == "FAIL" else warns).append(f"{sid}: repair prompt: {m}")
                 now.append(item)
         elif paid and done == 0:
-            now.append(dict(card, reason="no-take", why="", cites="", wait=not have_first or not verdict_ok))
+            now.append(dict(card, reason="no-take", why="", cites=""))
 
+    supplied = other | {c["id"] for c in cards}
     for k in regen:
-        if k not in {c["id"] for c in cards}:
-            fails.append(f"{k}: in the regen list but not a Flow row of the plan")
+        if k not in supplied:
+            fails.append(f"{k}: in the regen list but not a supplied shot of the plan")
+    if a.regen:
+        for suffix in ("1", "N"):
+            tot["out" + suffix] = sum(c["outputs"] for c in now)
+            tot["sec" + suffix] = sum(c["seconds"] * c["outputs"] for c in now)
+            tot["cr" + suffix] = sum(c["ceiling"] for c in now)
     if a.budget is not None and tot["crN"] > a.budget + 1e-6:
-        fails.append(f"budget: {tot['crN']:g} credits with retries is over the cap of {a.budget:g}")
+        fails.append(f"budget: {tot['crN']:g} credits is over the cap of {a.budget:g}")
 
+    kept = {}
+    if a.out_json and Path(a.out_json).exists():
+        try:
+            kept = json.loads(Path(a.out_json).read_text(encoding="utf-8"))
+            if isinstance(kept, list):
+                kept = {"clips": kept}
+            if not isinstance(kept, dict) or "clips" not in kept:
+                ap.error("existing generate-now file has no clips list")
+            for key in ("clips", "waiting"):
+                group = kept.get(key, [])
+                if not isinstance(group, list) or any(not isinstance(c, dict) for c in group):
+                    ap.error(f"invalid existing {key} list")
+                kept[key] = [c for c in group if str(c.get("supplier") or "flow").lower() != "flow"]
+        except (ValueError, OSError) as exc:
+            ap.error(f"cannot preserve other suppliers: {exc}")
+    ready = [dict(c, supplier="flow") for c in now if not c["wait"]]
+    waiting = [dict(c, supplier="flow") for c in now if c["wait"]]
     paid_cards = [c for c in cards if c["paid"]]
-    batch1 = [c["id"] for c in paid_cards if str(c["batch"]) == "1"]
-    first_run = batch1 or [c["id"] for c in paid_cards[: a.run_first]]
+    ready_ids = {c["id"] for c in ready}
+    batch1 = [c for c in ready if str(c["batch"]) == "1"]
+    first_run = [c["id"] for c in (batch1 or ready)[:a.run_first]]
     summary = (f"{tot['out1']} first-pass outputs, {tot['sec1']:g} generated seconds, {tot['cr1']:g} credits. "
                f"With all planned retries: {tot['outN']} outputs, {tot['secN']:g} seconds, {tot['crN']:g} credits.")
+    if a.regen:
+        summary = f"Repair round including holds, {tot['outN']} outputs, {tot['secN']:g} seconds, {tot['crN']:g} credits."
     print(f"{len(cards)} Flow rows ({len(paid_cards)} paid), {skipped} rows of other suppliers skipped")
     print(summary)
-    print(f"generate now: {len(now)} clip(s)" + (f", {sum(1 for c in now if c['wait'])} waiting for a start frame" if now else ""))
+    print(f"generate now: {len(ready)} Flow clip(s), {len(waiting)} held")
     for w in warns:
         print(f"  WARN  {w}")
     for f in fails:
         print(f"  FAIL  {f}")
     if fails:
-        print(f"{len(fails)} FAIL(s); nothing written")
+        print(f"{len(fails)} FAIL(s). Nothing written. Do not run a previous list.")
         return 1
     if a.check:
         return 0
 
     built = datetime.date.today().isoformat()
     src_digest = sha256(src_path)
-    rate_read = a.rate_date or next((c["rateRead"] for c in cards if c["rateRead"]), "")
+    book = now if a.regen else cards
+    rate_read = ", ".join(sorted({str(c["rateRead"]) for c in book if c["paid"] and c["rateRead"]}))
     if a.out_md:
-        L = [f"# {a.title}", "",
-             f"Built {built} by make_flow_cards.py from `{src_path.name}` (SHA-256 {src_digest[:12]}). "
-             "Do not edit by hand: change the take plan and rebuild.", "",
-             "The director runs each card by hand in Google Flow. Paste only the quoted prompt. "
-             "Sound off where the model offers it: the master is the only soundtrack, and the cut drops any sound "
-             "Flow invents. Keep all takes.", "",
-             summary + (f" Rates read from the picker: {rate_read}." if rate_read else
-                        " Read the rates from the picker on the day and re-check before running."), "",
-             f"Run these first ({len(first_run)}): {', '.join(first_run) or 'none'}. Look at them before running the rest.", "",
-             "If Flow declines a frame or prompt, stop and tell Claude. Do not reword to get past a block.", ""]
-        for c in cards:
+        L = [f"# {a.title}", "", summary, "",
+             f"Review these first ({len(first_run)}) · {', '.join(first_run) or 'none'}. Inspect before continuing.", "",
+             f"Built {built} from `{src_path.name}` (SHA-256 {src_digest[:12]}). Change the plan and rebuild.",
+             f"Picker quote · {rate_read or 'pending'}. Cap · {a.budget if a.budget is not None else 'pending'}.", "",
+             "Use the approved generate-now list. The director pastes only the quoted text. Keep all takes. "
+             "Discard take audio. Stop and report a refusal.", ""]
+        for c in book:
             L.append(f"## {c['id']} · {c['title']}".rstrip(" ·"))
             L.append("")
+            if c["wait"]:
+                L += ["**Held. Check inputs, review, quote and cap.**", ""]
+            elif c["paid"] and c["id"] not in ready_ids:
+                L += ["**Already downloaded.**", ""]
+            if c.get("cites"):
+                L += [f"Repair · {c['cites']} · {c['why']}", ""]
             where = ""
             if isinstance(c["start"], int) and isinstance(c["end"], int):
                 where = (f" · Master {tc(c['start'], a.fps)}, frames {c['start']} to {c['end'] - 1} · "
@@ -489,7 +605,9 @@ def main():
                 if c["last"] and c["approach"] == "start-end":
                     L.append(f"- End frame: `{c['last']}` (an edit of this clip's own start frame: one change)")
                 if c["inputs"]:
-                    L.append("- Elements, in this order: " + ", ".join(f"`{p}`" for p in c["inputs"]))
+                    L.append("- Attach in order · " + ", ".join(f"`{p}`" for p in c["inputs"]))
+                if c["fromTake"]:
+                    L.append(f"- Join frame · {c['fromTake']}")
                 if c["firstSha256"]:
                     L.append(f"- Start frame SHA-256: `{c['firstSha256'][:16]}`; the prompt was written from this file")
                 if a.old_names:
@@ -514,26 +632,14 @@ def main():
         write_atomic(a.out_md, "\n".join(L).rstrip() + "\n")
         print(f"wrote {a.out_md}")
     if a.out_json:
-        out = {"_about": "Written by film-flow make_flow_cards.py; film-books renders it and computes nothing. "
-                         "clips = what to run now; wait = true until the start frame is on disk.",
+        out = {**kept, "_about": "Flow's budget covers Flow only. Run approved clips. Keep waiting rows off the page.",
                "supplier": "flow", "built": built, "source": {"file": src_path.name, "sha256": src_digest},
                "regen": Path(a.regen).name if a.regen else None, "runFirst": first_run,
                "budget": {"firstPass": {"outputs": tot["out1"], "seconds": tot["sec1"], "credits": tot["cr1"]},
                           "withRetries": {"outputs": tot["outN"], "seconds": tot["secN"], "credits": tot["crN"]},
                           "cap": a.budget,
-                          "rateDate": a.rate_date or next((c["rateRead"] for c in cards if c["rateRead"]), None)},
-               "clips": [dict(c, supplier=c.get("supplier") or "flow") for c in now]}
-        # Keep the clips another supplier's builder wrote (film-seedance merges its rows into this file).
-        prev = Path(a.out_json)
-        if prev.exists():
-            try:
-                kept = [c for c in json.loads(prev.read_text(encoding="utf-8")).get("clips", [])
-                        if isinstance(c, dict) and str(c.get("supplier") or "flow").lower() != "flow"]
-            except (ValueError, AttributeError):
-                kept = []
-            if kept:
-                out["clips"] += kept
-                print(f"kept {len(kept)} clips of other suppliers from {a.out_json}")
+                          "rateDate": rate_read or None},
+               "clips": ready + kept.get("clips", []), "waiting": waiting + kept.get("waiting", [])}
         write_atomic(a.out_json, json.dumps(out, indent=1, ensure_ascii=False) + "\n")
         print(f"wrote {a.out_json}")
     return 0

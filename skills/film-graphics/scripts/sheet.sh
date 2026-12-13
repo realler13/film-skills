@@ -3,13 +3,13 @@
 #
 #   BASE_FRAMES=DIR sheet.sh A B STEP OUT.jpg [COLS=4] [W=426]
 #
-#   BASE_FRAMES=11-cut/out/base-v01-frames sheet.sh 639 739 6 11-cut/motion/out/shot07.jpg    frames 639 to 738, every sixth, four across
+#   BASE_FRAMES="$SCRATCH/base-v01-frames" sheet.sh 639 739 6 11-cut/motion/out/shot07.jpg    frames 639 to 738, every sixth, four across
 #   BASE_FRAMES=11-cut/motion/out/hud sheet.sh 1450 1463 1 11-cut/motion/out/strip.jpg 7 640   a preview.sh output folder works too
 #   CROP=480:300:0:380 BASE_FRAMES=11-cut/motion/out/hud sheet.sh 1451 1464 1 11-cut/motion/out/strip.jpg 7 480   a region, to read motion
-# (Paths follow film-project's numbered layout: base frames in 11-cut/out/, stills and sheets in 11-cut/motion/out/.)
+# (Paths follow film-project's numbered layout: base frames in disk scratch, stills and sheets in 11-cut/motion/out/.)
 #
 # Frames A to B-1, every STEP-th one. DIR holds one JPEG per film frame as fNNNNN.jpg: the bare picture
-#   ffmpeg -i BASE.mp4 -start_number 0 -fps_mode passthrough -q:v 3 DIR/f%05d.jpg
+#   (see references/preview.md section 2 for extraction)
 # or a finished cut split the same way, or the stills preview.sh writes. CROP=w:h:x:y (pixels of those frames)
 # cuts every frame to that region first, so a few consecutive frames of one gesture read at a glance.
 # FONT=/path/to/font.ttf sets the label's font (default: whatever ffmpeg's drawtext finds through fontconfig).

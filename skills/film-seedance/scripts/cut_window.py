@@ -16,20 +16,20 @@ are the times, in seconds of the stem, where the take's own words begin and end 
 sound of the last line). The script then follows the window recipe that the sung takes were made with:
 
   - the window opens LEAD_IN seconds (0.7) before the first word, so the mouth starts closed;
-  - it runs a whole number of seconds: long enough to reach TAIL (0.9 s) past the last word, at least 4, at most 15
+  - it runs a whole number of seconds: long enough to reach TAIL (0.9 s) past the last word, local defaults 4 to 15
     (or exactly --duration);
   - it is gated: silent outside this take's own words, with 20 ms fades, opening up to 0.07 s before the first word
     and closing up to 0.25 s after the last, and never reaching into a neighbouring line when --prev-end or
-    --next-start say where one is (it then stops 0.01 to 0.02 s short of it, keeping at least 0.03 s of margin);
+    --next-start say where one is (reduce padding to zero for a tight gap);
   - the file is exactly that long: 48 kHz, stereo, 16-bit WAV (and a 320 kb/s MP3 beside it with --mp3, for a site
     that refuses WAV).
 
-It prints the window's start in stem time (w0: clip time = song time - w0), its length, where the voice sits inside
+It prints the window's start in stem time (w0: clip time = stem time - w0), its length, where the voice sits inside
 it, and the voice's level, and writes OUT.json with the same numbers when --json is given. It refuses (exit code 2)
 a stem that is silent in the gated span: a stem separator can write all-zero files and still exit 0. It warns when
 the gate opens or closes inside sound, which usually means a line time is wrong or a neighbouring line touches.
 
-Standard library and ffmpeg only. It writes OUT (and OUT.json, OUT.mp3) beside their final names and renames them
+Standard library, ffmpeg and ffprobe. It writes OUT (and OUT.json, OUT.mp3) beside their final names and renames them
 into place; nothing else is written.
 
 Method adapted from the Claudia kit (MIT, claudia.gallery), shotbook.gated().
@@ -97,8 +97,8 @@ def main(argv=None):
     ap.add_argument("--lead-in", type=float, default=0.7, help="silence before the first word (default 0.7; 0.5 to 1.0 copied best)")
     ap.add_argument("--tail", type=float, default=0.9, help="room after the last word when the length is chosen (default 0.9)")
     ap.add_argument("--duration", type=int, help="the take's length in whole seconds (default: the shortest of 4 to 15 that fits)")
-    ap.add_argument("--min", type=int, default=4, dest="lo", help="shortest take the model makes (default 4)")
-    ap.add_argument("--max", type=int, default=15, dest="hi", help="longest take the model makes (default 15)")
+    ap.add_argument("--min", type=int, default=4, dest="lo", help="local window minimum in seconds (default 4)")
+    ap.add_argument("--max", type=int, default=15, dest="hi", help="local window maximum in seconds (default 15)")
     ap.add_argument("--prev-end", type=float, help="where the line before this take's words ends, if it is close")
     ap.add_argument("--next-start", type=float, help="where the line after this take's words begins, if it is close")
     ap.add_argument("--no-gate", action="store_true", help="keep everything in the window (only when no other line falls inside it)")
@@ -112,6 +112,9 @@ def main(argv=None):
     if not os.path.isfile(o.stem): die(f"no such file: {o.stem}")
     if not o.out.lower().endswith(".wav"): die("OUT must end in .wav")
     if o.end <= o.start: die("--end must be after --start")
+    if not o.no_gate and ((o.prev_end is not None and o.prev_end > o.start)
+                          or (o.next_start is not None and o.next_start < o.end)):
+        die("the words overlap a neighbour. Check the times or isolate the voice first")
     if not 0 <= o.lead_in <= 3: die("--lead-in must be between 0 and 3 seconds")
     total = stem_length(o.stem)
     if o.start >= total: die(f"--start {o.start} is past the end of the stem ({total:.2f} s)")
@@ -134,8 +137,8 @@ def main(argv=None):
     if o.no_gate:
         a, b = w0, w0 + D
     else:
-        pre = 0.07 if o.prev_end is None else min(0.07, max(0.03, o.start - o.prev_end - 0.01))
-        post = 0.25 if o.next_start is None else min(0.25, max(0.03, o.next_start - o.end - 0.02))
+        pre = 0.07 if o.prev_end is None else min(0.07, max(0.0, o.start - o.prev_end - 0.01))
+        post = 0.25 if o.next_start is None else min(0.25, max(0.0, o.next_start - o.end - 0.02))
         a, b = max(w0, o.start - pre), min(w0 + D, o.end + post)
 
     y = decode(o.stem, w0, D); n = D * SR
@@ -187,7 +190,7 @@ def main(argv=None):
         with open(o.out + ".json.part", "w") as f: json.dump(info, f, indent=1); f.write("\n")
         replace_into(o.out + ".json.part", o.out + ".json")
 
-    print(f"{o.out}: window from {w0:.2f} s of the stem, {D} s exactly (clip time = song time - {w0:.2f})")
+    print(f"{o.out}: window from {w0:.2f} s of the stem, {D} s exactly (clip time = stem time - {w0:.2f})")
     print(f"  words {o.start:.2f}-{o.end:.2f} s; " + ("not gated" if o.no_gate else f"gate {a:.2f}-{b:.2f} s, 20 ms fades")
           + (f"; voice at {voice[0]:.2f}-{voice[1]:.2f} s of the window" if voice[0] is not None else ""))
     print(f"  level in the gate: peak {peak:.1f} dBFS, RMS {rms:.1f} dBFS")

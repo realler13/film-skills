@@ -93,7 +93,7 @@ def source_seconds(src):
             d = st.get("duration") or j.get("format", {}).get("duration")
             num, _, den = (st.get("r_frame_rate") or "30/1").partition("/")
             val = (float(d), float(num) / float(den or 1)) if d else None
-        except (subprocess.CalledProcessError, ValueError, KeyError):
+        except (OSError, subprocess.CalledProcessError, ValueError, KeyError):   # OSError: no ffprobe on PATH
             val = None
     _DUR_CACHE[src] = val
     return val
@@ -151,8 +151,8 @@ def make_segment(base_seg, in_frame, out_frame, src_in, speed, source=None, shot
     seg["inFrame"] = int(in_frame)
     seg["outFrame"] = int(out_frame)
     if not is_black(base_seg):
-        seg["srcIn"] = keep_or(base_seg.get("srcIn", 0), round(src_in, 4), SRC_TOL)
-    seg["speed"] = keep_or(base_seg.get("speed", 1), speed, 1e-9)
+        seg["srcIn"] = keep_or(base_seg.get("srcIn", 0), src_in, SRC_TOL)
+    seg["speed"] = keep_or(base_seg.get("speed", 1), speed, 1e-6)   # the exporters write 6 decimals
     if source is not None:
         seg["source"] = source
     if shot is not None:

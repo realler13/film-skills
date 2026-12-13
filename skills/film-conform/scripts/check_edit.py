@@ -26,8 +26,8 @@ Reuse is reported, never refused: a file used more than 3 times or one moment (o
 more than twice is listed as a warning (the rule film 6's review page showed in red). Speeds outside --speeds
 (default 0.8 to 1.25) are errors, and a speed other than 1 must be mentioned in the reason.
 
-Standard library only. Writes nothing unless --iterations is given; that file is appended to (written beside and
-renamed into place), never rewritten.
+Standard library only. --reuse-json writes a report. --iterations appends a build to the history using
+a temporary file and rename.
 """
 
 import argparse
@@ -71,14 +71,19 @@ def source_id(src):
     return "BLACK"
 
 
+def is_num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
 def used_window(src, n, fps):
-    """Source seconds a segment of n frames uses, or None for kinds without a source window."""
+    """Source seconds a segment of n frames uses, or None for kinds without a source window (or a bad number,
+    which the checks report)."""
     kind = src.get("kind")
     if kind == "freeze":
-        return (src["at"], src["at"])
-    if kind in ("take", "archive", "code") and "in" in src:
+        return (src["at"], src["at"]) if is_num(src.get("at")) else None
+    if kind in ("take", "archive", "code") and is_num(src.get("in")):
         speed = src.get("speed", 1.0)
-        return (src["in"], src["in"] + n * speed / fps)
+        return (src["in"], src["in"] + n * speed / fps) if is_num(speed) else None
     return None
 
 
@@ -120,7 +125,7 @@ def check(edit, args):
         if not edit.get(key):
             errors.append(f"no {key}")
     root = Path(args.root) if args.root else None
-    if root:
+    if root and edit.get("master"):   # "no master" is reported above
         master = root / edit["master"]
         if not master.is_file():
             errors.append(f"missing master {edit['master']}")
@@ -164,6 +169,12 @@ def check(edit, args):
                 errors.append(f"{name}: cutIn says {want}, the grid has {', '.join(hits)} there")
         if kind in ("take", "freeze", "code") and not src.get("file"):
             errors.append(f"{name}: a {kind} source without a file")
+        if kind in ("take", "archive", "code") and not is_num(src.get("in")):
+            errors.append(f"{name}: a {kind} source without in (the source second it starts at)")
+        if kind == "freeze" and not is_num(src.get("at")):
+            errors.append(f"{name}: a freeze without at (the source second it holds)")
+        if "speed" in src and not (is_num(src["speed"]) and src["speed"] > 0):
+            errors.append(f"{name}: speed must be a number above 0")
         if kind == "archive" and src.get("archive") not in archive:
             errors.append(f"{name}: archive id {src.get('archive')!r} is not in the archive table")
         if kind == "archive" and src.get("archive") in archive and not archive[src["archive"]].get("credit"):
@@ -171,7 +182,7 @@ def check(edit, args):
         if kind == "slate" and src.get("open") not in gaps:
             errors.append(f"{name}: open id {src.get('open')!r} is not in the open table")
         speed = src.get("speed", 1.0)
-        if kind in ("take", "code", "archive") and not args.speeds[0] <= speed <= args.speeds[1]:
+        if is_num(speed) and kind in ("take", "code", "archive") and not args.speeds[0] <= speed <= args.speeds[1]:
             errors.append(f"{name}: speed {speed} is outside {args.speeds[0]}-{args.speeds[1]}")
         if speed != 1.0 and "speed" not in seg.get("reason", "").lower() and not re.search(r"\d(\.\d+)?x\b", seg.get("reason", "")):
             errors.append(f"{name}: a speed change the reason does not mention")
@@ -188,8 +199,9 @@ def check(edit, args):
         if root:
             path = None
             if kind in ("take", "freeze", "code"):
-                path = root / src["file"]
-            elif kind == "archive" and src.get("archive") in archive:
+                if src.get("file"):   # a missing file is reported above
+                    path = root / src["file"]
+            elif kind == "archive" and src.get("archive") in archive and archive[src["archive"]].get("file"):
                 path = root / archive[src["archive"]]["file"]
             if path is not None and not path.is_file():
                 errors.append(f"{name}: missing {path.relative_to(root)}")

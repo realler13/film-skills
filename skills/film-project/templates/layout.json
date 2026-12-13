@@ -6,10 +6,10 @@
     "Numbers are stages, plain words are machinery, capitals at the root are the files everyone reads.",
     "From stage 4 on, folder number = stage number + 2; stages 1 to 3 use 02-treatment, 01-song and 03-review; 04-archive and 05-research are libraries.",
     "Every stage folder uses the same names: README.md, log.md, picks.json, prompts/, tasks/, reviews/, pages/, out/, media/.",
-    "Media lives only in out/ (made for the film) or media/ (received as is); both are git-ignored at any depth.",
+    "Keep generated media in out/ and received originals in media/. Both are ignored. The tracked recipe images and PDFs have their own paths.",
     "Nothing in out/ or media/ is overwritten, renamed or deleted; write beside, then rename into place (hard links).",
     "Read the folder README before writing; if it does not name you or the kind of file, stop and ask.",
-    "Every .html outside src/ is generated, lives in pages/ (or is the root hub) and names its builder on its first line."
+    "Build director pages with film-books pagekit in pages/ and name the builder on line one. See htmlAllowed for the hub, print sources and legacy pages."
   ],
   "readOrder": [
     "AGENTS.md",
@@ -51,20 +51,19 @@
     "picks.json": "the only record of a pick",
     "prompts/": "one prompt or card per id",
     "tasks/": "paste-ready briefs, frozen once handed over",
-    "reviews/": "Claude's and reviewers' reports, by round",
+    "reviews/": "Lead and reviewer reports, by round",
     "pages/": "generated pages",
     "out/": "media made for this film (ignored)",
     "media/": "media received as is (ignored)"
   },
   "roles": {
     "director": "the director",
-    "claude": "Claude, the production lead",
-    "codex-stills": "Codex, stills",
-    "codex-build": "Codex, coded builds (one exclusive folder per build)",
-    "reviewer": "review subagents (one report per round in the judged stage's reviews/)",
-    "post-writer": "post writers (drafts only)",
-    "gemini": "Gemini, optional (Shorts help, research notes when asked)",
-    "generator": "builders in tools/ (only the [gen] files their header names, and new files in out/)",
+    "lead": "production lead",
+    "builder": "code builder (one exclusive folder per build)",
+    "reviewer": "reviewer (one report per round)",
+    "post-writer": "post writer (drafts only)",
+    "helper": "optional research or Shorts helper",
+    "generator": "scripts (declared outputs only)",
     "tools": "package manager"
   },
   "rootFiles": [
@@ -72,50 +71,50 @@
       "file": "AGENTS.md",
       "purpose": "the rules every agent obeys; read first",
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
       "file": "CLAUDE.md",
-      "purpose": "@AGENTS.md import plus Claude's manual: commands, clocks, traps",
+      "purpose": "@AGENTS.md import plus project manual: commands, clocks, traps",
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
       "file": "LAYOUT.md",
       "purpose": "short form of this standard; Deviations section filled per film",
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
       "file": "README.md",
       "purpose": "start page for people",
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
       "file": "HANDOFF.md",
       "purpose": "where work stands, what is running, next step; read second",
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
       "file": "DECISIONS.md",
       "purpose": "the director's decisions, dated, verbatim, append only",
       "writers": [
-        "claude"
+        "lead"
       ],
-      "note": "Claude records the director's words"
+      "note": "Lead records the director's words"
     },
     {
       "file": "project.json",
       "purpose": "slug, kind, stage, gates, budget, resolution, hashes, layout, paths, external; read third",
       "writers": [
-        "claude",
+        "lead",
         "generator"
       ]
     },
@@ -123,14 +122,14 @@
       "file": "MEDIA.md",
       "purpose": "every out/ and media/ group, size, manifest, other copies",
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
       "file": "PROJECT-STORY.md",
       "purpose": "the project story file, any name the director chooses; ignored in a public repo",
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
@@ -153,7 +152,7 @@
       "file": "package.json, package-lock.json, tsconfig.json, remotion.config.ts",
       "purpose": "Remotion machine files",
       "writers": [
-        "claude"
+        "lead"
       ]
     }
   ],
@@ -170,17 +169,17 @@
     },
     {
       "path": "01-song",
-      "purpose": "stage 2: the song, fixed once picked (SONG.md, lyrics.md, master.json, auditions/, history/)",
+      "purpose": "stage 2: the song, fixed once picked (SONG.md, lyrics.md, master.json, auditions/, pages/, history/)",
       "stage": 2,
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
       "path": "01-song/media",
-      "purpose": "master WAV and MP3 as downloaded, audition takes; never re-encoded or replaced",
+      "purpose": "only the chosen download, never re-encoded or replaced",
       "stage": 2,
       "ignored": true,
       "generated": false,
@@ -188,9 +187,8 @@
         "director"
       ],
       "neverWrites": [
-        "claude",
-        "codex-stills",
-        "codex-build"
+        "lead",
+        "builder"
       ]
     },
     {
@@ -211,7 +209,7 @@
       "generated": false,
       "writers": [
         "director",
-        "claude"
+        "lead"
       ]
     },
     {
@@ -221,7 +219,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
@@ -231,7 +229,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "generator"
       ]
     },
@@ -252,7 +250,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "director"
       ]
     },
@@ -264,7 +262,7 @@
       "generated": false,
       "writers": [
         "generator",
-        "claude"
+        "lead"
       ]
     },
     {
@@ -274,7 +272,7 @@
       "ignored": true,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "director"
       ]
     },
@@ -295,9 +293,9 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "reviewer",
-        "gemini"
+        "helper"
       ]
     },
     {
@@ -307,7 +305,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
@@ -317,7 +315,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
@@ -327,7 +325,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
@@ -337,7 +335,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
@@ -347,7 +345,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
@@ -358,7 +356,7 @@
       "generated": false,
       "writers": [
         "generator",
-        "codex-build"
+        "builder"
       ]
     },
     {
@@ -368,7 +366,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
@@ -382,13 +380,23 @@
       ]
     },
     {
-      "path": "06-production/tasks",
-      "purpose": "paste-ready briefs: CODEX-TASK, FLOW-TASK, CODEX-BUILD-BRIEF",
+      "path": "06-production/world",
+      "purpose": "the world book: world.json (the one source, hand-written), WORLD.md [gen by film-finish build_world.py]",
       "stage": 4,
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude"
+        "lead"
+      ]
+    },
+    {
+      "path": "06-production/tasks",
+      "purpose": "paste-ready briefs: FLOW-TASK and CODEX-BUILD-BRIEF",
+      "stage": 4,
+      "ignored": false,
+      "generated": false,
+      "writers": [
+        "lead"
       ]
     },
     {
@@ -398,13 +406,13 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "reviewer"
       ]
     },
     {
       "path": "06-production/pages",
-      "purpose": "PRODUCTION, shot list, model book, spaces, board and locations (the interactive camera review) pages",
+      "purpose": "PRODUCTION, shot list, model book, spaces, board, locations (the interactive camera review), world and world-proposed pages",
       "stage": 4,
       "ignored": false,
       "generated": true,
@@ -414,13 +422,12 @@
     },
     {
       "path": "07-sheets",
-      "purpose": "stage 5: tasks/, prompts/, picks.json, log.md (Codex)",
+      "purpose": "stage 5: tasks/, prompts/, picks.json, log.md, director-run Flow cards in pages/",
       "stage": 5,
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
-        "codex-stills"
+        "lead"
       ]
     },
     {
@@ -430,7 +437,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "reviewer"
       ]
     },
@@ -441,19 +448,18 @@
       "ignored": true,
       "generated": false,
       "writers": [
-        "codex-stills",
+        "lead",
         "generator"
       ]
     },
     {
       "path": "08-frames",
-      "purpose": "stage 6: tasks/, prompts/<ID>-start.md, picks.json, log.md (Codex)",
+      "purpose": "stage 6: tasks/, prompts/<ID>-start.md, picks.json, log.md, director-run Flow cards in pages/",
       "stage": 6,
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
-        "codex-stills"
+        "lead"
       ]
     },
     {
@@ -463,7 +469,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "reviewer"
       ]
     },
@@ -474,7 +480,7 @@
       "ignored": true,
       "generated": false,
       "writers": [
-        "codex-stills",
+        "lead",
         "generator"
       ]
     },
@@ -485,7 +491,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "director",
         "generator"
       ]
@@ -497,7 +503,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "reviewer"
       ]
     },
@@ -508,7 +514,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
@@ -528,7 +534,7 @@
       "ignored": true,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "generator"
       ]
     },
@@ -560,7 +566,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "reviewer",
         "generator"
       ]
@@ -572,7 +578,7 @@
       "ignored": true,
       "generated": false,
       "writers": [
-        "codex-build",
+        "builder",
         "generator"
       ]
     },
@@ -583,7 +589,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "reviewer"
       ]
     },
@@ -605,7 +611,7 @@
       "generated": false,
       "writers": [
         "director",
-        "claude",
+        "lead",
         "reviewer"
       ]
     },
@@ -636,7 +642,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
@@ -646,7 +652,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "generator"
       ]
     },
@@ -667,7 +673,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "generator"
       ]
     },
@@ -678,7 +684,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "post-writer"
       ]
     },
@@ -719,7 +725,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "post-writer"
       ]
     },
@@ -741,7 +747,7 @@
       "generated": false,
       "writers": [
         "generator",
-        "gemini"
+        "helper"
       ]
     },
     {
@@ -761,7 +767,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "post-writer"
       ]
     },
@@ -771,8 +777,8 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
-        "codex-build"
+        "lead",
+        "builder"
       ]
     },
     {
@@ -781,7 +787,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "generator"
       ]
     },
@@ -792,8 +798,8 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude",
-        "codex-build"
+        "lead",
+        "builder"
       ]
     },
     {
@@ -811,7 +817,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
@@ -820,7 +826,7 @@
       "ignored": false,
       "generated": false,
       "writers": [
-        "claude"
+        "lead"
       ]
     },
     {
@@ -829,7 +835,7 @@
       "ignored": true,
       "generated": false,
       "writers": [
-        "claude",
+        "lead",
         "generator"
       ]
     },
@@ -958,6 +964,8 @@
     "props": "06-production/locations/props.md",
     "productionPage": "06-production/pages/PRODUCTION.html",
     "shotListPage": "06-production/pages/shot-list.html",
+    "storyboardBook": "06-production/board-book.json",
+    "storyboardPage": "06-production/pages/board.html",
     "spacesPage": "06-production/pages/spaces.html",
     "locationsPage": "06-production/pages/locations.html",
     "productionTasks": "06-production/tasks",
@@ -970,8 +978,13 @@
     "blockoutPromptPattern": "08-frames/prompts/{id}-blockout.md",
     "takeReviews": "09-takes/reviews",
     "roughCuts": "11-cut/out/*-rough-v*.mp4",
+    "world": "06-production/world/world.json",
+    "worldMd": "06-production/world/WORLD.md",
+    "worldPage": "06-production/pages/world.html",
+    "worldProposedPage": "06-production/pages/world-proposed.html",
     "recipePdf": "13-final/recipe/*-recipe.pdf",
-    "journalPdf": "13-final/recipe/*-production-journal.pdf"
+    "journalPdf": "13-final/recipe/*-production-journal.pdf",
+    "songPage": "01-song/pages/takes.html"
   },
   "flatToNumbered": {
     "BRIEF.md": "00-brief/brief.md",
@@ -1034,9 +1047,7 @@
     "checkpoints/": "checkpoints/"
   },
   "openPoints": [
-    "recipe/ and PRODUCTION-JOURNAL.md: 13-final/ or a root exception (the director's standing rule names recipe/)",
-    "finish and launch in one folder (13-final/launch) or a separate 14-launch",
-    "the cross-film calendar and Buffer state move to the shared social repository"
+    "Record exceptions under Deviations pending a director decision. Keep the cross-film calendar external."
   ],
   "_pathsNote": "Keys ending in Pattern take {group}, {id} and {d} (N, E, S, W); keys with '*' are globs. project.json 'paths' overrides any key for one film (an old film maps its own folders this way).",
   "subfolders": {
@@ -1045,7 +1056,8 @@
       "auditions",
       "history",
       "media",
-      "out"
+      "out",
+      "pages"
     ],
     "02-treatment": [
       "words",
@@ -1071,6 +1083,7 @@
       "continuity",
       "blockouts",
       "model-book",
+      "world",
       "tasks",
       "reviews",
       "pages"
@@ -1079,17 +1092,20 @@
       "tasks",
       "prompts",
       "reviews",
-      "out"
+      "out",
+      "pages"
     ],
     "08-frames": [
       "tasks",
       "prompts",
       "reviews",
-      "out"
+      "out",
+      "pages"
     ],
     "09-takes": [
       "reviews",
-      "*"
+      "*",
+      "pages"
     ],
     "10-code": [
       "out",
@@ -1102,7 +1118,8 @@
     ],
     "12-notes": [
       "pages",
-      "out"
+      "out",
+      "decisions"
     ],
     "13-final": [
       "master",
@@ -1131,15 +1148,15 @@
     },
     "01-song": {
       "title": "stage 2: the song, fixed once picked",
-      "names": "SONG.md, lyrics.md, master.json, auditions/auditions.json, media/<slug>-<round>-<take>.wav",
-      "never": "re-encode, trim or replace the master; write into media/ after the pick",
+      "names": "SONG.md, lyrics.md, master.json, auditions/auditions.json, pages/takes.html, media/<slug>-<round>-<take>.wav",
+      "never": "re-encode, trim or replace the master; download audition files (use the listening embeds)",
       "doneWhen": "gate G2 passes: the master matches project.json song.sha256"
     },
     "02-treatment": {
       "title": "stage 1: words and treatment, with the director",
       "names": "treatment.md, words/lyrics-vNN.md, history/treatment-vNN.md",
       "never": "edit treatment.md after C1 (later passes go to 03-review/)",
-      "doneWhen": "gate G1 passes (C1 answered, the Suno yes recorded)"
+      "doneWhen": "gate G1 passes (C1 answered, the song supplier approved for sung films)"
     },
     "03-review": {
       "title": "stage 3: scenario from the WAV",
@@ -1151,7 +1168,7 @@
       "title": "library: real material",
       "names": "SOURCES.md, sources.csv, <source-id>/cue.md, <source-id>/media/, consent/<person-id>.md, <source-id>/out/ (clips), <source-id>/clips.csv",
       "never": "rename a downloaded file; publish a consent record",
-      "doneWhen": "every source used on screen has its row and its rights cleared by the director"
+      "doneWhen": "every source used on screen has its row and the basis of use the director relies on"
     },
     "05-research": {
       "title": "library: research",
@@ -1161,26 +1178,26 @@
     },
     "06-production": {
       "title": "stage 4: the pre-production package",
-      "names": "SHOT-LIST.md, shots.json, catalog.json, shot-inputs.json, cast/NN-<role>.md, locations/NN-<place>.md, reviews/BOOK-REVIEW.md, tasks/CODEX-TASK-<name>.md",
+      "names": "SHOT-LIST.md, shots.json, catalog.json, shot-inputs.json, cast/NN-<role>.md, locations/NN-<place>.md, reviews/BOOK-REVIEW.md, tasks/FLOW-TASK-<name>.md",
       "never": "hand-edit MODEL-BOOK.md or anything in pages/; generate any image or video before G4",
       "doneWhen": "gate G4 passes (C4 answered)"
     },
     "07-sheets": {
       "title": "stage 5: sheets, props and sets",
-      "names": "tasks/CODEX-TASK-rNN.md, prompts/<id>.md, out/tries/<id>-rNN.png, out/<group>/<id>.png, reviews/SHEETS-rNN.md",
-      "never": "record a pick by moving or copying a file; overwrite a try",
+      "names": "tasks/FLOW-TASK-rNN.md, prompts/<id>.md, out/tries/<id>-rNN.png, out/<group>/<id>.png, reviews/SHEETS-rNN.md, pages/generate-now.html",
+      "never": "record a pick by moving or copying a file; overwrite a try or generate images as an agent",
       "doneWhen": "gate G5 passes (C5 answered)"
     },
     "08-frames": {
       "title": "stage 6: first frames",
-      "names": "tasks/CODEX-TASK-bNN.md, prompts/<ID>-start.md, out/bNN/tries/<ID>-start-rNN.png, out/current/<ID>-start.png, reviews/FRAMES-bNN.md",
-      "never": "record a pick by moving or copying a file; overwrite a try",
+      "names": "tasks/FLOW-TASK-bNN.md, prompts/<ID>-start.md, out/bNN/tries/<ID>-start-rNN.png, out/current/<ID>-start.png, reviews/FRAMES-bNN.md, pages/generate-now.html",
+      "never": "record a pick by moving or copying a file; overwrite a try or generate images as an agent",
       "doneWhen": "gate G6 passes (C6 answered)"
     },
     "09-takes": {
       "title": "stage 7: video per supplier",
       "names": "<supplier>/prompts/<ID>.md, <supplier>/out/raw/<supplier name>, <supplier>/out/<ID>-tNN.mp4, regen-NN.json, reviews/TAKES-rNN.md",
-      "never": "overwrite or rename a file in out/; record a pick by moving a file; spend before the yes with a number",
+      "never": "overwrite or rename a file in out/; record a pick by moving a file; spend before the yes with a number or submit a Higgsfield video without its own request and approval",
       "doneWhen": "gate G7 passes (C7 answered with a number per billed supplier)"
     },
     "10-code": {
@@ -1197,15 +1214,15 @@
     },
     "12-notes": {
       "title": "stage 10: the cut review loop",
-      "names": "NOTES-vNN.md, response-vNN.json, CHECK-vNN.md, iterations.json, pages/review-vNN.html, parse-vNN.md (Claude's parse of a note), reviews/diagnosis-vNN.md",
+      "names": "NOTES-vNN.md, response-vNN.json, CHECK-vNN.md, iterations.json, pages/review-vNN.html, parse-vNN.md (the lead's parse of a note), reviews/diagnosis-vNN.md, decisions/ (dated exports)",
       "never": "edit the director's NOTES-vNN.md",
-      "doneWhen": "gate G9 passes (C9: 'final')"
+      "doneWhen": "gate G9 passes (C9 review notes resolved)"
     },
     "13-final": {
       "title": "stage 11: final, recipe, journal, launch kit",
       "names": "FINAL.md, PRODUCTION-JOURNAL.md, master/out/<slug>-4k-master-vNN.mov, recipe/<slug>-recipe.pdf, recipe/<slug>-production-journal.pdf, launch/publish.json, launch/x.md, launch/linkedin.md, launch/wording.txt, launch/youtube/",
       "never": "start a paid upscale before the yes; overwrite a master",
-      "doneWhen": "gates G10 and G11 pass (C10, C11 answered)"
+      "doneWhen": "gates G10 and G11 pass (C10 final lock, C11 package and slot)"
     },
     "14-shorts": {
       "title": "stage 12: Shorts",
@@ -1227,6 +1244,9 @@
     ".env",
     ".env.*",
     ".claude",
+    ".agents",
+    ".codex",
+    ".gemini",
     ".github",
     "GEMINI.md",
     "package.json",

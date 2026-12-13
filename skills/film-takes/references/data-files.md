@@ -1,13 +1,5 @@
 # The take data: what film-takes writes and who reads it
 
-Contents: 1. Ownership · 2. takes.json (intake) · 3. verdicts.json (clean seconds) · 4. The window stop ·
-5. The regeneration loop · 6. The lip check table · 7. Lettering in motion
-
-Worked examples: film 4 (186 Flow takes, a regeneration list driving the page the
-director generated from, a caution file with a redo time); film 6 (53 band takes matched by
-first frame, a verdict file with clean seconds that the cut plan enforced, a lip fit per sung take and a lip
-table on the review page). Dates are November 2026.
-
 ## 1. Ownership
 
 One writer per file. film-takes is the only writer of these four; other skills read them and never edit
@@ -15,29 +7,28 @@ them by hand.
 
 | File | Written by | Read by | Template |
 |---|---|---|---|
-| `09-takes/takes.json` | `scripts/ingest_takes.py` | film-books, film-conform (film-flow numbers new save names from the take files on disk) | (shape in section 2) |
-| `09-takes/verdicts.json` | the merged takes review | film-conform (`check_windows.py` in the build), film-books, film-flow | `templates/take-verdicts.json.tmpl` |
+| `09-takes/takes.json` | `scripts/ingest_takes.py` | film-books (film-flow numbers new take names from the take files on disk) | (shape in section 2) |
+| `09-takes/verdicts.json` | the merged takes review | film-conform (`check_windows.py` in the build), film-books | `templates/take-verdicts.json.tmpl` |
 | `09-takes/regen-NN.json` | the takes review, then `regen_state.py --write` | film-flow `make_flow_cards.py --regen`, film-seedance | `templates/regen-N.json.tmpl` |
 | `12-notes/lip-table-vNN.json` | the lip check of a cut version | film-books (cut review page) | `templates/lip-table.json.tmpl` |
 
-The take plan (what to generate, how long, how many) is the `take` object of each row of
-`06-production/shot-inputs.json`, owned by film-motion. film-takes reads it for save names and for the planned
-length; it never writes it. `09-takes/generate-now.json` is written by film-flow (Flow rows) and film-seedance (its
-rows) from the regen list; film-books only renders it. The cut and the edit decisions are film-conform's.
-
-Paths are the project layout of film-project (`references/layout.md`, numbered-v1): takes in `09-takes/`,
-the lip tables in `12-notes/`, the take plan in `06-production/`, the start frames in `08-frames/out/`. An
-older film maps its own folders in its `LAYOUT.md` "Deviations"; the scripts take every path as an argument.
+Read `film-motion/references/take-plan.md` for the shot rows; film-takes reads them and never writes them. The supplier tools build
+`09-takes/generate-now.json` from the selected rows. The lead uses `film-books` to present them.
 
 ## 2. takes.json: intake by first frame
 
-A take made from a start frame begins on that frame, so its frame 0 says which shot it belongs to, whatever
-the site or the director named the file.
+For start-frame jobs use the preview command in SKILL.md section 1. Compare expected jobs
+with actual downloads. Log the date, card, supplier job, filenames, the second the action lands, the second
+the picture stops moving and failures in `09-takes/log.md`. Investigate missing files, refusals and wrong attachments before ordering
+more. If inspection confirms the wrong start or cast, reject it.
+
+For ingredients, verify the run record, subject, place, action, camera and screen sides against
+the guide. A shared room or face cannot identify a shot. Pass only that download with an explicit
+assignment, first without `--apply`. `takes.json` records `method: ingredients` and no match score.
 
 ```bash
 python3 scripts/ingest_takes.py --inputs 06-production/shot-inputs.json --takes-dir 09-takes/flow/out \
-        --superseded 08-frames/out/pre --round 3 09-takes/flow/out/raw/     # report only
-python3 scripts/ingest_takes.py ... --apply                                    # copy and record
+  --assign "download.mp4=S080" 09-takes/flow/out/raw/download.mp4 --apply
 ```
 
 - **Method** (film 6): frame 0 and every reference still, converted to RGB and scaled to 48x27 bilinear;
@@ -50,19 +41,16 @@ python3 scripts/ingest_takes.py ... --apply                                    #
 - **Superseded starts**: give the replaced stills with `--superseded`. A take that matches one of them was
   made from the old frame: it is reported, never copied, and the sentence for the review is "no take was made
   from a superseded start frame" or the list of those that were.
-- **Copy, never move.** The download folder (`09-takes/<supplier>/out/raw/`, the supplier's own names) is
-  never touched; `--link` makes each take a hard link of its download instead of a copy, as the standard's
-  `<ID>-tNN.mp4` links are. Copies are written to a `.part` name and
-  renamed into place; an existing name is never overwritten; a take whose SHA-256 is already recorded is
-  skipped, so running the script twice is safe.
+- Keep supplier names in `09-takes/<supplier>/out/raw/`; never ask the director to rename a download.
+  Ingest copies by default through a `.part` file and a rename. Use `--link` for a hard link on the same filesystem. Never edit
+  a linked take in place because that would change the download too. Existing names are
+  protected. A repeated SHA-256 is skipped on reruns.
 - **Names from the take plan**: `<shot>-tNN.mp4` in `09-takes/<supplier>/out/`, NN continuing from the takes
-  of that shot already on disk (an older film's `<shot>-take<N>.mp4` names are counted too). These are the
-  save names film-flow prints on its cards (`--prefix` and `--pad` set a prefix and the digits). The match decides the shot, not the name the file arrived with.
+  of that shot already on disk (an older film's `<shot>-take<N>.mp4` names are counted too). Use these as internal names (`--prefix` and `--pad` set a prefix and the digits). Keep the supplier name in `member`.
 - **Each entry**: shot, file, member (the downloaded file's base name, never a path), SHA-256, bytes,
-  seconds, round, date, and the match (reference, score, runner-up, margin).
+  seconds, round, date, and the match (reference, score, runner-up, margin or manual assignment).
 
-The older correlation matcher (`scripts/match_takes.py`, 96x54, mean removed) reports only and writes no
-copies; film 2's real matches scored 0.996 to 0.999 on it. Use one method per film so scores compare.
+Use one scoring method per comparison. For correlation scores see `review.md` section 1.
 
 ## 3. verdicts.json: verdicts as data with clean seconds
 
@@ -70,18 +58,12 @@ Film 6 had 27 wordless band takes in its third download: 7 kept whole, 12 usable
 With that many partial takes, a verdict in a log is not enough; the clean seconds have to be data a script
 can read.
 
-```json
-"S040-t02": {"shot": "S040", "verdict": "PART", "windows": [[0.25, 2.5], [3.25, 7.9]], "seconds": 8.04,
-               "why": "Clean to 2.5 s. At 2.75-3.0 s the mic cable runs into his hip and jumps hands.",
-               "faults": [{"what": "cable through the hip", "seconds": [2.5, 3.25], "kind": "props", "redo": false}],
-               "checkedBy": "frame check at 4 fps, full size", "round": 3, "date": "2026-11-29"}
-```
+Use [the verdict template](../templates/take-verdicts.json.tmpl). Key by the take name
+without extension in `takes.json`. Convert frame endpoints at the take's measured fps.
+For verdict names and old aliases see `verdict-shapes.md` section 1. Keep the first two frames
+of a generated start out of exposed windows. Film 6 left 0.25 s because a sharp input still can
+pop against the softer take.
 
-- Keyed by the take's name in takes.json. Windows in the take's own seconds, `[in, out)`.
-- Verdict words: USE, PART, ALT, FAIL (this skill). Film 6 wrote KEEP, PARTIAL and REJECT;
-  `check_windows.py` reads those as USE, PART and FAIL.
-- **Never the first frames.** Film 6's windows start at 0.25 s or later; the frame-based rule of this skill is never
-  the first two frames.
 - **A window ends before the first wrong frame**, and the `why` says what goes wrong after it, so nobody
   stretches it later. Film 6 also cut windows short where a frame could not be confirmed ("could not be
   confirmed, so the take is used from 1.5 s") and where lips parted in a film with no singing in that shot.
@@ -89,7 +71,7 @@ can read.
   the take is FAIL and its clip goes on the regen list (`redo: true` on the fault). A small fault inside a
   kept window that the director accepts is recorded as his call with its cost, not as a pass.
 - **How it was checked** is part of the entry (`checkedBy`). Film 6: every take read at 4 frames per second at
-  full size by Opus checkers, plus the lead's own look at 2 fps sheets and at crops of every
+  full size by independent reviewers, plus the lead's own look at 2 fps sheets and at crops of every
   reported fault.
 - One file per project, merged from each round. A new round replaces an entry and moves the old one into
   `history`. The per-round reviewer files (frames, `templates/verdict.schema.json`) and `PICKS.csv` stay as
@@ -97,42 +79,40 @@ can read.
 
 ## 4. The window stop: the cut cannot reach outside the clean seconds
 
-```bash
-python3 scripts/check_windows.py 09-takes/verdicts.json 11-cut/cut-v04.json --take-fps 24
-```
+Run the command in SKILL.md section 3. `edit-decisions.json` is in seconds; add `--take-fps` with the measured
+take rate only for a frame-based `selects.json` (check groups of like rate separately). Film 6 stopped a bad band edit this way.
 
-Film 6's cut plan loaded its verdict file and refused to build when a band take was cut outside its checked
-windows, with a message of the form "<setup> take <N>: <in>-<out> is outside the checked windows [...]". A rule a
-script enforces holds where a rule in a log does not.
-
-`check_windows.py` is that rule for any cut file: for every segment whose source is a judged take it computes
-the take seconds used (in-point plus film length times speed) and fails when they do not sit inside one
-window, when the take is FAIL, when the segment runs past the take's end (`--edge 0.04` keeps film 6's margin),
-or when a take segment has no verdict at all. It reads the common field names (see `--help`). film-conform's
-build calls it before rendering and stops on exit 1.
+- In `11-cut/edit-decisions.json` the outer `in/out` place the segment on the film.
+  Check `source.in` plus the film frame count at speed and any declared `source.out`.
+  Rounding the film boundaries can take the edit a frame beyond the written end.
+  A freeze samples `source.at`. The exclusive end of a clean interval is already outside it.
+- For `11-cut/selects.json` pass `--take-fps` to read `inFrame/outFrame`. For other shapes
+  see `scripts/check_windows.py --help`. Use `--only` to identify nonstandard filenames.
+- A missing verdict for a take, FAIL, an overrun or a range spanning two windows stops the
+  build. `--edge 0.04` reserves film 6's end margin in seconds. Check the reported segment
+  count against the cut. Code, archive and cards can legitimately have no take verdict.
 
 ## 5. The regeneration loop
-
-```
-takes review ──> verdicts.json ──> regen-NN.json ─> film-flow make_flow_cards.py --regen ──> generate-now.json
-     ^                                  |                 (film-seedance: its rows)              |
-     |                       regen_state.py                                       film-books renders the page
-     └──────── ingest_takes.py <── downloads <── the director generates only what the page lists
-```
 
 - **regen-NN.json** (`09-takes/`) lists, per clip: `reason` (take-failed, no-take, new-still, new-still-ok), `why`, `add`
   (one clause appended to the prompt, naming what must stay fixed), `takes`, `length`, `wait`, and the
   **citation**: `note` (the note id from film-conform's response file, `12-notes/response-vNN.json`) or `verdict` (the take verdict it comes
-  from). A clip that cites neither fails the check, so the review page can always show why a take was
+  from). A clip that cites neither fails the check, so the generate-now page can always show why a take is
   regenerated.
-- **While a regen list exists, the generate-now page shows only its clips** (film 4: the page the director
-  worked from showed only the clips to run, with the kept takes collapsed below). The highest N is current.
+- Use the highest numbered list. While it exists the generate-now page shows only its clips, kept takes
+  collapsed below (film 4). After `regen_state.py --write`, send READY items only.
+  Give `film-flow/scripts/make_flow_cards.py` that file with `--regen`. For Seedance select
+  the corresponding shot rows for `film-seedance/scripts/build_web_pack.py --plan`. That
+  flag reads a shot plan, not a regeneration file. Verify the final ids and waits after merging.
+  A Seedance retry needs a lip-sync reason. A costly reshoot once left the same window hidden.
+- For `new-still` give `film-stills` a repair card. The director runs it in Google Flow
+  with Nano Banana 3 (checked 12 Dec 2026). No image jobs through MCP or connectors.
 - **AWAITING REPAIR.** When the takes review fails a still (the fault is in the start frame, so every take
   inherits it), the clip is `new-still` and the file records `redoAt`, the time of that review. The still is
   AWAITING REPAIR until its file on disk is newer than `redoAt`; then it is REMADE, NOT RE-CHECKED until
-  Claude has looked at it at full size and set `new-still-ok`. Only then does the clip run. Film 4's caution
+  a reviewer has looked at it at full size and set `new-still-ok`. Only then does the clip run. Film 4's caution
   file held this rule; its redo time was set by takes review 1 on 25 Nov 2026 and moved forward by the check
-  of the remade stills the same day (18 passed, 13 failed and waited for the next stills paste).
+  of the remade stills the same day (18 passed, 13 failed and waited for another card).
 - `regen_state.py` prints each clip's state and with `--write` sets `state` and `wait`. Run it before
   film-flow builds the cards.
 - **A take leaves the list when it is kept**: its clip gets a verdict with a window and a PICKS row, and is
@@ -148,7 +128,7 @@ One row per sung segment of a cut version, written as JSON so film-books' cut re
 
 | Field | What | Source |
 |---|---|---|
-| `segment` | the cut's segment id | film-conform's cut |
+| `segment` | the cut's segment `id` or `n` | film-conform's cut |
 | `master` | the segment's film seconds `[in, out)` | the cut |
 | `take` | the take name | takes.json |
 | `inSeconds`, `speed` | the placement; speed in the band 0.90 to 1.15 | the fit |
@@ -159,22 +139,23 @@ One row per sung segment of a cut version, written as JSON so film-books' cut re
 | `note` | what was seen, in words, with times | the judge |
 
 ```bash
-python3 scripts/lip_table.py fit <scratch>/pins.json --out <scratch>/lipfit.json   # speed, in-point, worst residual
-python3 scripts/lip_table.py check 12-notes/lip-table-v04.json --cut 11-cut/cut-v04.json
+python3 scripts/lip_table.py fit "$SCRATCH"/pins.json --out "$SCRATCH"/lipfit.json   # speed, in-point, worst residual
+python3 scripts/lip_table.py check 12-notes/lip-table-v04.json --cut 11-cut/edit-decisions.json
 ```
 
 - **The fit** (film 6): pins are syllable events of the line at their master times (vowel nuclei and the seals
   of m, b and p); the take-side events were found from a phonetic guide on the take's audio and refined on a
   mouth-opening track (a seal is a minimum of the mouth aperture measure at or under 0.027). One in-point and one speed
   from 0.90 to 1.15 (one segment 0.90 to 1.10) minimise the worst residual; a missing seal is a failed pin.
-  `lip_table.py fit` does that search from measured times; measuring the events is section 8 of SKILL.md.
+  `lip_table.py fit` does that search from measured times; measure the events as in `lip-sync.md` section 2.
 - **The verdict is by eye, not by number.** Film 6's review page showed, per sung segment, a strip of every
-  2nd frame of the cut cropped to the mouth, with the master time, the word sung and the stem's waveform, and
+  2nd frame of the cut cropped to the mouth, annotated with the master time, the word sung and the stem's waveform, and
   the verdict was given on it: closed lips on b, m and p, open on open vowels, still when nothing is sung. The
   residual stayed in the table "for reference". A take with a small residual can still read wrong, and the
   director judges what he sees.
 - **Every sung segment has a row.** `check --cut` fails a sung segment (one with `sync` or `"sung": true`)
-  that has no row, a judged row without a residual or a strip, and a speed outside the band.
+  that has no row, a judged row without a residual or a strip, and a speed outside the band. `--require-pass` also rejects fail and not judged.
+  `fit` needs two measured events. Check its error fields before using a result.
 - The notes say what was seen, with times: "M of 'me' shut 32.0-32.3 on the hum then opens on the ee; B of
   'everybody' about 1 to 2 frames late." A note that says "looks fine" is not a check.
 

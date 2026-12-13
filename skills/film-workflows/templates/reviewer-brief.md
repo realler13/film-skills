@@ -1,14 +1,13 @@
 # Template: reviewer brief (pattern A)
 
-Appended to the shared preamble for each reviewer. The checklist itself comes from the stage's skill (`film-takes`
-for takes and sync, `film-characters` for identity, `film-graphics` for graphics over picture).
+Appended to the shared preamble for each reviewer. The checklist itself comes from the stage's skill (`film-takes` sections 2 and 6, `film-characters` section 10 or `film-graphics` section 9).
 
 ```text
 YOUR NAME: <group name>. YOUR ITEMS: <shot ids or film range [in, out)>.
 <Known for your group: <what is already being fixed; what to skip and why>.>
 
 For each item:
-1. Open its sheet, then extract full-size frames where anything looks doubtful, into <scratch>/<job>/<your name>/.
+1. Open its sheet, then extract full-size frames for every pick and doubtful region into <scratch>/<job>/<your name>/.
 2. Judge it on the checklist above, item by item. For each fault give what it is and the frames.
 3. <For takes: compare every take of the shot, and the plate it would replace. Choose one, or none.>
 4. <For sung or spoken shots: measure as the checklist says, and give the segment: in-frame, out-frame, frames it
@@ -18,15 +17,13 @@ For each item:
 Separate faults (must be fixed) from choices (for the director).
 List every item you checked, including those with no finding.
 
-Return JSON only:
-{"shots": [{"id", "film": [in, out],
-            "takes": [{"take", "verdict": "usable|flawed|fails", "issues": [{"what", "frames"}]}],
-            "chosen": "<take or null>",
-            "segment": {"inFrame", "outFrame", "frames", "speed"},
-            "reroll": null or {"why", "promptChange"},
-            "notes": "..."}],
- "forDirector": ["..."]}
+Return JSON only. Cite your frames and measurements in evidence. List open decisions in forDirector.
 ```
 
-Schema to enforce: `review` in `result.schema.json`. For an audit of a finished cut use `auditReport` there
-instead (one finding per defect, with severity and a tested fix).
+For takes use `film-takes/templates/review-brief.md` and its `film-takes/templates/verdict.schema.json`.
+The `review` entry in `result.schema.json` references that file and adds the two arrays above.
+If a runner cannot follow relative schema links, supply the take schema directly and check the arrays
+separately. An earlier list of verdict words failed the take checker.
+
+For a cut audit use `auditReport` in `result.schema.json`. List all inspected shots under `shotsChecked`
+and provide one finding per defect, including severity and a tested fix.

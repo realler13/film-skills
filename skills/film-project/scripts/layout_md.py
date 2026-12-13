@@ -16,12 +16,13 @@ import os
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True   # read-only runs leave no __pycache__ in the skill folder
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import film_layout  # noqa: E402
 
 TEMPLATE = film_layout.HERE.parent / "templates" / "LAYOUT.md.tmpl"
 STAGE_NAMES = {
-    "before-1": "brief", "1": "words and treatment", "2": "Suno song", "3": "scenario, research",
+    "before-1": "brief", "1": "words and treatment", "2": "music and approved sound", "3": "scenario, research",
     "4": "pre-production package", "5": "sheets, props, sets", "6": "first frames", "7": "takes per supplier",
     "8": "code-made pieces", "9": "720p rough cut, motion pass", "10": "cut review loop",
     "11": "final, recipe, journal, launch kit", "12": "Shorts", "13": "Buffer drafts",
@@ -35,7 +36,7 @@ def render(std):
          f"{std['decided']}); do not edit above the Deviations section. -->", "",
          "Every agent works only inside this structure. Never invent a top-level folder. Put each file in the folder "
          "of the stage it belongs to. Before you say your work is finished, run "
-         "`python3 <film-project>/scripts/check_layout.py .` and fix every violation. The full standard, with the "
+         "`python3 \"$SKILLS/film-project/scripts/check_layout.py\" .` and fix every violation. The full standard, with the "
          "reasons, is film-project/references/layout.md.", "",
          "## Rules", ""]
     for i, r in enumerate(std["rules"], 1):

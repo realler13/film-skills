@@ -1,6 +1,6 @@
 [
   {
-    "_comment": "One row per placement of footage in a coded scene. Film clock: frameIn inclusive, frameOut exclusive; the renderer checks round(masterInMs * fps / 1000) == frameIn. Fallback chain resolved by the renderer and recorded per render: freezeStill -> intentional still; rejectReason -> labelled placeholder (the still); take on disk -> take; proofPath on disk -> labelled proof; else labelled still. Saved as src/pieces/<piece>/data/footage-slots.json; paths relative to the film's root (takes from 09-takes/<supplier>/out/, stills from 08-frames/out/current/). Delete _comment keys before use.",
+    "_comment": "One row per placement of footage in a coded scene. Film clock: frameIn inclusive, frameOut exclusive; the renderer checks round(masterInMs * fps / 1000) == frameIn. Fallback chain resolved by the renderer and recorded per render: freezeStill -> intentional still; rejectReason -> labelled placeholder (the still); take on disk -> take; proofPath on disk -> labelled proof; else labelled still. Saved as src/pieces/<piece>/data/footage-slots.json; paths relative to the film's root (takes from 09-takes/<supplier>/out/, approved starts from 08-frames/out/current/ or a labelled code placeholder from 10-code/out/ if an ingredient shot has no start). Delete _comment keys before use.",
     "id": "CRT-01",
     "shot": "02A",
     "screen": "TV-A",

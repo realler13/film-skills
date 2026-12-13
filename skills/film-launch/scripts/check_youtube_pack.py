@@ -3,30 +3,42 @@
 
   python3 check_youtube_pack.py PACK [--vtt FILE.vtt] [--film-seconds S] [--urls FILE] [--require TEXT ...]
                                      [--require-file FILE] [--forbid WORD ...] [--hashtags 5] [--titles 3]
+                                     [--older-film] [--short]
 
 PACK is a folder holding TITLE.txt, DESCRIPTION.txt and optionally TAGS.txt (see ../templates/); in the project
 layout it is 13-final/launch/youtube/, the caption file 13-final/master/out/<slug>.en.vtt, the URLs
 04-archive/sources.csv and the required wording 13-final/launch/wording.txt.
 
-Checks (limits as read in November 2026; pass --title-limit, --description-limit, --tags-limit to change them):
+Checks (YouTube fields checked 12 Dec 2026; pass --title-limit, --description-limit, --tags-limit to change them):
   titles      TITLE.txt has --titles options written "1. Title"; each is under the title limit (100).
   length      DESCRIPTION.txt is at most the description limit (5,000) and contains no angle bracket.
   hashtags    the last line is exactly --hashtags words, each starting with #.
-  chapters    lines "m:ss Text": at least three, the first 0:00, in order, each at least 10 s. With
+  chapters    lines "m:ss Text": at least three, the first 00:00, in order, each at least 10 s. With
               --film-seconds the last chapter is measured to the film's end.
   captions    with --vtt: every chapter after the first is the text of a caption cue that starts in that second
               (a trailing note in brackets and a final full stop are ignored; [bracketed] cues are skipped).
   sources     with --urls (a text file, one URL per line, or a CSV with a "url" column): every URL is in the
               description.
-  wording     every --require text, and every non-empty line of --require-file, appears word for word.
+  wording     the standalone film skills credit (not with --older-film), every --require text, and every non-empty line of --require-file, appears word for word.
   forbidden   no --forbid word appears (case-insensitive) in the titles, description or tags: a placeholder such
               as [LINK], an outdated model name, a private person's name.
-  tags        TAGS.txt, when present, is at most the tags limit (500).
+  tags        TAGS.txt, when present, is at most 500 including separators and quotes for multiword tags.
+  pinned      PINNED-COMMENT.txt (every long film; director, 12 Dec 2026: "yes, premiere and pinned comment for all"):
+              --pinned-min to --pinned-max characters (600 to 1,000), a "Before this one:" line followed by links,
+              only the words to post (no "pin", no instructions, no angle-bracket placeholders). Not with --short.
 
 Prints one line per failure and a summary. Exit 0 when every check passes, 1 otherwise, 2 on a usage error.
 Reads only; writes nothing. Standard library.
 """
 import argparse, csv, pathlib, re, sys
+
+
+CREDIT = "Made with our open film skills: https://github.com/realler13/film-skills"
+
+
+def tag_count(text):
+    tags = [tag.strip() for tag in text.split(",") if tag.strip()]
+    return max(0, len(tags) - 1) + sum(len(t) + (2 if " " in t else 0) for t in tags)
 
 
 def clock(m):
@@ -70,12 +82,17 @@ def main():
     ap.add_argument("--require", action="append", default=[])
     ap.add_argument("--require-file", help="lines that must appear word for word, such as 13-final/launch/wording.txt")
     ap.add_argument("--forbid", action="append", default=[])
+    ap.add_argument("--older-film", action="store_true",
+                    help="a film released before 12 Dec 2026: its description keeps its posted wording, no skills credit")
     ap.add_argument("--hashtags", type=int, default=5)
     ap.add_argument("--titles", type=int, default=3)
     ap.add_argument("--title-limit", type=int, default=100)
     ap.add_argument("--description-limit", type=int, default=5000)
     ap.add_argument("--tags-limit", type=int, default=500)
     ap.add_argument("--min-chapter", type=float, default=10.0)
+    ap.add_argument("--pinned-min", type=int, default=600)
+    ap.add_argument("--pinned-max", type=int, default=1000)
+    ap.add_argument("--short", action="store_true", help="a Short: no Premiere and no pinned comment")
     a = ap.parse_args()
     pack = pathlib.Path(a.pack)
     if not (pack / "TITLE.txt").is_file() or not (pack / "DESCRIPTION.txt").is_file():
@@ -88,11 +105,14 @@ def main():
     titles = [m.group(1).strip() for m in re.finditer(r"^\d+\. (.+)$", title_text, re.M)]
     need(len(titles) == a.titles, f"titles: {len(titles)} option(s) found, {a.titles} wanted")
     for t in titles:
+        need(t and not re.search(r"[<>]", t), "titles: empty or contains an angle bracket")
         need(len(t) < a.title_limit, f"titles: {len(t)} characters (limit under {a.title_limit}): {t}")
 
     desc = (pack / "DESCRIPTION.txt").read_text(encoding="utf-8").rstrip("\n")
     need(len(desc) <= a.description_limit, f"length: the description is {len(desc):,} characters (limit {a.description_limit:,})")
     need("<" not in desc and ">" not in desc, "length: the description contains an angle bracket (refused by the platform; or a template field was left in)")
+    if not a.older_film:   # films released before 12 Dec 2026 keep the wording they were posted with
+        need(CREDIT in desc.splitlines(), "wording: missing standalone film skills credit")
     last = desc.splitlines()[-1].split() if desc else []
     need(len(last) == a.hashtags and all(w.startswith("#") and len(w) > 1 for w in last),
          f"hashtags: the last line must be exactly {a.hashtags} hashtags; found: {' '.join(last)[:80]!r}")
@@ -100,7 +120,7 @@ def main():
     ch = [(clock(m.group(1)), m.group(2).strip()) for m in re.finditer(r"^((?:\d+:)?\d+:\d\d) (.+)$", desc, re.M)]
     need(len(ch) >= 3, f"chapters: {len(ch)} found, at least 3 wanted")
     if ch:
-        need(ch[0][0] == 0, "chapters: the first must be 0:00")
+        need(ch[0][0] == 0 and re.search(r"^00:00 ", desc, re.M), "chapters: start at 00:00")
         need(all(b[0] > x[0] for x, b in zip(ch, ch[1:])), "chapters: not in ascending order")
         ends = [c[0] for c in ch[1:]] + ([a.film_seconds] if a.film_seconds else [])
         for (t, name), e in zip(ch, ends):
@@ -124,15 +144,31 @@ def main():
 
     tags = (pack / "TAGS.txt").read_text(encoding="utf-8").strip() if (pack / "TAGS.txt").is_file() else ""
     if tags:
-        need(len(tags) <= a.tags_limit, f"tags: {len(tags)} characters (limit {a.tags_limit})")
+        need(tag_count(tags) <= a.tags_limit, f"tags: {tag_count(tags)} characters (limit {a.tags_limit})")
     everything = "\n".join([title_text, desc, tags]).lower()
     for w in a.forbid:
         need(w.lower() not in everything, f"forbidden: {w!r} appears")
 
+    pinned = pack / "PINNED-COMMENT.txt"
+    if not a.short:
+        if not pinned.is_file():
+            fails.append("pinned: no PINNED-COMMENT.txt (every long film has one)")
+        else:
+            pc = pinned.read_text(encoding="utf-8").strip()
+            need(a.pinned_min <= len(pc) <= a.pinned_max,
+                 f"pinned: {len(pc)} characters (wanted {a.pinned_min} to {a.pinned_max})")
+            after = pc.split("Before this one:", 1)
+            need(len(after) == 2 and re.search(r"https?://", after[1]),
+                 'pinned: needs a "Before this one:" line followed by links to the earlier films')
+            need(not re.search(r"\bpin(ned|ning)?\b|\bpost this\b|⋮|[<>]", pc, re.I),
+                 "pinned: only the words to post (no pin instructions, no <placeholders>)")
+            for w in a.forbid:
+                need(w.lower() not in pc.lower(), f"forbidden: {w!r} appears in the pinned comment")
+
     for f in fails:
         print("FAIL", f)
     print(f"{pack}: titles {[len(t) for t in titles]}, description {len(desc):,}/{a.description_limit:,}, "
-          f"{len(ch)} chapters, tags {len(tags)}/{a.tags_limit}; {len(fails)} failure(s)")
+          f"{len(ch)} chapters, tags {tag_count(tags)}/{a.tags_limit}; {len(fails)} failure(s)")
     return 1 if fails else 0
 
 

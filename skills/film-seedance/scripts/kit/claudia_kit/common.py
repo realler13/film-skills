@@ -22,6 +22,8 @@ def ffmpeg(*args, quiet=True):
 
 def probe(path):
     """duration, audio present, width, height, fps and frame count of a media file (its picture, not a cover image)."""
+    if not shutil.which("ffprobe"):
+        sys.exit("ffprobe is not on PATH: it comes with ffmpeg (https://ffmpeg.org)")
     out = subprocess.run(["ffprobe", "-v", "error", "-show_entries",
                           "format=duration:stream=codec_type,width,height,avg_frame_rate,nb_frames:stream_disposition=attached_pic",
                           "-of", "json", str(path)], capture_output=True, text=True, check=True).stdout

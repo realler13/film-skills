@@ -11,8 +11,8 @@ checks what can be checked without looking, and exits 1 when anything fails:
   - every take has a verdict of USE, PART, ALT or FAIL; USE, PART and ALT carry a window;
   - every issue names frames (a digit in "frames"): frame numbers, not adjectives;
   - a chosen take is USE or PART, its segment lies inside one of its windows, starts at
-    frame --skip-head (2) or later, and "frames" equals the shot's film length;
-  - speed = (outFrame - inFrame) / frames stays inside the band: sung shots
+    frame --skip-head (2) or later (earlier starts warn), and "frames" equals the shot's film length;
+  - speed = source seconds / film seconds (give filmFps and takeFps when rates differ): sung shots
     --sung-min..--sung-max (0.9 to 1.15, and anything but 1.0 is a warning), other shots
     --min..--max (0.9 to 1.3);
   - a shot with no chosen take has a reroll that quotes the change to make.
@@ -70,7 +70,15 @@ def main():
                 if film and n != film[1] - film[0]: bad.append(f'segment fills {n} frames; the shot is {film[1] - film[0]}')
                 if b <= a or n <= 0: bad.append('segment is empty')
                 else:
-                    sp = (b - a) / n; sung = bool(s.get('sung'))
+                    if (t or {}).get('takeFps') and not s.get('filmFps'):
+                        bad.append('takeFps is given but the segment has no filmFps')
+                    film_fps = float(s.get('filmFps', 1))
+                    take_fps = float((t or {}).get('takeFps', film_fps))
+                    if film_fps <= 0 or take_fps <= 0:
+                        bad.append('frame rates must be positive')
+                        film_fps = take_fps = 1
+                    sp = (b - a) * film_fps / (n * take_fps)
+                    sung = bool(s.get('sung'))
                     lo, hi = (o.sung_min, o.sung_max) if sung else (o.min, o.max)
                     if not lo - 1e-6 <= sp <= hi + 1e-6: bad.append(f"speed {sp:.3f}x is outside {lo} to {hi} for a {'sung' if sung else 'silent'} shot")
                     elif sung and abs(sp - 1) > 0.005: warnings.append(f'shot {sid}: sung take at {sp:.3f}x; 1.0x is the rule while singing, look at it')

@@ -1,24 +1,7 @@
-# The rethink panel: writers, judges, a critic, three directions
+# Rethink the premise or the hook
 
-The detail behind SKILL.md section 6. Two panels ran on 4 Dec 2026 for film 8: a **concept rethink** in the
-afternoon (the song had no premise) and a **hook rethink** that night (the new song had a premise and no hook). Both
-are pattern B of `film-workflows` (designers, then a judge who is the final author) with an adversarial critic per
-design added. The script structure is `templates/hook-panel.workflow.js`; the workflow script API belongs to the
-`workflow-authoring` skill and the model for each role to `film-workflows` `references/model-split.md`.
-
-Several agents are opt-in: suggest the panel, start it when the director agrees. On 4 Dec he asked for it in his
-own words: "check claudia canon and songs, and I don't need the same voice, we can experiment here."
-
-## Contents
-
-1. Which panel
-2. The shared context
-3. Study (three agents)
-4. Writers (five)
-5. Judges and the critic
-6. Synthesis
-7. What came out on 4 Dec 2026
-8. Rules every direction met
+Use one agent in separate passes or agree on a team following `film-workflows` §§1-3, 5-6.
+Keep the same context so a resumed run can reuse finished work. The lead alone writes to the project.
 
 ## 1. Which panel
 
@@ -38,11 +21,11 @@ measured profile in one paragraph; **the director's words, verbatim and dated**;
 catchphrase as the chorus, the current moment as the subject) and what he lifted (the old "no crowd singing" rule,
 "we can experiment here"). Keep it fixed so finished agents stay cached on a resume (`film-workflows`).
 
-## 3. Study (three agents, in parallel)
+## 3. Study (three briefs)
 
 1. **The character's canon songs**: what they sound like (genres, tempos, voices), how hooks are built, recurring
    devices, what is canon about the voice and what is free, the catchiest songs and why. Under 500 words, files
-   cited. For Claudia: the installed `claudia` skill.
+   cited. Cite supplied recordings, lyrics and briefs.
 2. **The director's own hits against this song**: for each film that worked (most viewed first), the hook in exact
    lines, the structure, the style prompt if recorded, what makes the chorus land; then what this lyric and its
    requests do differently, line by line. Under 600 words.
@@ -55,41 +38,42 @@ The three answers become one STUDY block given to every writer and to the synthe
 
 ## 4. Writers (five)
 
-Each writes ONE complete direction to a brief naming a genre and a voice, and one writer gets "your own most
+Each writes ONE complete direction to a brief naming a genre and a voice where free, and one writer gets "your own most
 catchy idea". The brief carries the goal (catchy, hooks in the first 30 s, the title impossible to forget), the
 facts rule (only the verified list; no invented numbers; no company or real-person names in the lyric), the
-lyric rule (fewer, punchier verse lines; a post-chorus hook; repetition) and Suno's limits.
+lyric rule (fewer, punchier verse lines; a post-chorus hook; repetition) and the style budget in SKILL.md §4.
 
 Result shape (structured): `title`, `oneLine`, `whyCatchy`, `hookIn30s` (what the listener hears in the first
-30 s), `structure`, `lyric` (full, section labels and performance notes), `sunoStyle` (at most about 1000
-characters, the cap the panel was given; paste-ready), `sunoExclude`, `voices`, `filmFit` (2 or 3 lines), `risks`.
+30 s), `structure`, `lyric` (full, section labels and performance notes), `sunoStyle` (ready to paste), `sunoExclude`, `voices`, `filmFit` (2 or 3 lines), `risks`.
 
 ## 5. Judges and the critic
 
-Per direction, in parallel:
+Per direction, independently:
 
-- **Two judges**: score each axis of section 1 from 1 to 10, total, one-line note. "Be tough: the director found
+- **Three concept judges or two hook judges**: score each axis of section 1 from 1 to 10, total, one-line note. "Be tough: the director found
   the last three versions boring."
 - **One adversarial critic**: "Why would this still bore the director by 0:30? Which lines kill the hook? What
   would Suno likely get wrong with this prompt?" Under 200 words.
 
-The script averages the judges, sorts the directions, and logs the averages. A failed agent comes back empty:
-filter it and say so in the report.
+Use this worksheet from the film root, kept in the scratch folder (`BALLOTS="$SCRATCH/hook-panel/ballots.json"`;
+a loose file at the root fails the layout check). Replace the sample keys with five unique writer IDs.
+It prints the fields for each role and blank ballots. Fill `dir`, scores, notes and critic for each.
+Use `null` for a missing result. Keep the context, study and role briefs with the worksheet.
+
+```bash
+python3 "$HOOK/scripts/hook_panel.py" hook --writers dance pop drums duet wildcard > "$BALLOTS"
+python3 "$HOOK/scripts/hook_panel.py" hook --rank "$BALLOTS"
+```
+
+Use `concept` for the other panel. Report missing roles. A missing writer or an empty set of
+scores cannot earn a rank. Keep partial averages labelled with the number of judges.
 
 ## 6. Synthesis
 
-One agent writes the director's report (`templates/directions.md`), returned as text and saved by the lead as
-`01-song/reviews/HOOK-DIRECTIONS-rNN.md`:
-
-1. Why the current song does not hook, in 5 bullets, each with a line, a prompt word or a measurement.
-2. What the canon songs and the director's hits teach, in 5 bullets.
-3. Three directions: refine the top scorers, graft the best ideas of the others, fix every critic's point. For
-   each: title, one line, why it hooks, the first 30 s with times on paper, the full revised lyric, a paste-ready
-   style (at most 1000 characters) with its exclude list, the voices, the main risks.
-4. Which one first, and the cheap test plan (`templates/cheap-test.md`).
-
-Plain, direct English; no flattery. The lead reads the report against the files before the director sees it:
-every count in it is recounted by script (`scripts/hook_lint.py` prints words, lines and title counts).
+Give the study and ranked drafts to one final writer. Merge overlaps, keep useful ideas from
+lower scores and resolve the critic's objections. Follow `templates/directions.md`. The lead
+checks the evidence and recounts the final drafts using SKILL.md §4. Merging two drafts changes
+the count.
 
 ## 7. What came out on 4 Dec 2026
 
@@ -104,19 +88,9 @@ every count in it is recounted by script (`scripts/hook_lint.py` prints words, l
   parentheses anyway), then 3 (slower, inside the tempo range of the director's hits, a different answer), then 2
   (the widest voice, the most ways to fail in Suno: 174 BPM may come back at 87).
 
-## 8. Rules every direction met
+## 8. Apply the criticism
 
-Taken from the critics' points and applied to all three:
-
-- The full title is sung inside the first 5 seconds; no spoken intro.
-- Verses are four lines, sung on a tune; "deadpan", "dry", "talk-sung" and "two notes" are gone from the prompts.
-- The chorus has two tunes: the title and a second line with its own shape.
-- The pre-chorus is the same two lines every time; no stop before the chorus.
-- Verse 2 is things the singer does and things the listener answers, with at most one news line.
-- Styles of 626 to 666 characters, no quoted lyric words (an untested choice: SKILL.md section 6), no syllable
-  directions, short section tags.
-- Every line in parentheses still works if Suno sings it in the lead's own voice.
-- A word Suno splits is respelled.
-- Facts sung are from the verified list only; a possibility is not sung as a reported act; no names, no counts.
-- The sections with no lead vocal (riff, tag, breakdown) are named as places the film can show something else
-  with no lip sync.
+Use `references/hook-craft.md` §§1-5 for the title, answers, verse length, pre-chorus,
+two tunes, pronunciation, exclusions and style. Aim for a title inside five seconds on paper, with no spoken
+intro, to allow a slower entry in the recording. Verse 2 carries at most one news line. Label riffs and breakdowns where the film can cut
+away from lip sync. Use only verified events. An option under discussion is still hypothetical.

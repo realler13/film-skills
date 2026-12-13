@@ -1,1 +1,1 @@
-Run film work with several AI agents safely: patterns, model choice, hand-offs, render slots, resume notes. Use for "run this with agents".
+Split film work across agents, brief reviewers and builders, check evidence, manage render slots and memory, and resume after a crash or usage limit.

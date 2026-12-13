@@ -3,14 +3,13 @@
 #
 #   BASE_FRAMES=DIR preview.sh OUTDIR <frame | first-last> [more...] --entry=FILE [--id=ID] [--props=JSON] [--scale=N] [--root=DIR]
 #
-#   export BASE_FRAMES=11-cut/out/base-v01-frames
-#   preview.sh 11-cut/motion/out/hud 660 2611 3595-3600 --entry=src/vfx/dev/hud.entry.tsx
+#   export BASE_FRAMES="$SCRATCH/base-v01-frames"
+#   preview.sh 11-cut/motion/out/hud 660 2611 3595-3600 --entry=src/vfx/dev/layer.entry.tsx --id=Dev
 #   preview.sh 11-cut/motion/out/film 1459-1470 --entry=src/index.ts --id=FilmVfx --props='{"picture":false}' --scale=0.6666666666666666
 #   LIGHT=1 preview.sh 11-cut/motion/out/light 1453 --entry=src/index.ts --id=FilmVfx     two passes: over and light
 #
-# BASE_FRAMES is a folder holding the base film as fNNNNN.jpg, one per film frame, zero-based, in a git-ignored
-# out/ folder of film-project's layout (11-cut/out/base-vNN-frames); OUTDIR goes in 11-cut/motion/out/:
-#   ffmpeg -i 11-cut/out/<slug>-base-v01.mp4 -start_number 0 -fps_mode passthrough -q:v 3 DIR/f%05d.jpg
+# BASE_FRAMES is a folder holding the base film as fNNNNN.jpg, one per film frame, zero-based, in disk scratch.
+# See references/preview.md section 2 for extraction. OUTDIR goes in 11-cut/motion/out/.
 # Make it again whenever the picture changes. The entry must draw on a transparent canvas with film-frame
 # numbering (frame N of the composition is film frame N): the film's graphics-only composition, or a dev bench
 # built that way. Everything after OUTDIR is passed to stills.mjs (beside this script), which writes

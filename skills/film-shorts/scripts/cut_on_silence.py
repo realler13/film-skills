@@ -27,7 +27,7 @@ What it does
        - a JSON list of {"word" or "w" or "text", "start" or "onset", "end"}.
      Transcript times are labels: they say which word is where. The cut itself goes on the silence.
 
-It proposes; it does not cut. Claude picks the ranges with the director's chosen hooks, writes them into the
+It proposes; it does not cut. The editor picks the ranges with the director's chosen hooks, writes them into the
 Short's edit file (templates/real-short.json.tmpl, 14-shorts/<id>.edit.json) and listens to every join. Short audio fades (about 10 ms)
 are added at render time by punch_in.py, not here. Standard library; needs ffmpeg on PATH.
 """

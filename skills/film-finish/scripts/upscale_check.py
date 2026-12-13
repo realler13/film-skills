@@ -1,16 +1,16 @@
+#!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["numpy", "opencv-python-headless"]
 # ///
 """Check an upscaled film against the film it was made from, frame for frame, at any upscale factor.
 
-    uv run --script upscale_check.py SOURCE.mp4 RESULT.mov [--every N] [--report FILE.json]
+    python3 upscale_check.py SOURCE.mp4 RESULT.mov [--every N] [--report FILE.json]
 
-In the project layout (film-project's references/layout.md): SOURCE is the base film 11-cut/out/<slug>-base-vNN.mp4,
-RESULT the upscale in 13-final/master/out/, and the report goes in 13-final/master/ beside the job record.
+SOURCE is the silent plate or mapped reel uploaded for this job. Compare it to RESULT in
+13-final/master/out/ and keep the report in 13-final/master/ beside the job record.
 
-Graphics are measured in the source film's pixels and laid over the upscaled picture, and the approved cut is the
-source, so the upscale must not have changed anything but detail. Run it on every upscale, whatever service made it,
+Graphics use the original plate coordinates. Movement in the upscale can break their alignment. Run it on every upscale, whatever service made it,
 1080p or 4K. It reads the luma plane of both films in step, exactly as coded (no colour conversion: a conversion to
 RGB reads 8-bit H.264 and 10-bit ProRes slightly differently and would invent a difference), and reports:
 
@@ -31,7 +31,8 @@ RGB reads 8-bit H.264 and 10-bit ProRes slightly differently and would invent a 
 - repeats: where the source repeats frames (24 fps footage in a 30 fps film repeats every fifth frame) the tracked
   graphics hold still, so the result's repeats must still be near-copies
 
-It reads both films one frame at a time (it never holds the film in memory). Needs ffmpeg and ffprobe on PATH.
+It reads both films one frame at a time (it never holds the film in memory). Needs ffmpeg and ffprobe on PATH, numpy and
+opencv-python-headless (or `uv run`).
 Reference results: film 1 (1.5x to 1920x1080): 5,847 frames in and out, median shift about 0.15 px, 1,265 repeats
 intact, luma 1.44 codes low (gain 1.00333, offset -1.652). Film 3 (1.5x): luma 1.278 codes low (gain 1.00139,
 offset -1.402). Film 4 (3x to 3840x2160): 4,771 frames, median shift -0.63, -0.61 result px, 95% within 0.97,
@@ -81,7 +82,8 @@ def luma(path):
         else:
             yield np.frombuffer(buf, np.uint16).reshape(h, w).astype(np.float32) / (1 << (bits - 8))
     proc.stdout.close()
-    proc.wait()
+    if proc.wait():
+        sys.exit(f"could not decode {path}")
 
 
 def block_motion(a, b):
@@ -98,6 +100,8 @@ def main():
     ap.add_argument('--every', type=int, default=3)
     ap.add_argument('--report', help='write the report here; in the layout 13-final/master/<name>.check.json')
     args = ap.parse_args()
+    if args.every < 1:
+        ap.error("--every must be positive")
     global cv2, np
     import cv2
     import numpy as np
@@ -198,6 +202,8 @@ def main():
                     'movingFramesMedianMotion': round(move_med, 3), 'noLongerRepeats': len(broken), 'examples': broken[:12]},
     }
     fails = []
+    if not n_src or not n_res:
+        fails.append('no frames decoded')
     if not report['frames']['equal']:
         fails.append('frame counts differ')
     if wrong:
@@ -223,7 +229,7 @@ def main():
     }
     print(json.dumps(report, indent=1))
     if args.report:
-        tmp = args.report + '.tmp'
+        tmp = args.report + '.part'
         with open(tmp, 'w') as fh:
             json.dump(report, fh, indent=1)
         os.replace(tmp, args.report)

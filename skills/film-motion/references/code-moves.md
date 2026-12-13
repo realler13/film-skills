@@ -4,18 +4,6 @@ A code move computes every frame from one picture. Nothing is invented, the resu
 clip can be rebuilt from one line. Use `scripts/photo_move.sh` first; this file explains what it does and how to do
 the same in Remotion when ffmpeg is not exact enough.
 
-## Contents
-
-1. A move needs a reason
-2. The script
-3. The ffmpeg lines underneath
-4. Why oversize first
-5. Easing and exact frame counts
-6. Shape: crop or background
-7. The same move in Remotion
-8. Keyed pans (film 1's vertical promos)
-9. Treating the clip as a take
-
 ## 1. A move needs a reason
 
 Good reasons: reveal a detail the narration is about to name; follow a gaze from one face to what it looks at; land
@@ -28,7 +16,7 @@ needs a zoom above 1 to have somewhere to travel (the script's default is 1.2).
 ## 2. The script
 
 ```bash
-scripts/photo_move.sh IMAGE OUT.mp4 --move push|pull|pan-right|pan-left|pan-down|pan-up --frames N \
+bash scripts/photo_move.sh IMAGE OUT.mp4 --move push|pull|pan-right|pan-left|pan-down|pan-up --frames N \
     [--fps 30] [--size 1920x1080] [--amount 0.15] [--zoom 1.2] [--focus 0.5,0.5] \
     [--ease smooth|linear] [--fit refuse|cover|pad] [--pad-color black] [--oversize 4] [--crf 16]
 ```
@@ -92,11 +80,11 @@ many pixels anyway.
 
 A portrait photograph in a 16:9 film needs a decision made per photograph, never a default:
 
-- `--fit cover` crops to fill the frame (centred). Good when the subject survives the crop; a `pan-down` or `pan-up`
-  over a covered portrait then shows the rest in time.
+- `--fit cover` crops to fill the frame (centred). Check the whole move.
+  The crop happens before the pan, so discarded edges cannot reappear.
 - `--fit pad` keeps the whole picture on a plain background (`--pad-color`). Honest for documents and for
   photographs whose edges matter.
-- A blurred copy of the picture as background is a design choice for `film-graphics`; the script does not make one.
+- For vertical openings follow `film-shorts` section 2. Check the cover frame at phone size.
 
 Never stretch. The script refuses a shape mismatch until one of the two is chosen.
 
@@ -104,8 +92,8 @@ Never stretch. The script refuses a shape mismatch until one of the two is chose
 
 Use Remotion when the move needs sub-pixel precision, a custom easing curve, a path through several positions, or
 must run under graphics in the same composition. This component uses only core Remotion (`Img`, `interpolate`,
-`Easing`, `useCurrentFrame`, `useVideoConfig`). It is a pattern written for this skill: it type-checks against Remotion 4.0.545 with
-React 19 (strict mode) but was not rendered here, so look at a still of the first and last frame before relying on it.
+`Easing`, `useCurrentFrame`, `useVideoConfig`). It is a pattern written for this skill: it type-checks against Remotion 4.0.545 (the version when written; not re-checked
+12 Dec 2026) with React 19 (strict mode) but was not rendered here, so look at a still of the first and last frame before relying on it.
 
 ```tsx
 import React from 'react';
@@ -155,7 +143,7 @@ follow a subject:
 - Each segment has `keys`: a list of `[film frame, centre x of the window in picture pixels]`.
 - Between two keys the window eases with a smoothstep; before the first key and after the last it holds.
 - The centre is clamped so the window never leaves the picture.
-- One key is a still crop. A check script refuses keys out of frame order.
+- One key is a still crop. Reject keys out of frame order before rendering.
 
 The keys are data people decide on, so they live with the segments in the stage folder: in
 `11-cut/edit-decisions.json` for the film, or in `14-shorts/shorts.json` for a Short's pans. A pan is then a
@@ -172,11 +160,11 @@ note for its code push names only the resulting clip, and the command was lost; 
 ## Snow or a tint on blank lit screens
 
 Stills and takes leave every screen blank (plain light). Where real footage goes on the glass it is set in by the
-graphics pass (`film-graphics`, `references/screens.md`). Where nothing belongs there, a glowing empty rectangle
+graphics pass (`film-graphics/references/screens.md` section 2). Where nothing belongs there, a glowing empty rectangle
 still reads as a mistake: a director's note on film 3 was "empty screens at 10, 14, 20, 22 s".
 
 - Draw grey noise ("snow") or a flat tint inside the glass, in code, tracked like any other screen.
 - Set its level to the take's own glow, measured on the glass, so the light the screen throws on the room still
   matches what is on it.
 - Seed the noise by the film frame, so a re-render gives the same picture and a still matches the film.
-- A set that is off in the story stays dark glass: check the story hour and the power (`film-ideation`).
+- A set that is off in the story stays dark glass: check the story hour and the power in the treatment.

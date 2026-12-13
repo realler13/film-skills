@@ -4,76 +4,51 @@ The detail behind SKILL.md sections 2 and 3: getting the audio, the vocal stem, 
 Worked example throughout: the rescue of film 8's song on 4 Dec 2026, three flat takes measured against film 2
 ("Please Approve"), the director's most-viewed film that day.
 
-## Contents
-
-1. What the measurement is for
-2. Getting the audio
-3. The vocal stem
-4. Spans: where the verse and the chorus are
-5. Running the profile
-6. Reading the chart
-7. The pass mark
-8. Numbers that mislead
-9. The 4 Dec 2026 numbers
-
 ## 1. What the measurement is for
 
-It explains a verdict the director already gave by ear, and it screens takes before he spends an hour listening.
+Use it to explain the director's listening verdict on recordings already in the project.
 It never picks a song. On 4 Dec 2026 the director heard the round 2 and round 3 takes and said "it's boring. it's
 not catchy, it does not hook you up"; the measurement then showed why (the chorus sat in the verse's band) and
 gave the new directions a target (a chorus at least 7 semitones above the verse). The take he liked best as a
 fallback measured among the flattest. It stayed the fallback, because he liked it.
 
-## 2. Getting the audio
+## 2. Audio already on hand
 
-| Source | How | Cost |
-|---|---|---|
-| The director's download | he saves the take into `01-song/media/` as for the ear pick (`film-ideation`) | none |
-| The song service's MCP | Claude downloads into `01-song/auditions/media/`, unchanged, named as delivered | about 1 credit per file on 4 Dec 2026 (re-check) |
-| The public CDN link of a private song | does not work | refused with 403 on 4 Dec 2026 |
-| A reference hit | the hit's own vocal stem in its project, read only; or its earlier `profiles.json` | none |
-
-- **Ask before any credit**: "Download N takes through the MCP to measure them, about N credits? Default: no."
-  Record the answer verbatim and dated in `DECISIONS.md`. Silence never approves.
-- **Check that a download is audio.** On 4 Dec 2026 the refused CDN request left a 146-byte XML error saved as
-  `.mp3`. `scripts/vocal_profile.py` refuses a file under 10 kB or one that starts with `<` or `{`.
-- The MCP's tool names and parameters are not recorded here;
-  `film-ideation`'s `references/sound-stage.md` section 6 says how to find them.
-- Never write into `01-song/media/` (the director's folder) and never re-encode a file. Song ids stay in the
-  project, never in a skill file.
+Use the approved master or existing local auditions. A reference hit is read from its own project, never copied
+into a skill. A historical service download cost about
+1 credit per file on 4 Dec 2026. The public link to a private take returned a 403 and a 146-byte
+XML error named as audio. Keep private links out of reports. The profiler rejects files below
+10 kB and responses starting with `<` or `{`. Check duration and playback too.
 
 ## 3. The vocal stem
 
-Use `film-takes/scripts/separate_stems.sh` (Demucs htdemucs, two stems, a torch pin, a silence check):
+Follow `film-takes` §5 for separation and the silence check. Use the same method for the
+reference and the comparison. A stem separated from an MP3 is good enough for a pitch profile; lip sync
+needs the stem of the approved master (`film-takes` §5).
+Example with local input and an unused output directory, from the film root.
 
 ```bash
-MEM_MAX=8G film-takes/scripts/separate_stems.sh 01-song/auditions/media/<take>.mp3 01-song/out/stems/demucs-YYYYMMDD
+MEM_MAX=8G bash "$SKILLS/film-takes/scripts/separate_stems.sh" "$PICK_WAV" "$STEMS"
 ```
 
-- On 4 Dec 2026 the stems were made on the CPU with `uv run --with demucs --with torch --with torchaudio python -m
-  demucs --two-stems=vocals -n htdemucs`, under `systemd-run` with a `MemoryMax` cap; the log shows 1 min 40 s
-  for a 181-second take and 1 min 54 s for a 187-second one [W]. The script does the same and adds the level check.
-- A stem made from an MP3 is good enough for a pitch profile. Lip sync needs the master's stem (`film-takes`).
-- The reference needs a stem made the same way. Film 2's came from its own project, made earlier with Demucs.
+## 4. Matched spans
 
-## 4. Spans: where the verse and the chorus are
+Use the first sung verse after any intro up to the pre-chorus and the first full chorus.
+The aligned title [S] marked the chorus at 0:48.3 in one take. A cold open also sings the title,
+so check the structure. Record whether spans came from alignment, listening or the chart.
+Repeated labels pool frames. Call later spans `chorus2` to keep the first lift comparable.
 
-The lift needs to know which seconds are verse and which are chorus.
+## 5. Run the profile
 
-- Take the first title line's time from the song service's aligned lyrics [S] (film 8 round 3: 0:48.2 and 0:48.3);
-  the chorus span runs from there for about 12 s (four title lines).
-- The verse span is the first verse, after any spoken intro, up to the pre-chorus.
-- Use the first verse and the first chorus for every song in the comparison, the reference included, so the
-  spans are alike. Later choruses can be added as more `chorus:` spans of the same song.
-- Spans read from a chart or by ear are fine; say so in the diagnosis.
-
-## 5. Running the profile
+Use the script’s Python 3.12 or 3.13 environment with NumPy, librosa and Matplotlib (`uv run "$HOOK/scripts/vocal_profile.py"`
+reads the header; plain `python3` must already have them).
+Set the vocal variables to the stem files
+and the mix variables to the corresponding songs. Replace these example spans.
 
 ```bash
-uv run --script scripts/vocal_profile.py \
-  "Film 2=<ref>/vocals.wav,<ref>/mix.wav" \
-  "R3 take 1=01-song/out/stems/demucs-YYYYMMDD/htdemucs/<take1>/vocals.wav,01-song/auditions/media/<take1>.mp3" \
-  --spans "Film 2=verse:11-34,chorus:35.7-52" --spans "R3 take 1=verse:10-40,chorus:48.3-60" --tempo
+python3 "$HOOK/scripts/vocal_profile.py" \
+  "Ref=$REF_VOCAL,$REF_MIX" "Pick=$PICK_VOCAL,$PICK_WAV" \
+  --spans "Ref=verse:11-34,chorus:35.7-52" --spans "Pick=verse:10-40,chorus:48.3-60" --tempo
 ```
 
 - The reference goes first; every chart shares one pitch scale so bands can be compared by eye.
@@ -107,7 +82,7 @@ key and at a key change; Suno's own key estimate is [S]).
 **Chorus median at least 7 semitones above the verse median**, on first-verse and first-chorus spans. It came from
 film 2: about 10 semitones by eye on the chart on 4 Dec 2026, +8.7 when measured on spans. A take under the mark is
 not rejected by the number alone: the director's ear decides. A take over it that fails the four listening
-questions (SKILL.md section 7) is out.
+questions (templates/cheap-test.md) is out.
 
 ## 8. Numbers that mislead
 

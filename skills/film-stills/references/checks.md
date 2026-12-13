@@ -1,143 +1,58 @@
-# Checks, and the stills that taught them
+# Check each delivery
 
-The check list first, then the lessons. Lessons 1 to 12 are from the stills log and reviews of film 2 ("Please
-Approve"); 13 to 19 are from the earlier Claudia films, by way of the Claudia MCP's guides. Shot numbers are that
-film's; the character details are examples.
+## File checks
 
-## Contents
+Run from the film root. The first command checks a sheet round, the second a batch after review.
+Repeat the batch command without `--review` before the visual pass. Set the actual size floor for the
+job. These are example dimensions, not supplier limits.
 
-1. How to look
-2. The check list
-3. Lessons from film 2
-4. Lessons from the earlier films
-5. Retry rule and what to do after three tries
+```bash
+python3 "$SKILLS/film-stills/scripts/check_round.py" 07-sheets/out --jobs 07-sheets/tasks/jobs.json --min 1024x1024
+python3 "$SKILLS/film-stills/scripts/check_round.py" 08-frames/out/b01 --jobs 08-frames/tasks/jobs-b01.json --review 08-frames/reviews/FRAMES-b01.md
+python3 "$SKILLS/film-stills/scripts/stills_status.py" 06-production/shot-inputs.json --min 1536x864 --aspect 16:9 --strict
+python3 "$SKILLS/film-stills/scripts/contact_sheet.py" 08-frames/out/b01/contact-b01.jpg 08-frames/out/b01/tries --mark 16:9
+```
 
-## 1. How to look
+- `check_round.py` checks registered jobs, tries, picks, archives and optional review hashes. Explicitly
+  pass `--picks` with the stage's `picks.json` when picks exist. A clean folder scan without records
+  proves no approval. Match the item count against the task. For a pre-review delivery with no picks,
+  inspect dimensions on the downloads too. The size and enlargement tests apply to picks.
+- Record hashes against immutable input files. Verify any change against the old and current sources.
+  Never update a digest just to pass a check. Missing or changed inputs hold the job.
+- Copies in `tries/`, `prior/`, `pre/` and evidence are ordinarily expected. Use `--all-dup` to
+  investigate. In film 7 every second “pick” copied its base. Allow deliberate reuse only by recorded
+  ID with `--allow-dup S080`. Confirm that the shot asks for that file.
+- Match `--min` and `--max-scale` to the planned sizes before checking. At the default 1.5 factor,
+  a 1.15 enlargement passed and a 3.33 crop failed. Check sheet groups with different floors separately (`--only PREFIX` with that group's `--min`).
+- `stills_status.py` inventories the full plan. Use `--only missing` during production. A future batch
+  can legitimately show missing before it starts. Check the planned total and use `--strict` for delivery.
+  A zero count failed to catch a missing start when the prompt was on the parent row. An unrecognised
+  plan now fails strict mode. Explicitly skipped starts are valid. The ready count tests local paths
+  only. Use `references/task-file.md`, “Resolve the inputs”, to check catalog IDs and approvals.
+- The labelled contact sheet is for comparisons. Keep sheets of all tries internal. The script runs with
+  `python3` and uses local Pillow or ImageMagick. Use `--columns`, `--cell` and `--mark` for a closer look.
 
-- **Full size.** Open each still at its own resolution, or at least 800 px across. A pass over 230 px thumbnails
-  missed a third arm.
-- **All four corners.** A faint made-up caption hid in the corner of four picked stills.
-- **Side by side** for anything that recurs: the same hand, the same prop, the same face. The contact sheet is for
-  this.
-- **Measure what can be measured**: pixel size and ratio (`scripts/stills_status.py`), face size (count pixels between
-  the outer eye corners, or use a face-landmark tool; film 2's agent reported 102.3 px on a 1664-wide master and
-  78.7 px on the 1280x720 downsample against a minimum of 75).
-- **The agent's description is a claim.** Read it, then look.
+## Full-size inspection
 
-## 2. The check list
+Open each original at native resolution. Pan through large files. Inspect detail at least 800 pixels
+across where the source allows. Use `references/hands-and-props.md` for the eight logged answers and
+`references/review-doc.md` for crop scale and verdicts. Write the tolerances before the round; they are never
+stricter than their rule.
 
-Identity
-- The face matches the sheet and reads as an adult. Reject a rounder or younger face.
-- Each identity mark is on its correct side (in viewer terms), and there is only one of each.
-- The face is large enough for the take: eye corners at least 75 px apart at 1280x720 (film 2's rule), square to the
-  lens when the take needs the face.
-- The camera height is the one written; no framing the never-list forbids.
+| Check | What can go wrong |
+|---|---|
+| Identity, age, expression and wardrobe | Use `film-characters/references/drift-checks.md`, “The still checklist” and “Face size”. A small turned face changed person half a second into a take. Compare the full outfit, jewellery and mic count. |
+| Camera and blocking | Wipe, overlay or blink against the approved guide on the locations page. Compare horizon, wall sides, openings, furniture distances, positions, facing, hand sides and prop coordinates. A mirrored door or moved person requires REDO. |
+| Framing | Compare height, crop, aspect, edges, modesty and the shot's own never-list. A floor camera produced an inappropriate angle. A taller crop cut off hands. |
+| Corners and surfaces | Check all four corners, borders, keycaps, fobs, badges, dials, paper, clothes, screens and vehicles. Four kept stills hid a faint caption. A faint stamp on a key is still lettering; lettering softened into scuffs is reduced, not removed. |
+| Objects and timing | Count people even behind glass, lanes, cabinets and repeated objects. Check actual support and contact. A finger touching a button ruined the instant before the press. |
+| Continuity | Compare set, season, time, light and weather with the preceding shot. Wet glass once appeared before rain, and winter trees stood beside summer leaves. |
+| Motion and post | Keep space for graphics. Check the intended emotion, mouth and gesture. A moon in a reflection became a moving disc in the take. |
+| Repairs and ends | Compare with the saved source at full size, then inspect the pixel difference and raise contrast at the edges. Report the changed area, any seam and any drift outside it. |
 
-Wardrobe
-- The look's clothes exactly, garment by garment, down to what is on the feet.
-- No stray accent colour, no invented jewellery or pendant.
-- A microphone only where the look has one, and exactly one.
+## If a check fails
 
-Anatomy and objects
-- Five fingers on every hand (unless the shot asks otherwise on purpose); no extra, merged or missing limbs.
-- One of each person. No figure where "nobody" was asked, including behind glass.
-- Every prop held or resting; nothing floating.
-- Counted things counted: lanes, cabinets, keys.
-
-Lettering and marks
-- No text, numerals, icons or logos anywhere: clothes, vehicles, signs, keys and fobs, keycaps, badges, dials.
-- Every screen blank and evenly lit, with room where code will draw.
-
-Frame
-- The requested orientation and ratio; at least the requested size.
-- No drawn border, film frame or rounded corners; the picture reaches all four edges.
-
-Continuity
-- The recurring hand and prop are identical in every still that shows them.
-- The place is the plate's place: set, light, time of day.
-- A last frame shares its first frame's camera.
-
-The shot
-- The shot's own checks from the data file.
-- The mood the take needs is already in the frame.
-- For a sung or spoken take: mouth unblocked, lips closed or just parted.
-
-## 3. Lessons from film 2
-
-1. **The image model copies the reference sheet's mistakes** (all five look sheets, two tries each). The face sheet's
-   large portrait had the hair streak falling toward the clip; the first sheets copied it. The fix that worked was a
-   sentence that overrules the sheet and an order in picture terms: "In this front view, from picture left to right:
-   orange lock, black central bangs, black hair over the other eye, star clip far right. ... Ignore the first
-   reference's orange lock completely; use that reference only for facial identity." Better still: fix the sheet.
-
-2. **Counts must be stated as counts** (the lobby plate, two tries). Three lanes came back where four were needed.
-   "Count five separate stainless-steel cabinets across the image, with four walkable lanes between them, each lane
-   blocked by its own pair of closed transparent flaps."
-
-3. **A pose that must not have happened yet needs the instant named** (S32, three tries). The finger kept touching the
-   key. "Freeze the instant before pressing: the right index fingertip hovers a full finger-width vertically above the
-   ... completely blank ... key."
-
-4. **Keys, fobs and keyboards grow lettering** (S67a and S70, two tries each; S32's first try drew a Return arrow).
-   "The brass key has a completely smooth, unmarked head with no manufacturer's stamp, embossing, numerals, grooves
-   forming glyphs, or lettering." The retry "reduced the lettering to indistinct surface scuffs": reduced, not removed.
-   Ask for "blank, unmarked keycaps" in the first prompt.
-
-5. **Small details do not resolve at distance** (S05, S31, S64: "at this camera distance the fine points of her small
-   orange clip are indistinct"). Accept it, or frame closer. A detail that matters to the story needs a shot that is
-   close enough to hold it.
-
-6. **Portrait or 3:2 came back when landscape was asked** (S05 round 3; S47 round 4, where the 16:9 crop of a 3:2 frame
-   would have clipped the hands). Add an explicit output line: "Output a single 16:9 landscape photograph, at least
-   1536 by 864 pixels."
-
-7. **Face size decides whether the take keeps the face** (S05, S31, S47 over three rounds). Framed hair to boots, a
-   face about 65 px tall at 720p was lost half a second into the take; at full length with eye corners about 38 px
-   apart the video model redrew the face. The still was re-made from mid-thigh up, and the check became a number:
-   eye corners at least 75 px apart at 1280x720.
-
-8. **A face turned away in the still is lost when it turns to the lens** (S47, round 2: the seed showed the face
-   turned away and about 40 px tall; one take became another person). Start face-on when the take needs the face.
-
-9. **One microphone** (S48 and S50 had a headset and a stand microphone; S03 had a doubled capsule). The fix went into
-   the look's text and the rules file, not only into three prompts. When something goes wrong twice, change the data.
-
-10. **Camera height is part of the never-list** (S22, S64: a floor-level camera looking up a short skirt). Re-made
-    with "the camera at her chest height, level, framing her from the knees up so the bottom edge of the frame is above
-    the hem of her skirt".
-
-11. **A thing the video model can misread should not be in the still** (S70). A "drifting warm reflection" plus a moon
-    in the window became a cratered disc sliding across the screen. The moon was removed from the still, and the take's
-    prompt changed so that nothing moves.
-
-12. **A hidden mark must be hidden by geometry, not by hoping** (S28, three tries). The far-side clip kept showing at
-    the edge of the head. What worked was stating the turn ("turns only far enough for her right cheek ... to show;
-    the far left ear and clip are completely hidden") and the camera distance.
-
-Also from that log: an agent's tries improve when each retry names one geometric thing (a gap, a distance, a count, an
-order left to right). Retries that only repeat the wish more loudly do not.
-
-## 4. Lessons from the earlier films
-
-13. **The main view of a sheet must be upright and neutral.** A tilted main portrait gave every take a permanent neck
-    tilt. Posture belongs on the sheet, never in a take.
-14. **Attach a whole sheet, never one face crop.** A single face over-conditioned: at a distance the character got a
-    large head and a stiff neck.
-15. **Without a role sentence the model treats the sheet as a shot** and cuts to it. Say that the sheet is used only
-    for face, hair and skin and is never shown.
-16. **"35mm film still" can draw a film frame**, which one take turned into a wooden picture frame. Ask for the picture
-    to fill the frame edge to edge; crop about 3% and scale back if a border survives.
-17. **Wardrobe that stops at the hem gets invented legs.** A look that listed cape, dress and bonnet got invented
-    tights and shoes the moment the frame reached below the hem.
-18. **Country, ethnicity and designer words used as style override the canon** and change the face; every proper name
-    pulls in a likeness or style that was not asked for.
-19. **"Young" drifts toward a teenage face.** State the age as a number with adult bone structure.
-
-## 5. Retry rule and after
-
-- Up to three tries per image. Each retry changes one clause, and the clause goes in the log.
-- After three: keep the best, write exactly what is wrong, and let the director decide between accepting it, a
-  one-change edit (`references/edits.md`), a different framing, or dropping the detail.
-- Fix the source, not the frame: re-make or edit the still, then re-make every still and take that was made from it.
-- A clause that fixed a still is copied back into the data file (`06-production/shot-inputs.json` and the still's
-  prompt file in `08-frames/prompts/`), and into the bible in `06-production/` if it will recur.
+Trace repeated faults to the earliest wrong reference or clause. Fixing three microphone shots without
+correcting the look would have left the next shot just as wrong. Use `references/task-file.md`,
+“Return a decision”, for retry limits. Append the successful wording to the prompt as “Repair rNN”
+and update the shot data. Refer recurring book changes to the book owner.

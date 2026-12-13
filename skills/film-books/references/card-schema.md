@@ -1,16 +1,13 @@
 # The data file: fields, states, rounds
 
 `templates/card.schema.json` is the formal shape and `templates/example-book.json` a small worked example with
-invented content. This file explains the fields that need explaining. The shape is the regeneration data file of
-film 2 made generic; that film's own file builds unchanged (its `veo`, `seedance` and `lyric` keys are read as
-aliases).
+invented content. `veo` is a legacy JSON alias for `video`. Existing `seedance` and `lyric` fields
+also remain readable. Use `video`, `alternatives` and `line` in new records.
 
 ## Ground rules
 
-- **One file is the source.** Prompts, checks, file names and reasons live here. The page and the text twin are
-  outputs. A correction made on the page is lost at the next build, so nobody edits the page.
-- **Paths are relative to the data file's folder**, never absolute. The page links to the same files by relative
-  path, so the folder can move, be served, or be zipped.
+- Resolve relative film paths with `--root .` at the film root. Without it paths resolve from the data
+  file's folder. Output links are calculated from the page's location so the folder can move.
 - **Frames are zero-based and out points are exclusive**: `"film": [120, 216]` is 96 frames, 120 to 215.
 - **Ids are strings and never reused.** A director's note comes back as "12: the door is wrong"; if 12 meant another
   shot last week, the note lands on the wrong shot. An inserted shot gets a new id (`12a`), not a renumbering.
@@ -24,10 +21,10 @@ aliases).
 | Key | Meaning |
 |---|---|
 | `title`, `label`, `lead` | heading, the small line above it, one or two sentences on what this round is |
-| `question` | the one numbered question the page exists to answer, with its default |
+| `question` | a general question only. Put specific visual choices on the pictures using pagekit |
 | `howto` | numbered steps for working through the page |
 | `fps` | the film clock; needed for timecodes, seconds and the review page |
-| `takesDir` | where takes are saved; shown before each save name and searched for takes |
+| `takesDir` | where ingest files the takes under the card's names (downloads keep the supplier's names in `raw/`); searched for takes |
 | `budget` | `{total, unit, label}`: an allowance the ticked cards are summed against |
 | `film` | review page: the film file, or `{file, captions}` with a separate `.vtt` |
 | `sheets`, `looks`, `places`, `props`, `references` | reference cards, grouped |
@@ -54,7 +51,8 @@ aliases).
 | `checks` | what to look for before the take goes in |
 | `edit`, `note` | what the edit does with it; anything else |
 | `cost` | the card's cost in the budget's unit, when it is not `video.seconds` |
-| `framing`, `moves`, `graphic`, `faceCheck` | board fields |
+| `framing`, `place`, `moves`, `graphic`, `faceCheck` | board fields: `framing` is shown as the camera |
+| `panel` | the storyboard picture: `{file, kind}`, kind `sketch`, `still` or `render` (see book-patterns.md, “Storyboard panels”) |
 | `status` | a hand-set state, only when files cannot tell |
 
 The content of these fields is not this skill's: still prompts and attachment order come from `film-stills`, video
@@ -63,16 +61,18 @@ prompts from `film-flow` and `film-seedance`, checks and verdicts from `film-tak
 
 ## States, and how the builder decides
 
-The first rule that applies wins:
+The director page excludes failed and superseded records before building the cards.
 
-1. `status` is set by hand: that state, with its label.
-2. `still.file` is named and not on disk: **still** ("still to make").
-3. `lastFrame.file` is named and not on disk: **still** ("last frame to make").
-4. An alternative has `"route": true`: **elsewhere** (the alternative's name). If one of the card's `uploads` is
-   missing, **still** ("an upload is not made yet") instead.
-5. The take is on disk (`take`, else `video.saveAs`, looked for in the takes folder): **take** ("take in").
-6. There is a `video` block: **ready** ("ready to run"), or **still** if an upload is missing.
-7. Otherwise: **edit** ("edit only").
+1. Check the still, last frame, audio, uploads and the video block's own first and last paths. A missing
+   prerequisite blocks a runnable card. A missing prompt or save name, `wait` or `stale` also blocks a
+   ready video. Only a dependency line appears in Later. Planning detail remains in the Markdown list.
+   For the approved stills round, `book.html` shows a separate image card when the output is missing
+   but its prompt, save path and all ordered images are ready. Mark pending rows `wait`. A missing
+   first frame blocks the last frame. Use `film-stills`, “Run the stills stages”, for approval and review.
+2. The default route is **still** if a named still or end frame is absent, **elsewhere** for an alternative
+   with `route: true`, **take** for an arrived output, **ready** for video or **edit** otherwise.
+3. Use `status` to describe a route the files cannot determine. It cannot make a missing output arrive,
+   clear a missing input for a runnable job or restart a ready job with an existing take.
 
 Consequences worth knowing:
 
@@ -106,7 +106,7 @@ treat a tick as project data: the project's record is the files on disk and the 
 ## Checks the builder makes
 
 Errors (nothing is written): no `shots` list, a shot without an id, an id used twice, an empty or backwards range,
-an unknown `status`, a URL or payload where a file path belongs, a `budget.total` that is not a number.
+a missing named review film or captions, a numbered picture question, an unknown `status`, a URL or payload where a file path belongs, a `budget.total` that is not a number.
 
 Notes (the page is written): a shot without a title, a `video` block without a prompt, a range that starts before
 the previous one ends, a first or last frame that a `video` block names but that is not on disk, links that leave

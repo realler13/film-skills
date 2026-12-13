@@ -62,17 +62,17 @@ Rules for a covered screen, each learned from a preview:
 
 ## 2a. Mattes: what stands in front of the glass
 
-**Never a colour or luma key on the glass.** Film 4's rough pass keyed the sets' blank glass with ffmpeg; a key
+**Never isolate the whole glass with a colour or luma key.** Film 4's rough pass keyed the sets' blank glass with ffmpeg; a key
 cannot tell dark hair, a black remote, leggings or a dark jacket from dark glass, so the tape bled through every one
 of them. What held is a foreground matte from a segmentation model (BiRefNet), run on the CPU one frame at a time
 with the alpha cached per take frame:
 
-- **Variants per shot.** The light variant (about 6.5 s a frame) by default; a general or matting variant (about
-  17 s) where it loses a limb; a portrait variant (about 18 s, sees only the person) where it takes the sets
-  themselves for the subject. The shot's row names the variant.
+- **Variants per shot.** Start with `lite`. Try `general` or `matting` for a missing limb,
+  `portrait` when the sets join the subject. Record the choice per shot. See `screens-tools.md`
+  §1 for measured times and the model list.
 - **Composite so strands keep their light**: `out = plate + glass x (1 - matte) x (picture - clean glass)`. A hair
   strand's own light stays in the plate term, and pixels outside the glass stay the plate's bytes.
-- **Repairs, each for one failure, in this order**: drawn `drop` and `add` polygons (keyframed); a difference key
+- **Local repairs to the foreground matte, in this order**: drawn `drop` and `add` polygons (keyframed); a difference key
   against the clean glass (the median of frames with nothing in front) for hair and motion blur, on a static camera
   only; a per-frame `override` with another variant's matte where the main one loses someone; a **dark key** for
   black hair, leggings and sleeves, which every model drops; `close` to fill notches inside a polygon; `grow` and
@@ -151,7 +151,7 @@ itself** (decoded, not the builder's intermediate files), "so the check is of wh
 | Check | What it finds |
 |---|---|
 | Bleed | picture pixels on a person or prop, by witnesses that do **not** use the composite's own matte: a second model's matte, the clean-glass median, a darker-than-glass key, black where glass should be. A flag is a connected patch over a set size; each is written as a plate-beside-export crop at 3x |
-| Geometry | brightness profiles across each side of each glass: FIT (rim or overrun), JITTER, DRIFT, SLIDE, ZOOM, UNCOVERED, and MISMATCH (the export is not what the plan draws) |
+| Geometry | brightness profiles across each side of each glass: FIT (rim or overrun), JITTER, DRIFT, SLIDE, ZOOM and MISMATCH (the export is not what the plan draws); blank glass and overrun recorded as `cover`, judged by eye |
 | Marks | every station mark against the one rule (5c): corner, size, inset, clipped |
 | Glass | for a covered screen: the cover's corners against the glass's, nothing of the old glass outside it, per track and edit |
 
@@ -230,13 +230,10 @@ sponsored piece), show the real thing, not a drawing of what it might look like:
   render its own components or its own output (a real command's real log, a real config file) as the screen's
   footage. A drawing invents details a viewer who uses the product will notice are wrong.
 - **Where it must be re-created in code** (to time it to the music, to recolour it to the film), re-create it from
-  the product's real assets and behaviour, and say so in the layer's header. Film 1 re-created Omarchy's screensaver
-  from its real half-block wordmark and four of the effects the real screensaver runs, as a pure function of the
-  frame retimed to the sung line, recoloured in the film's pinks; its desktop scene staged Hyprland tiling (a second
-  terminal tiled in with SUPER+RETURN) in drawn terminals, with commands such as `git blame` and `make ship` typed
-  into them.
-- **Label it as real** where the film's provenance rules need it (SKILL.md section 14, `film-director`), and log
-  the product and version like any other source.
+  the product's approved assets and behaviour. Identify the reconstruction in the source log.
+  Film 1 retimed the real screensaver's wordmark and effects to the vocal.
+- Record the product and version. Keep captures and reconstructions distinct in the shot
+  provenance and follow SKILL.md §14 for labels.
 - **What a recording carries**: the director's own accounts, file names, notifications and keys. Record in a clean
   account or blur in code before the footage goes on any glass, as with commenters (section 9).
 - It is the same rule as the rest of this file: real material stays real, and nothing real is generated.
@@ -246,7 +243,7 @@ than imagined interfaces). None of her text is used.
 
 ## 5f. Code-drawn interfaces on generated glass (film 8)
 
-Film 8 ("Post-Quantum Now", Dec 2026) drew its one interface, a dialog, in code and laid it on every screen the takes
+Film 8 (Dec 2026) drew its one interface, a dialog, in code and laid it on every screen the takes
 left blank: a bedside clock's LCD, four CRTs, a fax. Earlier versions drew each screen inside its own code piece with
 its own scan lines, vignette and sheen; the director's verdict on the version that went through this pipeline
 instead ("new look is amazing") came from five decisions, each a step to repeat:
@@ -272,7 +269,7 @@ instead ("new look is amazing") came from five decisions, each a step to repeat:
 an edit file with the take whole on its own clock (`"in"` is only the moment's key), a plan copied from the approved
 moment with the new take, ref frame, quad and tape; mattes where someone crosses the glass; the track
 (`track-wall.py` with a box on rigid parts round the screen); `comp-screens.py`; `qc-geom.py` and `qc-bleed.py`
-into separate folders; then a contact sheet of every 4th to 8th frame and full-size crops of every flagged frame.
+into one run folder for the report, then a contact sheet of every 4th to 8th frame and full-size crops of every flagged frame.
 Deliver the clip on the take clock ("clip frame n = take frame n") with its hash: the editor places it at the same
 take seconds as the raw take, so no shot is re-timed.
 
@@ -323,12 +320,11 @@ by one command; it draws nothing on an edit it was not measured on. Then stills 
 
 ## 10. Running the tools (`scripts/screens/`)
 
-Setup, the project options and every file format: [screens-tools.md](screens-tools.md). The examples set the
-project once, as film 4 ran them over its own folders:
+See `screens-tools.md` for setup and formats. From the film root, export the project and cache.
 
 ```bash
-export SCREENS_PROJECT=<film> SCREENS_CACHE=<film>/11-cut/out/screens-cache   # edit and plan at their defaults
-T=~/.claude/skills/film-graphics/scripts/screens
+export SCREENS_PROJECT="$PWD" SCREENS_CACHE="$PWD/11-cut/out/screens-cache"
+T="$GRAPHICS/scripts/screens"
 ```
 
 Work one screens moment (one segment, named by its first second, `AT`) at a time, in this order. After each step,
@@ -336,20 +332,19 @@ look before going on: every step has fooled a check at least once.
 
 | Step | Command | Look at |
 |---|---|---|
-| 1. Mattes | `uv run --script $T/make-mattes.py --only AT` (`--take FILE --frames 0 1` to try a variant on two frames first; `--model general` or `portrait` where `lite` loses a limb or takes a set for the subject) | the alpha PNGs in `mattes/<model>/<take>/` over the plate at full size, on the frames where hair, hands and dark clothing cross the glass |
-| 2. Seed the moment | `uv run --script $T/fit-glass.py --seed AT` (from the rough pass), or write the sets' first quads into the plan by hand | the plan row: the sets the plays name are all there |
-| 3. Fit the glass | `uv run --script $T/fit-region.py --fit AT` (a wall as one grid: `--joint`; `--report AT` scores without writing); `fit-free.py AT --debug DIR` then `--write` where the plate is not true perspective; `fit-glass.py --fit AT` for the edge fit | `fit-glass.py --overlay AT`: every outline on the plate, whole and at 3x per set, in `CACHE/geom/`. Set by eye what no fitter gets |
-| 4. Snap a missed side | `uv run --script $T/snap-glass.py --at AT --sets s2 s4 --sides top --look OUT.jpg`, then `--write` | `OUT.jpg`: old outline red, new green |
-| 5. Track a moving camera | `uv run --script $T/fit-glass.py --track AT`; on a wall whose glass reflections slide, `track-wall.py --at AT --box x0,y0,x1,y1 --features all --write` (or `--refine`) | the printed corner travel (under 0.4 px over the take: set `"camera": "static"` and use no track) and the acceleration before and after |
-| 6. Witness the track | `uv run --script $T/qc-lk.py AT F0 F1 --x0 760` (add `--track identity` to compare with a locked-off camera) | errors under a pixel that grow slowly; a step means a broken track |
-| 7. Composite | `uv run --script $T/comp-screens.py --pilot DIR --only AT` | `DIR/<n>-<take>/clip.mp4` played at full size, and the `edge-*.png` crops where the cast meets lit glass; then the repairs of section 2a in the plan, and again |
-| 8. Check the export | extract the export's frames (`fNNNNN.jpg` by film frame), then `uv run --script $T/qc-geom.py OUT --frames DIR` and `uv run --script $T/qc-bleed.py OUT --frames DIR` (`--only AT ...` for some moments) | every flagged crop in `OUT/` at 2 to 5x, and the flagged frames played as a short clip |
+| 1. Seed the moment | `python3 $T/fit-glass.py --seed AT` (only with a rough pass), or write the sets' first quads into the plan by hand | the plan row: the sets the plays name are all there |
+| 2. Mattes | `python3 $T/make-mattes.py --only AT` (`--take FILE --frames 0 1` to try a variant on two frames first, §2a) | the alpha PNGs in `mattes/<model>/<take>/` over the plate at full size, on the frames where hair, hands and dark clothing cross the glass |
+| 3. Fit the glass | `python3 $T/fit-region.py --fit AT` (a wall as one grid: `--joint`; `--report AT` scores without writing); `fit-free.py AT --debug DIR` then `--write` where the plate is not true perspective; `fit-glass.py --fit AT` for the edge fit | `fit-glass.py --overlay AT`: every outline on the plate, whole and at 3x per set, in `CACHE/geom/`. Set by eye what no fitter gets |
+| 4. Snap a missed side | `python3 $T/snap-glass.py --at AT --sets s2 s4 --sides top --look OUT.jpg`, then `--write` | `OUT.jpg`: old outline red, new green |
+| 5. Track a moving camera | `python3 $T/fit-glass.py --track AT`; on a wall whose glass reflections slide, `track-wall.py --at AT --box x0,y0,x1,y1 --features all --write` (or `--refine`) | the printed corner travel (under 0.4 px over the take: set `"camera": "static"` and use no track) and the acceleration before and after |
+| 6. Witness the track | `python3 $T/qc-lk.py AT F0 F1 --x0 760` (add `--track identity` to compare with a locked-off camera) | errors under a pixel that grow slowly; a step means a broken track |
+| 7. Composite | `python3 $T/comp-screens.py --pilot DIR --only AT` | `DIR/<n>-<take>/clip.mp4` played at full size, and the `edge-*.png` crops where the cast meets lit glass; then the repairs of section 2a in the plan, and again |
+| 8. Check the export | extract the export's frames (`fNNNNN.jpg` by film frame), then `python3 $T/qc-geom.py OUT --frames DIR` and `python3 $T/qc-bleed.py OUT --frames DIR` (`--only AT ...` for a spot check; its `geom-<AT>.json` and `bleed-<AT>.json` are not read by step 9, so the record needs a full run) | every flagged crop in `OUT/` at 2 to 5x, and the flagged frames played as a short clip |
 | 9. The record | `python3 $T/qc-report.py --title "Cut vNN" --run vNN=OUT --review 11-cut/motion/reviews/qc-review.json --out 11-cut/motion/reviews/QC-vNN.md --strict` | the unreviewed and stale lists; answer each flag by segment, kind, set and frames after looking, never by a wildcard |
 
 Each tool prints its own `--help` with every option. A cut renderer pipes a segment's raw frames through
 `comp-screens.py --at AT --indices ...` (screens-tools.md, section 8).
 
 Review by motion, not by stills: a matte or a track that is right on one frame can flicker, step or bleed for
-three frames, and the director watches by playing. A flag count is never the headline of a review; what was seen
-playing is.
+three frames, and the director watches by playing. Lead the review with what changed in playback. Then give the flag counts.
 

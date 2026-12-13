@@ -1,112 +1,44 @@
-# Sheets: the face sheet, look sheets and prop stills
+# Plan the reference sheets
 
-Sheets are references. None of them appears in the film. They are made before any shot still, and every other image
-inherits them, so they are the cheapest place to be strict.
+## Choose the sheet
 
-## What to make, in order
+- For close-ups and costume changes use a face sheet, a neutral face-and-body sheet for full-length
+  work, then a separate sheet for each look. The face-and-body sheet fixes height and build before
+  an outfit obscures them. For a distance test show one look close, medium, full and wide, so the
+  reviewer sees which marks survive each framing.
+- For a large cast in one costume each, use the turnaround in `templates/sheet-prompt.md` section 7.
+  An additional costume gets a look sheet or a separate turnaround ID.
+- For groups link each ID to a panel. For a recurring hand or back use `templates/look-sheet-prompt.md`
+  section E with the same description each time. One unseen listener was recognisable by a hand alone.
+- For props use `continuity-bible.md`, “One sheet per prop”. For sets use `locations.md`, “Catalog and views”.
+  Use `film-stills/references/rounds.md` section 1 for the actual run order.
 
-1. **The face sheet**: a large main portrait, face-on and neutral; the head from the front, both three-quarters,
-   both profiles and the back; a row of expressions. Plain backdrop, soft even light, plain clothes, no accessory
-   that only some looks have (the example character's sheet has no microphone, so it can serve every look).
-2. **The face-and-body sheet**: the same person at full length, for height and build, used for full-length shots and
-   for the first frame of a new look.
-3. **One look sheet per look**: the character at full length on plain grey in that look, or the outfit from four
-   sides (front, three-quarter, profile, back).
-4. **A prop still** for every object seen in more than one shot.
-5. Optional and useful: a **distance set**, the same look in a plain studio at close-up, medium, full and wide. It
-   shows how much face survives at each size and which canon form to use.
+## Face and posture
 
-Show the director the face sheet first, then the look sheets, before any shot still is made.
+A slight tilt in the largest portrait gave every take a bent neck: the main view must be neutral; smaller
+views may keep a few tilts. Choose a front view with chin level,
+upright neck and level shoulders. Compare both three-quarter views, opposite profiles, the back
+and the expressions. If only one panel is wrong, request an edit of that panel, with the approved
+front for identity, and assemble the panels in code (`templates/sheet-prompt.md` sections 1 to 6).
+Keep props and costume-specific accessories off the face study. They can spread to unrelated looks.
 
-## The main view must be face-on
-
-In the example films the sheet's largest picture had a slight head tilt. Video models copied it into every take as a
-permanent neck tilt. The director's diagnosis: it is the first and biggest image that does the damage; smaller views
-may keep a few tilts, the main one must be neutral.
-
-The repair, which is also the way to build a sheet from scratch:
-
-- Redraw **each panel as an edit of that panel** ("Change only her pose"), with the front view as a second image for
-  likeness only.
-- **Rebuild the sheet from the panels in code**, so the layout is exact and nothing is re-imagined between panels.
-- The posture sentence that worked: "Her head is perfectly upright: no tilt to either side, no lean, chin level, her
-  neck straight and vertical, her shoulders level."
-
-`templates/sheet-prompt.md` has the panel prompts with placeholders.
-
-## Rules for every sheet
-
-- **A whole sheet, never one face crop.** A single large face over-conditions: a close-up-sized head on a distant
-  figure, or a hitched neck.
-- **The sheet must agree with the canon** on the side of every asymmetric mark. The image model follows the sheet
-  over the words. In film 2 the face sheet's large portrait had the streak falling the wrong way, and the first look
-  sheets copied it. Two fixes, in order of preference: correct the sheet; or add a sentence that overrides it ("Her
-  one streak falls through the bangs over her right eye, not toward the clip as on the sheet's large portrait, and
-  there is no other orange in her hair"). For sheets, positions spelled out in picture terms also worked: "from
-  picture left to right: ...".
-- **Re-roll a wrong side; do not mirror the picture** when other things in it have a handedness. (One example film
-  did mirror a picked wardrobe reference whose streak was on the wrong side, and removed a doubled clip, before
-  using it as a reference only. That is acceptable for a reference that is never shown; state it in the log.)
-- **Neutral clothes and no props on the face sheet**, or they bleed into outfits. A face reference cropped from a
-  costume shot was cropped to face and hair for exactly this reason.
-- **Posture belongs here and only here.** The sheet fixes who the character is, not how they move or feel.
-
-## The sheet's role sentence
-
-Every prompt that attaches the sheet says what it is for, or a model treats it as a shot (one example film's edits
-cut to the reference as if it were a scene, grey studio wall included):
-
-> the reference sheet in the second image: use it only for her face, her hair and her skin. It is never shown as a
-> shot; its layout, its plain background and its several views are not used. She is ONE person.
-
-Adapt the pronoun and the marks. The sheet goes in **whenever the face may show**, even small, even from behind.
+A lens cue once twisted a head. Align feet, hips, chest, shoulders and face on the sheet.
+Repeating that pose in the take froze a performer. For a side error use
+`SKILL.md` section 4. Never mirror a handed badge, fastening or mark to obtain a missing profile.
+Where the face can appear, even after a turn, use the whole sheet in a reference mode that takes one
+(Seedance); Flow Omni ingredients take one head-and-shoulders crop per person (`film-flow/references/card-guide.md`).
+Give it the correct image number and its role sentence. A take once cut to the studio backdrop.
 
 ## Look sheets
 
-What film 2's look-sheet prompt contained, in order (the template has the placeholders):
+Use `templates/look-sheet-prompt.md` sections A to C. Choose the full-length look for a single view,
+or four views when the camera moves around the figure. State exactly which parts of any earlier
+outfit reference apply. One reference supplied the right jacket and trousers but the wrong top and
+shoes. Keep the exclusions in the prompt. If all options converge on one silhouette, show a single
+example from each distinct direction before commissioning more variants.
 
-1. The pose and framing: standing alone on a plain mid-grey seamless backdrop, front view, arms relaxed so cuffs
-   show, the whole figure in frame, camera level with the chest.
-2. "She is the woman on the reference sheet in the first image: the same face," then the short canon form.
-3. The sides of the marks in both terms, and any override of the sheet.
-4. The second image's role: "take only her height and build from its full-length views, not their clothes or hair."
-5. The wardrobe text, word for word.
-6. If a third image shows the outfit in an existing frame: exactly what to take from it and what not to. Film 2's
-   reference frame had the right jacket and trousers but the wrong top and shoes, so the prompt took only the jacket
-   and trousers from it.
-7. One natural pose and one mood; soft even studio light, true colours.
-8. "The picture fills the whole frame edge to edge." "No text, no letters, no logos."
+Film 2 used 2:3 portrait PNGs at 1024 × 1536. The November 2026 list estimate was about $0.13
+per high-quality image or panel. This historical price is unverified. Never quote it for Flow.
 
-Size used there: portrait 2:3 (1024x1536), PNG. Cost at list in November 2026: about $0.13 for a high-quality image
-from the image model used; re-check before quoting.
-
-A wardrobe sheet from four sides adds the posture sentence for every view ("In every view her feet, hips, chest,
-shoulders and face point the same way with no twist at the waist or neck; her head is perfectly upright ...").
-
-## Checks for a look sheet
-
-From film 2's look data, generalised:
-
-- Each mark once, on its written side. If the mark follows the face sheet's mistake, re-roll.
-- An adult face that matches the face sheet; reject a rounder or younger face.
-- The look's garments exactly, each one named in the wardrobe text; the accent colour nowhere else.
-- No accessory the look does not have.
-- Hands with five fingers; the whole figure in frame; no border, no lettering.
-
-## Prop stills and second people
-
-- A recurring prop is one quoted description and one still. Film 2's phone: "a black smartphone in a matte black
-  case, its glass cracked from the top-right corner in a spider web of fine lines", made as a prop still first and
-  attached to every still that shows it.
-- A second person who is never fully seen is defined the same way, by the part that shows. Film 2's listener is a
-  hand, described once and reused word for word.
-- Keys, fobs and keyboards grow lettering: ask for "a completely smooth, unmarked head with no stamp, embossing,
-  numerals or lettering", "empty keycaps".
-- Screens are blank in every still; text is drawn in code later (`film-graphics`, `film-text`).
-
-## Where the files live
-
-Keep sheets in `07-sheets/out/<group>/` (the picks; every try in `07-sheets/out/tries/`) with stable names, their
-prompts in `07-sheets/prompts/<id>.md`, and record each in the data file with its path, its role
-and its checks. New rounds get new file names (`-r2`, `-r3`); earlier sheets stay, because other stills were made
-from them. Making, logging and briefing an agent to draw them: `film-stills`.
+For each download use the checks beside its template. For files, names, previous tries and logs
+follow `film-stills/references/rounds.md`, “Register the files”.

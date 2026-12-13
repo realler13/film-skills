@@ -1,73 +1,61 @@
-# Consent record: depiction of a real person with generated images
+# Consent record
 
-<!-- A working template, not legal advice. Have it reviewed before use. Keep the signed copy OUTSIDE any published
-     or shared project folder; put only the record id and the scope summary in the shot data. One record per person. In the project this file is
-     04-archive/consent/<id>.md (git-ignored, never published). -->
+<!-- Working form for the production. Have it reviewed before use.
+     Only the summary belongs in 04-archive/consent/<id>.md. Store the full agreement separately.
+     A record does not override the depiction rules in references/real-people.md. -->
 
-**Record id:** {{CR-001}}  **Date:** {{YYYY-MM-DD}}  **Film (working title):** {{...}}
+## Project summary
 
-## 1. Who
+Record ID {{id}} · Date {{date}} · Scope {{authorised uses and exclusions}}.
+Private record locator {{opaque reference}}.
 
-- The person depicted: {{full name, kept only in this record}}
-- Signing as: {{themselves | the estate's representative | next of kin}} {{capacity and how it was confirmed}}
-- For the production: {{name and role}}
+<!-- End of project copy. Everything below stays with the person responsible for the signed original. -->
 
-## 2. What will be made
+## Private agreement
 
-- [ ] Still images of the person  [ ] Moving images  [ ] Voice (synthetic or altered)
-- Depicting: {{which events, periods, ages, scenes}}
-- As: [ ] themselves  [ ] a reconstruction of documented events  [ ] {{other}}
+### Parties
 
-## 3. How
+Person depicted {{identity}}. Signer {{person or authorised representative, capacity and evidence}}.
+Production representative {{identity and role}}.
 
-- Source material supplied by the person for this purpose: {{number and kind of photographs or recordings}}
-- [ ] A reference sheet will be built from these photographs
-- [ ] An identity model will be trained on these photographs, on {{service}}
-- Tools and services that will receive the material: {{list}}
-- After the film is finished, the photographs, the sheet and any trained model will be {{deleted by DATE | kept for
-  the uses in section 4 only}}. Confirmed deleted on: {{date, filled in later}}
+### Material and use
 
-## 4. Where it will be shown
+- Film, scenes, periods and documented events {{scope}}.
+- Sources supplied for this purpose {{photographs, footage, voice or other records}}.
+- Agreed uses {{attributed archive, interview, anonymous stand-in or other specifically reviewed use}}.
+- Treatments and changes agreed separately {{details, including voice changes if applicable}}.
+- Any existing reference or trained identity model {{original consent, service and limits, or none}}.
+- Recipients and services {{approved recipients only}}.
+- Storage or deletion {{what, where, retention, deadline, confirmation date}}.
+- Cuts, trailers, press stills and promotions {{list each agreed use}}.
+- Outlets, territory and duration {{scope}}.
 
-- The film: {{title}}; cuts: {{feature, festival cut, ...}}
-- Also in: [ ] trailers and promos  [ ] stills for press  [ ] {{other}}
-- Outlets and territory: {{...}}  Period: {{...}}
+### Exclusions
 
-## 5. What will never be done
+No invented speech, opinions or actions. No intimate or degrading portrayal. No advertising,
+endorsement, unlisted use, transfer or training. Additional exclusions {{terms}}.
 
-- No words, opinions or actions the person did not say or do, unless listed here: {{none}}
-- No intimate, sexualised or degrading depiction
-- No use outside this film and the uses in section 4; no advertising or endorsement
-- The photographs and any trained model are not passed to anyone else
-- {{the person's own exclusions}}
+### Labels and disclosure
 
-## 6. Labels
+Attribution or reconstruction label during each scene {{wording}}.
+Credits and tool disclosures {{wording}}. Publication disclosures {{where and how}}.
 
-- On screen while the material plays: "{{Reconstruction · AI-generated}}"
-- In the credits: "{{wording}}"
-- At upload: disclosed as synthetic where the platform asks
+### Review and withdrawal
 
-## 7. Review
+Show each relevant scene before release and record changes requested. Record review date, scenes
+and outcome {{details}}. The person can withdraw before release by {{method}}. Remove the material
+and confirm the agreed deletion. Explain what can be withdrawn after release and which distributed
+copies cannot be recalled {{limits}}.
 
-The person will be shown every scene that depicts them before release, on {{how}}, and may ask for changes.
+### Signatures
 
-- Shown on: {{date}}  Scenes: {{list}}  Outcome: {{approved | changes asked: ...}}
+Person or representative ____________________ Date __________
 
-## 8. Withdrawal
+Production _________________________________ Date __________
 
-The person may withdraw this consent at any time before release, by {{how}}; the material will then be removed from
-the film and deleted. After release: {{what can be done, plainly: e.g. removed from versions under the production's
-control within N days; copies already distributed cannot be recalled}}.
+### Scope changes
 
-## 9. Signatures
+Agree to each new scene, outlet, use or service in writing before work starts.
 
-Person depicted (or representative): ________________  Date: ________
-
-For the production: ________________  Date: ________
-
-## 10. Scope changes
-
-<!-- A new scene, a promo, a new outlet or a new tool is a new line here, agreed in writing, before it is made. -->
-
-| Date | Change | Agreed by | How recorded |
-| --- | --- | --- | --- |
+| Date | Change | Agreed by | Record |
+|---|---|---|---|

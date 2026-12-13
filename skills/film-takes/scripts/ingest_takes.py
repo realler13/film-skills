@@ -23,6 +23,8 @@ flagged LOOK and not copied until a person has looked and passed --assign. Film 
 this ffmpeg chain gave the same four-decimal scores on its takes (0.9893 and 0.9906, re-run 30 Nov 2026).
 Scaling before the RGB conversion lowered them by about 0.01, so keep the order.
 
+For Flow elements there is no fixed frame 0. Give --inputs and --assign MEMBER=SHOT after checking
+the job record and content. Pass only the identified downloads for such a batch.
 References:
   --inputs   shot-inputs.json rows (a list, or {"shots": [...]}): each row's `still.file` (or `still` as a
              string) and its take object's `inputs.still` are references for that row's `id`.
@@ -32,8 +34,8 @@ References:
 
 Names: <prefix><shot>-tNN.mp4 (the standard's -tNN; --pad sets the digits), NN continuing from the takes
 of that shot already in --takes-dir or takes.json; an older film's <shot>-take<N> names are counted too
-(film-flow prints the same save names on its cards; takes are still matched by picture, never by the
-name the site or the director gave them). A take whose bytes are already recorded is skipped.
+(film-flow cards show these as the ingested names, while downloads keep Flow's own names in raw/; takes are
+still matched by picture, never by the name the site or the director gave them). A take whose bytes are already recorded is skipped.
 
 takes.json (film-takes is its only writer) is updated in place through a .part file and a rename:
   {"takes": {"S030-t02": {"shot", "file", "member", "sha256", "bytes", "seconds", "round",
@@ -135,6 +137,7 @@ def main():
     ap.add_argument('--apply', action='store_true', help='copy and write takes.json; without it, report only')
     a = ap.parse_args()
 
+    ingredients = set()
     refs = []                                  # (shot, label, superseded, vector)
     if a.inputs:
         ip = Path(a.inputs).resolve()
@@ -142,6 +145,9 @@ def main():
                                             else ip.parent)
         for row in rows_of(ip):
             sid = row.get('id')
+            if (row.get('take') or {}).get('approach') in ('elements', 'ingredients'):
+                ingredients.add(sid)
+                continue  # ingredient sheets are not start frames
             cands = []
             st = row.get('still')
             cands.append(st.get('file') if isinstance(st, dict) else st)
@@ -156,11 +162,12 @@ def main():
         m = pat.match(p.stem)
         if not m:
             sys.exit(f'--id-pattern finds no shot id in {p.name}')
-        refs.append((m.group(1), p.name, False, small(p)))
+        if m.group(1) not in ingredients:
+            refs.append((m.group(1), p.name, False, small(p)))
     for p in expand(a.superseded, IMG):
         m = pat.match(p.stem)
         refs.append((m.group(1) if m else p.stem, p.name, True, small(p)))
-    if not refs:
+    if not refs and not ingredients:
         print('no reference stills found', file=sys.stderr)
         return 2
 
@@ -176,7 +183,7 @@ def main():
     tj = Path(a.takes_json) if a.takes_json else (stage or tdir) / 'takes.json'
     book = json.loads(tj.read_text(encoding='utf-8')) if tj.exists() else {}
     book.setdefault('_about', 'Takes on disk, one entry per copied take. Written only by film-takes '
-                              'scripts/ingest_takes.py. member is the downloaded file name; match is the first-frame match.')
+                              'scripts/ingest_takes.py. member is the downloaded file name; match records a first-frame comparison or manual ingredients assignment.')
     book.setdefault('takes', {})
     known = {v.get('sha256'): k for k, v in book['takes'].items()}
     nxt = {}
@@ -196,19 +203,30 @@ def main():
     today = datetime.date.today().isoformat()
     print(f'{"take":<44} {"shot":<10} {"score":>7} {"runner-up":<14} {"lead":>6}  result')
     for p in expand(a.takes, VID):
+        h = sha256(p)
+        if h in known:   # recorded already, whatever its match or start frame: skipped (docstring), never a LOOK
+            print(f'{p.name[:44]:<44} {"-":<10} {"-":>7} {"-":<14} {"-":>6}  already ingested as {known[h]}')
+            continue
         f = small(p)
         sc = sorted(((score(f, v), sid, lab, sup) for sid, lab, sup, v in refs), reverse=True)
-        best = sc[0]
+        best = sc[0] if sc else (0.0, '-', '-', False)
         other = next((s for s in sc[1:] if s[1] != best[1]), (0.0, '-', '-', False))
         lead = best[0] - other[0]
         shot, result = best[1], ''
-        if p.name in assign:
-            shot, result = assign[p.name], f'assigned to {assign[p.name]} by hand'
-        elif best[3]:
+        if best[3] and best[0] >= a.min:   # a weak resemblance to an old frame is not evidence
             result, shot = f'SUPERSEDED: made from a replaced start frame ({best[2]})', None
+        elif p.name in assign:
+            shot = assign[p.name]
+            if shot in ingredients:
+                result = f'ingredients verified for {shot} by hand'
+            elif not sc or (a.inputs and shot not in {r[0] for r in refs if not r[2]}):
+                result, shot = 'LOOK: assignment has no current start frame or ingredients row', None
+            else:
+                result = f'assigned to {shot} by hand'
+        elif not sc:
+            result, shot = 'LOOK: verify the job and picture, then --assign MEMBER=SHOT', None
         elif best[0] < a.min or lead < a.margin:
             result, shot = 'LOOK: weak or close match, not copied (look, then --assign)', None
-        h = sha256(p)
         if shot and h in known:
             result = f'already ingested as {known[h]}'
             shot = None
@@ -230,13 +248,17 @@ def main():
                 book['takes'][name] = dict(
                     shot=shot, file=dst.name, member=p.name, sha256=h, bytes=p.stat().st_size,
                     seconds=seconds_of(p), round=a.round, ingested=today,
-                    match=dict(ref=best[2], score=round(best[0], 4), runnerUp=f'{other[1]} ({other[2]})',
+                    match=dict(assigned=True, method='ingredients') if shot in ingredients else
+                          dict(ref=best[2], score=round(best[0], 4), runnerUp=f'{other[1]} ({other[2]})',
                                runnerUpScore=round(other[0], 4), margin=round(lead, 4),
                                assigned=p.name in assign))
                 known[h] = name
         elif not result.startswith('already'):
             bad += 1
-        print(f'{p.name[:44]:<44} {best[1]:<10} {best[0]:7.4f} {other[1]:<14} {lead:6.4f}  {result}')
+        if shot in ingredients or not sc:
+            print(f'{p.name[:44]:<44} {shot or "-":<10} {"-":>7} {"-":<14} {"-":>6}  {result}')
+        else:
+            print(f'{p.name[:44]:<44} {best[1]:<10} {best[0]:7.4f} {other[1]:<14} {lead:6.4f}  {result}')
 
     if a.apply:
         tj.parent.mkdir(parents=True, exist_ok=True)

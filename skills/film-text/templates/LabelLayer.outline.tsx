@@ -15,13 +15,13 @@
 //   - Labels, lower thirds and tags do not fade with the picture unless this layer is mounted inside
 //     whatever applies the fade. Decide which, and write it down.
 import React from 'react';
-import {FilmSpan} from './PlateSpace';
+import {FilmSpan} from './spans';
 import {SAFE} from './film';
 import textData from './data/text-cards.json';
 
 type Card = {
   id: string; kind: 'lower-third' | 'slug' | 'quote' | 'source-tag' | 'label' | 'title' | 'credit';
-  in: number; out: number; text?: string; name?: string; role?: string; attribution?: string; slot?: string;
+  in: number; out: number; text?: string; name?: string; role?: string; attribution?: string; slot?: string; tier?: 'A' | 'B';
 };
 const cards = textData.cards as Card[];
 
@@ -56,8 +56,8 @@ const CardView: React.FC<{card: Card}> = ({card: c}) => {
       <div style={{fontSize: SMALL, fontFamily: MONO}}>{c.attribution}</div>
     </div>;
   }
-  // label, slug, source-tag, title, credit: one line of text
-  return <div style={{...chip, ...slotStyle(c.slot), fontFamily: MONO, fontSize: c.kind === 'title' ? NAME : SMALL}}>{c.text}</div>;
+  // label, slug, source-tag, title, credit: one line of text, tier A size unless the card says tier B (a label is always A)
+  return <div style={{...chip, ...slotStyle(c.slot), fontFamily: MONO, fontSize: c.kind === 'label' || c.tier !== 'B' ? NAME : SMALL}}>{c.text}</div>;
 };
 
 export const TextCardLayer: React.FC<{clock: number}> = ({clock}) => <>

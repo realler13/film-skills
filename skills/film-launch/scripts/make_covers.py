@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["pillow"]
-# ///
 """make_covers: thumbnails from frames of the base film, with the title set in one typeface and nothing else.
 
-  uv run --script make_covers.py --film BASE.mov --font FACE.ttf --out 13-final/launch/out/thumbnails \
+  python3 make_covers.py --film BASE.mov --font FACE.ttf --out 13-final/launch/out/thumbnails \
       --cover "A-face:74.5:THE TITLE:left" [--cover "B-place:12.0:THE|TITLE:bottom" ...]
-      [--size 1280x720] [--prefix film-thumbnail-] [--colour "#f6f2e8"] [--weight 900] [--max-bytes 2000000]
+      [--size 1280x720] [--prefix thumbnail-] [--colour "#f6f2e8"] [--weight 900] [--max-bytes 2000000]
       [--format png|jpg] [--quality 90] [--require-source 3840x2160]
 
 Each --cover is NAME:SECONDS:TEXT:PLACE.
@@ -17,12 +13,12 @@ Each --cover is NAME:SECONDS:TEXT:PLACE.
            gradient so the words read.
 
 Writes OUTDIR/<prefix>NAME.png (or .jpg with --format jpg) at --size (default 1280x720), written beside the final
-name and renamed. It refuses to replace an existing file, and fails if a result is over --max-bytes (a platform limit
-of 2 MB in November 2026; --max-bytes 0 for masters that are not uploaded). For a variable font --weight sets the weight axis where the font has one.
+name and renamed. It refuses to replace an existing file, and fails if a result is over --max-bytes (studio compact copy limit
+of 2 MB, --max-bytes 0 for local masters). For a variable font --weight sets the weight axis where the font has one.
 
 For a 4K release, take the frames from the 4K upload file or its graphics-free 4K base, and pass
 --require-source 3840x2160: a cover whose frame is smaller than that fails, so no thumbnail is made from a 720p
-preview. Run once with --size 3840x2160 --format png for the masters and once at 1280x720 --format jpg for the
+preview. Run once with --size 3840x2160 --format png --max-bytes 0 --prefix master- for the masters and once at 1280x720 --format jpg for the
 upload (film 4 kept 3840x2160 PNG masters beside 1280x720 JPGs under 2 MB).
 
 In the project layout the film is 13-final/master/out/<slug>-4k-upload-vNN.mp4 (or its graphics-free 4K base
@@ -30,7 +26,7 @@ there), the font comes from public/fonts/, and OUTDIR is 13-final/launch/out/thu
 by side, told apart by --prefix). Media goes only to out/ folders.
 
 Look at each result at full size: the title must not cover a face, and a real person's face does not belong on a
-thumbnail unless the director decided so. Needs ffmpeg on PATH; Pillow comes through uv.
+thumbnail unless the director decided so. Needs ffmpeg on PATH; use python3 with Pillow.
 """
 import argparse, os, subprocess, sys, tempfile
 from pathlib import Path
@@ -39,7 +35,7 @@ try:
     from PIL import Image, ImageDraw, ImageFont
 except ImportError:  # --help must still work without Pillow; anything else says how to get it
     if not {"-h", "--help"} & set(sys.argv[1:]):
-        sys.exit("make_covers: Pillow is missing. Run it as: uv run --script make_covers.py ...")
+        sys.exit("make_covers: Pillow is missing. Use python3 with Pillow installed.")
 
 
 def frame(film, t):

@@ -1,29 +1,16 @@
-"""run: submit job files to a video model, wait, and download each take: Seedance 2.5 on Replicate or Higgsfield, or a
-model that takes a first frame only (Grok Imagine Video 1.5) on OpenRouter or Replicate.
+"""Inspect, submit or collect video jobs. The model ids and price fallbacks are
+October and November 2026 records. Confirm live terms per job in film-director section 4.
 
-  python -m claudia_kit run BOOK.json IDS --provider replicate|higgsfield|openrouter --max-usd N [--model ID] [--takes 1] [--dry-run]
-  python -m claudia_kit run BOOK.json IDS --collect      # poll what was submitted, download what has finished
-  python -m claudia_kit run BOOK.json --ledger           # the list-price spend recorded so far (takes and stills)
+  python3 -m claudia_kit run BOOK.json IDS --provider higgsfield --max-usd N --dry-run
+  python3 -m claudia_kit run BOOK.json ID --provider higgsfield --max-usd N --rate R --approved-job ID
+  python3 -m claudia_kit run BOOK.json IDS --collect
+  python3 -m claudia_kit run BOOK.json --ledger
 
-Keys come from the environment only: REPLICATE_API_TOKEN, HIGGSFIELD_API_KEY as "id:secret", or OPENROUTER_API_KEY;
-they are never printed or written. Each submit is written to the book's "ledger" file (default <build>/ledger.jsonl) with its list-price estimate (the
-stills of `frames` go in the same ledger), and --max-usd stops any submit that would take the ledger past the cap (it is
-required: there is no submit without a cap). A paid submit is never retried: if the network fails while a submit is in
-flight, the take may or may not exist, so the kit records it as uncertain and says so instead of trying again. One take
-per job unless --takes says more. Takes land in <takes>/<id>/take-N.mp4 (N is never reused), and each request is kept in
-<takes>/<id>/requests.json; <takes> is the book's "takes" key (default takes/; out/takes in a film's 09-takes/seedance/).
-
-OpenRouter (--provider openrouter; --model x-ai/grok-imagine-video-1.5, x-ai/grok-imagine-video-1.5-lite or any video
-model it lists; by default the book's video_model): the first frame goes up as a JPEG data URL at the take's size, with
-no reference images and no audio, so the jobs must be built in the first-frame form (the book's "video_model"). Prices,
-durations, resolutions and frame inputs are read from OpenRouter's list of video models when it answers, else from the
-kit's own list below.
-
-Replicate runs Seedance 2.5 unless --model names another model (by default the book's video_model): for a first-frame
-model such as xai/grok-imagine-video-1.5, the first frame goes up through Replicate's files API as a JPEG at the take's
-size, as "image", with the prompt, duration, resolution and aspect ratio. Replicate publishes no price for Grok Imagine:
-give --rate, or the kit uses OpenRouter's list for the same model and says it is unconfirmed.
+The USD cap includes prior estimates and legacy stills. Never retry an uncertain
+submission without checking the dashboard. OpenRouter reads its model list online
+even on a dry run. Keep credentials in the environment. See references/kit.md.
 """
+import math
 import argparse, base64, json, mimetypes, os, re, subprocess, sys, time, urllib.error, urllib.request, uuid
 from .common import Project, jload, jsave
 
@@ -58,7 +45,7 @@ class RunError(Exception):
 
 
 def http(method, url, headers, data=None, retry=False):
-    """one HTTP call; with retry (free calls only: polls and uploads) it rides out 429/5xx and dropped connections. A JSON
+    """one HTTP call; with retry (polls and uploads only) it rides out 429/5xx and dropped connections. A JSON
     answer may come after blank lines (OpenRouter keeps a slow submit's connection open with them)."""
     for attempt in range(6 if retry else 1):
         try:
@@ -137,7 +124,7 @@ class Replicate(Provider):
         if not self.ff(): return super().price(job, rate)
         r = rate or REP_FF.get(self.model, {}).get("usd", {}).get(job["resolution"])
         if r is None: raise RunError(f"{job['id']}: no price for {self.model} at {job['resolution']}: give --rate (US$ per second)")
-        return round(r * job["duration"], 4), f"${r:.4f} a second (" + ("--rate" if rate else "unconfirmed: Replicate publishes no "
+        return round(r * job["duration"], 4), f"${r:.4f} a second (" + ("--rate" if rate else "unconfirmed: the November 2026 record had no "
                                                                          "price for this model, so this is OpenRouter's for the same model; give --rate") + ")"
 
     def h(self, extra=None): return {"Authorization": "Bearer " + key("REPLICATE_API_TOKEN"), "User-Agent": UA, **(extra or {})}
@@ -341,9 +328,25 @@ def uploader(P, prov, name):
     return url
 
 
-def submit(P, sid, prov, cap, rate, dry, planned=0.0):
+def submit(P, sid, prov, cap, rate, dry, planned=0.0, approved_job=None):
     """one paid submit (or, with dry, what it would send) -> its list-price estimate."""
-    job = P.job(sid); name = prov.name; prov.check(job); c, how = prov.price(job, rate); total = spent(P) + planned
+    job = P.job(sid)
+    name = prov.name
+    if not math.isfinite(cap) or cap < 0 or (rate is not None and (not math.isfinite(rate) or rate <= 0)):
+        raise RunError("give a finite cap and a positive rate")
+    if not dry:
+        if approved_job != sid or job.get("id") != sid or rate is None:
+            raise RunError("confirm the single job and its current price with --approved-job ID and --rate")
+    if name == "higgsfield" or "seedance" in str(getattr(prov, "model", "")).lower():   # a dry run checks these too
+        if job.get("resolution") != "720p":
+            raise RunError("use 720p for Seedance here. This USD route cannot verify cashback.")
+        if job.get("form") == "first_frame" or (job.get("audio") and job.get("mode") == "image"):
+            raise RunError("check model and inputs: this mode would drop the voice or use the wrong form")
+    prov.check(job)
+    c, how = prov.price(job, rate)
+    total = spent(P) + planned
+    if not math.isfinite(total) or not math.isfinite(c) or c <= 0:
+        raise RunError("check the ledger and quote before sending")
     if total + c > cap + 1e-9:
         raise RunError(f"{sid}: ${c:.2f} would take the ledger from ${total:.2f} past the cap of ${cap:.2f}; nothing sent")
     if dry:
@@ -405,6 +408,7 @@ def main(argv=None):
     ap.add_argument("book"); ap.add_argument("ids", nargs="*"); ap.add_argument("--provider", choices=list(PROVIDERS))
     ap.add_argument("--model", help="openrouter or replicate: the video model (by default the book's video_model; on OpenRouter "
                                     "x-ai/grok-imagine-video-1.5 for a Seedance book, on Replicate Seedance 2.5)")
+    ap.add_argument("--approved-job", help="one id requested and approved with model, duration and cost")
     ap.add_argument("--max-usd", type=float, help="the most the ledger may reach (required to submit)")
     ap.add_argument("--takes", type=int, default=1); ap.add_argument("--rate", type=float, help="US$ per second, overriding the list price")
     ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--collect", action="store_true"); ap.add_argument("--ledger", action="store_true")
@@ -418,15 +422,22 @@ def main(argv=None):
     if not o.provider: sys.exit("give --provider replicate, higgsfield or openrouter")
     if o.model and o.provider == "higgsfield": sys.exit("--model is for --provider openrouter or replicate (Higgsfield runs Seedance 2.5 here)")
     if o.max_usd is None: sys.exit("give --max-usd: the most the ledger may reach after these submits")
+    if o.takes < 1:
+        ap.error("--takes must be positive")
+    if not o.dry_run and (len(ids) != 1 or o.takes != 1 or not o.approved_job or o.ids != [o.approved_job]):
+        ap.error("one named job per approval. Give ID and --approved-job ID, with --takes 1")
     vm = o.model or P.book.get("video_model")
     prov = OpenRouter(or_model(vm)) if o.provider == "openrouter" else Replicate(rep_model(vm)) if o.provider == "replicate" else Higgsfield()
     planned, n = 0.0, 0
     try:
         for sid in ids:
-            for _ in range(o.takes): planned += submit(P, sid, prov, o.max_usd, o.rate, o.dry_run, planned if o.dry_run else 0.0); n += 1
+            for _ in range(o.takes):
+                planned += submit(P, sid, prov, o.max_usd, o.rate, o.dry_run,
+                                  planned if o.dry_run else 0.0, o.approved_job)
+                n += 1
     except RunError as e:
-        print(e, file=sys.stderr)
-    if o.dry_run: print(f"dry run: {n} submit(s) within the cap, ${planned:.2f} at list price; nothing was sent")
+        sys.exit(str(e))
+    if o.dry_run: print(f"dry run: {n} submit(s) within the cap, ${planned:.2f} estimated, no job submitted")
     elif planned: collect(P, ids, timeout=o.timeout)
 
 

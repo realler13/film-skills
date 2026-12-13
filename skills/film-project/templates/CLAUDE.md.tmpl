@@ -4,34 +4,10 @@
 
 <!-- template: replace every angle-bracket part, then delete this line. -->
 
-The rules for every agent are in `AGENTS.md`, imported above; this file adds Claude's operating manual. Keep it
-accurate: every command here has been run, every number checked. When something changes, change this file in the
-same sitting.
-
-## Two hard rules (from AGENTS.md, repeated because they are broken most)
-
-1. **The folder structure.** Work only inside the standard in `LAYOUT.md`: never invent a top-level folder, put
-   each file in its stage folder, read that folder's `README.md` before writing, and run
-   `python3 <film-project>/scripts/check_layout.py .` before saying the work is finished.
-2. **Visual work** is done only when you have looked at screenshots at desktop and phone width (pages) or at full
-   size (images and frames).
-
-## The film
-
-"{{TITLE}}" (`{{SLUG}}`) is a film; kind: {{KIND}}; variant: {{VARIANT}}. <One paragraph: what it is, how long in
-frames and seconds, which file is the approved sound, what the picture is made from (generated takes, code, real
-footage, a mix), and which stage folder holds the story, the books and the words.> Planning format: {{FPS}} fps,
-stills at {{STILL_W}}x{{STILL_H}}, cuts at {{CUT_W}}x{{CUT_H}}, the master at {{MASTER_W}}x{{MASTER_H}}
-(`project.json`, `resolution`).
-
-Work in flight is in `HANDOFF.md`. Decisions are in `DECISIONS.md` (dated, verbatim; a later entry supersedes an
-earlier one, nothing is edited). The stage the project is at: run the gate check (below).
-
-## The director's standing rules (binding)
-
-<A short list in the director's own words, each dated. They outrank everything below.>
-
-- <date>: "<rule, verbatim>"
+Read `AGENTS.md` directly if imports are unavailable. Use this manual with any agent.
+Update it when a command or number changes. Check every command before documenting it.
+Keep the film identity and standing rules in `AGENTS.md`, current work in `HANDOFF.md`
+and dated decisions in `DECISIONS.md`.
 
 ## Lessons from the last film (avoid them up front)
 
@@ -42,13 +18,13 @@ earlier one, nothing is edited). The stage the project is at: run the gate check
 Run from the project root. The film-project scripts are standard-library Python 3.
 
 ```bash
-python3 <film-project>/scripts/check_layout.py .                # the folder standard; run before finishing any task
-python3 <film-project>/scripts/check_gates.py .                 # which gate passes, the next one, what the director owes (runs the layout check)
-python3 <film-project>/scripts/check_gates.py . --require G4    # exit 1 unless the package has passed (run before any generation)
-python3 <film-project>/scripts/check_shot_list.py .             # 06-production/SHOT-LIST.md against 03-review/analysis/CUES.md and the rules
-python3 <film-project>/scripts/build_model_book.py .            # 06-production/MODEL-BOOK.md from 06-production/catalog.json
-python3 <film-project>/scripts/attachments.py . --check         # attachment order and the never-attach list for every shot
-python3 <film-project>/scripts/film_layout.py . shotInputs      # where a file lives (any key of project.json paths)
+python3 "$SKILLS/film-project/scripts/check_layout.py" .                # the folder standard; run before finishing any task
+python3 "$SKILLS/film-project/scripts/check_gates.py" .                 # which gate passes, the next one, what the director owes (runs the layout check)
+python3 "$SKILLS/film-project/scripts/check_gates.py" . --require G4    # exit 1 unless the package has passed (run before generating pictures)
+python3 "$SKILLS/film-project/scripts/check_shot_list.py" .             # 06-production/SHOT-LIST.md against 03-review/analysis/CUES.md and the rules
+python3 "$SKILLS/film-project/scripts/build_model_book.py" .            # 06-production/MODEL-BOOK.md from 06-production/catalog.json
+python3 "$SKILLS/film-project/scripts/attachments.py" . --check         # attachment order and the never-attach list for every shot
+python3 "$SKILLS/film-project/scripts/film_layout.py" . shotInputs      # where a file lives (any key of project.json paths)
 ```
 
 <Say which other checks exist. If there are no tests and no linter, say so.>
@@ -57,10 +33,10 @@ python3 <film-project>/scripts/film_layout.py . shotInputs      # where a file l
 
 | File | Writer | Hand or generated |
 |---|---|---|
-| `01-song/SONG.md`, `02-treatment/treatment.md`, `05-research/RESEARCH.md` | <Codex with the director> | hand |
-| `03-review/analysis/CUES.md` | <Codex or Claude, from the WAV and the aligner data> | hand |
-| `06-production/SHOT-LIST.md` | Claude | hand, checked by `check_shot_list.py` |
-| `06-production/catalog.json` | <Codex, edited when decisions land> | hand data |
+| `01-song/SONG.md`, `02-treatment/treatment.md`, `05-research/RESEARCH.md` | <writer with the director> | hand |
+| `03-review/analysis/CUES.md` | <lead, from the WAV and the aligner data> | hand |
+| `06-production/SHOT-LIST.md` | the lead | hand, checked by `check_shot_list.py` |
+| `06-production/catalog.json` | <writer, edited when decisions land> | hand data |
 | `06-production/MODEL-BOOK.md` | `build_model_book.py` | generated, never edited by hand |
 | `06-production/shot-inputs.json` | rows: film-project; still fields: film-stills; `take` objects: film-motion | hand data |
 | <every page in a pages/ folder and its builder> | <builder> | generated |
@@ -77,9 +53,8 @@ builder>. A rename (a character, a set) goes into the builders' sources, then a 
 
 ## Spending
 
-Per supplier, in `project.json` `budget`: <supplier: unit, cap, the date of the yes>. A yes comes before the spend,
-never at the review of what was made. Codex sheet and still rounds run on the director's subscription: the director
-approves their scope, and no Codex task carries a dollar figure.
+Read `project.json` for the unit, cap and dated approval per supplier. Match the current job
+to `DECISIONS.md` and `film-director` section 4 before acting.
 
 ## Scratch
 

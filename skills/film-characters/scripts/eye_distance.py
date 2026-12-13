@@ -97,13 +97,13 @@ def image_size(path):
         w, h = out.split('x')[:2]
         return int(w), int(h)
     except (OSError, subprocess.CalledProcessError, ValueError):
-        raise SystemExit(f'error: cannot read the size of {path}; pass --size WxH')
+        raise ValueError(f'cannot read the size of {path}. Pass --size WxH')
 
 
 def wxh(text):
     m = re.fullmatch(r'(\d+)[xX](\d+)', text)
-    if not m:
-        raise argparse.ArgumentTypeError('write a size as WIDTHxHEIGHT, for example 1280x720')
+    if not m or min(map(int, m.groups())) < 1:
+        raise argparse.ArgumentTypeError('write a positive size as WIDTHxHEIGHT, for example 1280x720')
     return int(m.group(1)), int(m.group(2))
 
 
@@ -124,6 +124,8 @@ def main():
                     help='frame width the floor was measured at (default 1280); the floor scales with the target width')
     ap.add_argument('--json', metavar='FILE', help='also write the results as JSON ("-" for standard output)')
     a = ap.parse_args()
+    if a.floor_width <= 0 or not math.isfinite(a.floor) or a.floor <= 0:
+        ap.error('--floor and --floor-width must be positive and finite')
 
     rows = []
     for it in a.items:
@@ -140,7 +142,7 @@ def main():
                 try:
                     pts = [float(v) for v in r[1:5]]
                 except ValueError:
-                    if first:
+                    if first and [v.strip().lower() for v in r[1:5]] == ['x1', 'y1', 'x2', 'y2']:
                         first = False
                         continue  # header line
                     ap.error(f'{a.csv}: cannot read the numbers in {r}')
@@ -164,8 +166,10 @@ def main():
             w, h = image_size(file)
         else:
             ap.error('an item without a file needs --size WxH')
+        if w < 1 or h < 1 or (x1, y1) == (x2, y2):
+            ap.error('use a nonempty image and two distinct points')
         for x, y in ((x1, y1), (x2, y2)):
-            if not (0 <= x <= w and 0 <= y <= h):
+            if not (0 <= x < w and 0 <= y < h):
                 print(f'error: point {x:g},{y:g} is outside the {w}x{h} still'
                       f'{" " + file if file else ""}', file=sys.stderr)
                 return 2
@@ -197,7 +201,7 @@ def main():
             line += f"; the line between the points tilts {r['line_tilt_deg']:g} deg (head tilted, or points misread)"
         if r['note']:
             line += f"; {r['note']}"
-        print(line)
+        print(line, file=sys.stderr if a.json == '-' else sys.stdout)
     if a.json:
         text = json.dumps(results, indent=1)
         if a.json == '-':
@@ -209,4 +213,8 @@ def main():
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, csv.Error, struct.error) as exc:
+        print(f'error: {exc}', file=sys.stderr)
+        sys.exit(2)

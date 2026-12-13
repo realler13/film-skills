@@ -1,9 +1,9 @@
 """sync: place each take on the song, word by word.
 
-  python -m claudia_kit sync align BOOK.json [IDS] [--take N] [--face-model face_landmarker.task] [--by sound|lips]
-  python -m claudia_kit sync check BOOK.json [IDS] [--take N]      # per phrase: cost, rate, offsets, and what to look at
-  python -m claudia_kit sync mouth BOOK.json [IDS] [--take N] --face-model face_landmarker.task
-  python -m claudia_kit sync lips  BOOK.json [IDS] [--take N] [--face-model ...]   # lips shut on every b, m and p?
+  python3 -m claudia_kit sync align BOOK.json [IDS] [--take N] [--face-model face_landmarker.task] [--by sound|lips]
+  python3 -m claudia_kit sync check BOOK.json [IDS] [--take N]      # per phrase: cost, rate, offsets, and what to look at
+  python3 -m claudia_kit sync mouth BOOK.json [IDS] [--take N] --face-model face_landmarker.task
+  python3 -m claudia_kit sync lips  BOOK.json [IDS] [--take N] [--face-model ...]   # lips shut on every b, m and p?
 
 Sync is a path, not an offset: takes come back from 0.6 s early to 0.4 s late, each phrase with its own offset (the
 model moves the silences), often 10-16% slower than the stem.

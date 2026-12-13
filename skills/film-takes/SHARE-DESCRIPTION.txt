@@ -1,1 +1,1 @@
-Review generated video takes by measurement: strict verdicts, usable seconds, regeneration lists, lip-sync checks. Use for "review the takes", "which take is best".
+Match downloads to shots, review usable seconds, check the cut, plan repairs and measure lip sync against the vocal stem.

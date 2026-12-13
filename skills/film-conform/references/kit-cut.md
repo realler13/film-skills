@@ -1,23 +1,19 @@
 # The adapted kit's `cut` stage
 
-The plates-and-shots pipeline in this skill suits a film whose shots are fixed ranges filled by trimmed takes.
-A lip-synced music video made the claudia.gallery way is cut differently: every take is laid on the song along
-its own **sync map**, and each film frame is the take's frame at the mapped time. The kit's `cut` stage does
-that. It lives in the **film-seedance** skill (`scripts/kit/`, adapted from the Claudia kit, MIT,
-claudia.gallery), which also owns the shot book it reads; the sync maps come from the measurements in
-**film-takes**.
-
-The commands below are described from the kit's own help text and source and from a demo run recorded in the
-research for these skills; they were not run again on a film while writing this file.
+The kit maps each film frame into a take on the song clock. For a few mapped shots in a plate cut,
+render just their `--from` and `--to` intervals, inspect them with sound and conform the clips as takes.
+For the shot book use film-seedance section 3 and its `references/kit.md`. For maps use film-takes section 6.
+The implementation is in film-seedance `scripts/kit/claudia_kit/cut.py` (Claudia kit, MIT, claudia.gallery).
 
 ## Running it
 
-From the kit folder (or with it on `PYTHONPATH`): `python3 -m claudia_kit cut <command> ...`. It needs Python
-3.10 or newer, numpy, ffmpeg and ffprobe; rendering also needs Pillow. Where the system Python has no numpy:
+Use Python 3 with NumPy, Pillow, FFmpeg and FFprobe. Run from the film root. Set `book` to the book file.
 
-```
-cd <film-seedance>/scripts/kit
-uv run --no-project --python 3.13 --with numpy --with pillow python -m claudia_kit cut --help
+```bash
+export PYTHONPATH="$SKILLS/film-seedance/scripts/kit"
+python3 -m claudia_kit cut --help
+python3 -m claudia_kit cut edl "$book"
+python3 -m claudia_kit cut audit "$book"
 ```
 
 | Command | Options | Does |
@@ -27,7 +23,7 @@ uv run --no-project --python 3.13 --with numpy --with pillow python -m claudia_k
 | `cut sections BOOK DIR [N ...]` | `--draft`, `--grain` | The film in parts, picture only (`s01.mp4` ...), so a new take re-renders one part |
 | `cut join BOOK DIR OUT.mp4` | | The parts joined without re-encoding the picture, with the song (AAC 320k) |
 | `cut sheets BOOK FILM.mp4 OUTDIR` | `--film-start S` | One review sheet per shot: eight frames as shown, 4 by 2 |
-| `cut flash FILM.mp4` | | The photosensitivity check; prints JSON; exit code 1 on a failure. Needs no book |
+| `cut flash FILM.mp4` | | A flash screen (see limits below), prints JSON; exit code 1 on a failure. Needs no book |
 | `cut audit BOOK` | | Faults in the cut list (below) |
 
 Times are **seconds of song time**, not frames: the kit's clock is the song. The frame rate is the book's
@@ -53,9 +49,8 @@ is 9:16).
   the pop is wanted.
 - **A take of another shape fills the frame and is cropped, never stretched** (a 480p model returned 736x400);
   a `crop` in the book decides instead.
-- **The song goes over with one plain gain toward -14 LUFS**, measured with ffmpeg's `ebur128`, the peak kept
-  under -1 dBFS, nothing else. If the result sits below -16 LUFS the renderer says the song's peak stopped the
-  gain: master the song louder before the cut, or keep it if it sounds right.
+- The kit applies gain toward -14 LUFS with a -1 dBFS sample peak limit. It reports a result below
+  -16 LUFS. Use [Sound](export.md#sound) for the decision on a peak-limited master.
 - It writes a frame cache (`build/framecache/`, each take decoded once at film size) and `build/loudness.json`.
   Both are scratch: keep the book's `build/` folder on disk.
 
@@ -68,35 +63,21 @@ is 9:16).
 - black before the first shot or after the last;
 - gaps and overlaps between shots.
 
-A plates cut can have the same faults under other names: frames held at a shot's end, a take reused, a hard
-retime (`conform_take.py --dry-run` prints each segment's speed), the wrong shape, a gap (`check_plate.py`).
-Run the audit before any kit render that someone will watch.
+Run the audit before each review render. For a plate cut check durations and speeds with the
+film-conform section 3 commands and inspect holds in motion.
 
 ## `cut flash`
 
-After WCAG 2.3.1's general flash threshold. The film is read at 96x54 and 24 fps in linear relative luminance;
-a flash is a pair of opposing changes of at least 10% of the range, with the darker state under 0.8, over at
-least a quarter of the frame; any one-second window with more than three fails. It prints the failing times.
-Shipping a film that fails is the director's decision, taken knowing the time and the count. It reads any film
-file, so it works on a cut from `render_cut.py` too.
+The kit samples any film at 96×54 and 24 fps. It looks for pairs of opposing linear luminance
+changes of at least 10%, with the darker state below 0.8, over at least a quarter of the image.
+More than three in a one-second window fails this screen. It is a heuristic and cannot establish
+compliance. Report times and counts to the director and review the actual sequence.
 
-## When to use which cut
+## Output safety
 
-| Situation | Use |
-|---|---|
-| shots are fixed ranges; takes are trimmed, cropped and sometimes retimed | `conform_take.py` and `render_cut.py` |
-| archive, interview and photograph material with exact in and out points | `conform_take.py` and `render_cut.py` |
-| most shots are sung or spoken takes placed by a measured map with bends | the kit's `cut` |
-| a plates film with a few mapped shots | render those shots to clips with the kit (`cut render --from --to`, picture checked by eye), then conform the clips as takes |
+The kit render, sections and join paths use `ffmpeg -y`. Give them new names and a fresh directory,
+including for section files. Freeze the book and record the inputs with the cut under film-conform
+section 6. An in-place encode can overwrite all names of a hard-linked file.
 
-Whichever cut is used, section 6 of the skill applies to its outputs: a new name per render, nothing written
-into an existing media file, and a record of what the film was made from. The kit's `cut render`, `cut sections` and `cut join` run
-`ffmpeg -y` straight onto the path they are given and keep no cut record. Given an existing name they write
-into it, which on a hard-linked file rewrites every name (`references/safe-writes.md`). So: a new name each
-time, never the name of a film someone has watched, and a checkpoint of `book.json` noted beside the film.
-
-## A defect fixed in the adapted copy
-
-The original kit's `cut sheets` passed `-vsync 0` to ffmpeg, an option removed from recent builds; under ffmpeg
-n9.1 it stopped with "Unrecognized option 'vsync'". The adapted copy in **film-seedance** uses
-`-fps_mode passthrough`.
+The original sheet command failed on FFmpeg n9.1 in November 2026. The adapted version uses
+`-fps_mode passthrough` for numbered frames.

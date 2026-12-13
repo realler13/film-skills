@@ -3,10 +3,10 @@
 
 The skills are written so that nothing is redone and no tokens are spent reinventing a solved problem. The sweep
 makes every film use them. It runs when the written material is being finalised (treatment, scenario, shot list,
-any written plan), before any generation or build, and again whenever the treatment or the shot list changes
+any written plan), before picture generation or production builds, and again whenever the treatment or the shot list changes
 materially. Gate G4 fails without a current map (check_gates.py calls check_map below).
 
-  check_skills.py                       1. the skills: every film- skill named in film-director's routing (and
+  check_skills.py                       1. the skills: every film- skill named in the film-director skill and its pipeline (and
                                            film-director itself) is installed, its copy matches its source, and
                                            every scripts/ path its SKILL.md names exists
   check_skills.py --map FILM            2. and 3. the map: 06-production/skills-map.json covers every shot and
@@ -18,7 +18,7 @@ materially. Gate G4 fails without a current map (check_gates.py calls check_map 
 
 Options:
   --skills-dir DIR   where the skills are installed (default: the folder this skill sits in, which is
-                     ~/.claude/skills/ for an installed copy)
+                     the directory containing the installed skills for an installed copy)
   --source DIR       the film-skills source's skills/ folder, to compare against (default: the "Source:" line
                      install.sh writes into each copy's .film-skills marker; no comparison when there is none)
   --json             print the result as JSON
@@ -48,7 +48,7 @@ Exit 0 when everything checked passes, 1 on any problem, 2 on a usage error. Sta
 Examples:
   check_skills.py
   check_skills.py --map . --record
-  check_skills.py --map ~/films/new-film --json
+  check_skills.py --map new-film --json
 """
 import argparse
 import datetime
@@ -60,6 +60,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.dont_write_bytecode = True   # read-only runs leave no __pycache__ in the skill folder
 sys.path.insert(0, str(HERE))
 
 MARK = ".film-skills"
@@ -92,11 +93,12 @@ def routed_skills(skills_dir):
     if not director.is_file():
         return None
     text = director.read_text(encoding="utf-8")
-    start = text.find("## 7. Routing")
-    part = text[start:] if start >= 0 else text
-    end = part.find("\n## ", 5)
-    part = part[:end] if end > 0 else part
-    names = set(re.findall(r"`(film-[a-z]+)`", part)) | {"film-director", "film-project"}
+    # The stage table moved out of the main file. A missing heading once silently
+    # reduced this sweep to just the director and project skills.
+    pipeline = director.parent / "references" / "pipeline.md"
+    if pipeline.is_file():
+        text += "\n" + pipeline.read_text(encoding="utf-8")
+    names = set(re.findall(r"\bfilm-[a-z]+(?=[`/])", text)) | {"film-director", "film-project"}
     return sorted(names)
 
 
@@ -127,6 +129,8 @@ def check_skills(skills_dir=None, source=None):
     if names is None:
         return [f"film-director is not installed in {skills_dir}"], {}
     probs, status = [], {}
+    if len(names) <= 2:
+        probs.append("film-director: no stage skills found in the pipeline or SKILL.md")
     for n in names:
         d = skills_dir / n
         st = {"installed": d.is_dir()}
@@ -204,6 +208,15 @@ def input_files(root):
     return found
 
 
+def shot_rows(data):
+    """The shot rows of a shots or shot-inputs file: a list, {"shots": [...]} or {"shots": {id: {...}}} (as
+    film-director's check_provenance.py reads them)."""
+    shots = data.get("shots", []) if isinstance(data, dict) else data
+    if isinstance(shots, dict):
+        shots = [dict(r, id=r.get("id", k)) for k, r in shots.items() if isinstance(r, dict)]
+    return [r for r in shots if isinstance(r, dict)] if isinstance(shots, list) else []
+
+
 def shot_ids(root):
     root = Path(root)
     ids = []
@@ -218,11 +231,15 @@ def shot_ids(root):
         for key, default in (("shotInputs", "06-production/shot-inputs.json"), ("shots", "06-production/shots.json")):
             p = root / rel_path(root, key, default)
             if p.is_file():
-                data = json.loads(p.read_text(encoding="utf-8"))
-                rows = data.get("shots", []) if isinstance(data, dict) else data
-                ids = [r.get("id") for r in rows if isinstance(r, dict) and r.get("id")]
-                if ids:
-                    break
+                try:
+                    data = json.loads(p.read_text(encoding="utf-8"))
+                except ValueError:
+                    continue   # check_gates.py reports the broken file
+                if isinstance(data, dict) and data.get("_template"):
+                    continue   # still the template
+                rows = shot_rows(data)
+                ids += [str(r.get("id")) for r in rows if r.get("id") and not r.get("_template")
+                        and str(r.get("id")) not in ids]   # a documentary has both files: every shot counts
     return ids
 
 
@@ -247,8 +264,8 @@ def check_map(root, skills_dir=None, stale_ok=False):
     covered, stages = set(), set()
     for i, it in enumerate(items):
         name = it.get("id") or f"item {i}"
-        covered.add(it.get("id"))
-        covered.update(it.get("shots") or [])
+        covered.add(str(it.get("id")))
+        covered.update(str(x) for x in (it.get("shots") or []) if not isinstance(it.get("shots"), str))
         if it.get("stage"):
             stages.add(it["stage"])
         if it.get("gap"):
@@ -273,7 +290,7 @@ def check_map(root, skills_dir=None, stale_ok=False):
                 probs.append(f"{name}: {skill}/{u} does not exist")
         if not it.get("agent"):
             probs.append(f"{name}: no agent (who loads {skill})")
-    missing = [s for s in shot_ids(root) if s not in covered]
+    missing = [str(s) for s in shot_ids(root) if str(s) not in covered]
     if missing:
         probs.append(f"{len(missing)} shot(s) in no item: {', '.join(missing[:12])}")
     for st in data.get("stages") or DEFAULT_STAGES:

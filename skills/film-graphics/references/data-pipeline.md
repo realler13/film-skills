@@ -35,15 +35,10 @@ changes nothing and exits 1 if the file is stale.
 A *pick* is a tracked box with words: a label chip, an optional status line, a tag on a leader, live readouts (the
 colour inside the box, its centre), counts, measured values, timers, and wording that changes over time.
 
-```
-the trackers' verified report (tracked.json)          tracks/ID.json  (track.py only)
-            |                                                |
-   build-picks.py  (one add(...) line per pick; a LITE set)  |
-            |                                                |
-        picks.json  (generated)  -->  check.mjs  -->  PickLayer.tsx
-```
+The project generator turns the verified track report and one authored row per pick into
+`picks.json`. The independent checker (§5) compares the result with the tracker's files.
+Only then does the layer read the list. Run generation and checking in one command.
 
-- One command rebuilds and checks: `python3 build-picks.py tracked.json picks.json && node check.mjs`.
 - The layer loads every file in `tracks/`, so a new track needs no registration.
 - The lighter cut is the same list filtered by `"lite": true` (30 of 83 entries).
 - The shapes are `../templates/picks.schema.json` and `../templates/track.schema.json`; the generic checker is
@@ -68,7 +63,7 @@ anything was changed (`film-workflows` has the pattern).
 ## 5. The checker
 
 ```bash
-node scripts/check_tracks.mjs PICKS.json --tracks=DIR --shots=SHOTS.json --size=1280x720 --safe=64,75,1216,636 --frames=frames
+bash "$GRAPHICS/scripts/graphics.sh" check-tracks PICKS.json --tracks=DIR --shots=SHOTS.json --size=1280x720 --safe=64,75,1216,636 --frames=frames
 ```
 
 Errors (exit 1): a row with no track; a range outside its track; a mark across a shot boundary; a track with the

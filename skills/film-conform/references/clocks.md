@@ -1,91 +1,49 @@
-# Clocks: one convention, written everywhere
-
-Every timing fault in the two worked-example films came from two tools meaning different things by "frame 208".
-The cure is boring: one convention, stated in every data file, and a named clock for every number.
+# Clocks
 
 ## The convention
 
-> Frames are zero-based at N fps. Out points are exclusive. Seconds become frames with `ceil`.
+Write the clock, fps and origin in `_about` or `note`. Frames start at zero. The end of `[208,5757)`
+is exclusive. Length is `out - in` and the next interval starts at the previous out. A film of 5847
+frames ends on frame 5846. Two tools once meant different things by “frame 208”.
 
-- **Zero-based**: the first frame is 0. A film of 5,847 frames runs 0 to 5846.
-- **Exclusive outs**: a range `[208, 5757)` contains 208 and not 5757. Its length is `out - in`, and the next
-  range starts at the previous out. Lengths add up with no off-by-one.
-- **The frame rate is part of the convention.** A frame number without a rate is not a time. Put `fps` at the
-  top of each data file (film 2's edit file opens with `"fps": 24, "outFramesExclusive": true`).
-- Write the sentence into the `_about` or `note` field of every data file, and into the project's `CLAUDE.md`.
-
-## The clocks
-
-| Clock | Zero is | Convert |
+| Clock | Zero | Conversion |
 |---|---|---|
-| Film frame | the first frame of the delivered film | the reference clock |
-| Sound frame (song frame) | the first frame of the song or programme sound | film frame minus `soundStartFrame` |
-| Shot-local frame | the shot's first frame | film frame minus the shot's film start |
-| Source frame | the take's first frame, at the take's own rate | set per segment by `inFrame` |
+| Film | First frame delivered | Reference for plates' starts, captions, tracks on the cut and base frames |
+| Sound | First frame of the recording | Film frame minus `soundStartFrame` |
+| Shot | First frame of the shot | Film frame minus the shot's film start |
+| Take | First source frame at its own rate | Use each segment's source in and speed |
 
-Worked example, film 1 (30 fps): the film is 5,847 frames. An opener plays over film `[0, 208)`; the song
-picture is film `[57, 5757)` of which `[208, 5757)` is visible; a closing clip is `[5757, 5847)`. Shot starts
-are on the song clock, so song frame = film frame - 57, and that 57 lives in one small data file. Shot 01's
-plate therefore begins with 151 frames nobody sees. A shot-local frame = film frame - 57 - the shot's
-`startFrame`.
-
-Worked example, film 2 (24 fps): the picture starts with the song, so film frame = song frame and the data
-says so by having no offset at all.
-
-Rules:
-
-- Say which clock every field is on. `startFrame` in a shots file is on the sound clock or the film clock:
-  write which in `_about`. Graphics data, captions and base frames are on the film clock.
-- Keep the offset between clocks in exactly one place. In film 1 the numbers 5700, 90, 186.5 s, 104 frames and
-  a fade colour were repeated across seven files, and a change meant seven edits.
-- In a renderer with nested timelines (Remotion sequences), "the current frame" changes meaning with where a
-  component is mounted: film frame at the root, sound frame inside the song's sequence, shot-local inside a
-  shot's. Give each layer the film frame of its parent's frame 0 as a parameter (**film-graphics**).
+Film 1 started its song on film frame 57 at 30 fps, under an opener ending at frame 208. The first
+151 song frames were hidden. The song picture ended at 5757 and a closing clip ran to 5847.
+For that old song-relative shot table, subtract both 57 and the shot's song start for a local frame.
+The supplied plate scripts expect **film** starts and a full-length soundtrack. Convert once.
+Film 2 had no offset. Keep offsets in one file. An ending once needed seven matching edits.
+For nested compositions use film-graphics section 4.
 
 ## Seconds to frames
 
-- A thing that starts at `s` seconds first shows on frame `ceil(fps * s)`, plus the clock's offset. With
-  `ceil`, nothing appears before its sound. Film 1: a caption starting at `s` first shows on film frame
-  `ceil(30 * s) + 57`.
-- Film 2's picture-cut script used round-to-nearest (`int(s * fps + 0.5)`) for its fade and its lyric track.
-  It was consistent inside that script. The fault to avoid is two tools with two rules.
-- Frames to seconds for ffmpeg options: divide exactly and print enough digits (`a / fps` with nine decimals),
-  or better, address frames by number (`trim=start_frame=`, `select=eq(n\,F)`), which is what the scripts here do.
-- Word and line times come from the vocal, in seconds (**film-takes**, **film-text**). Convert once, in the
-  generator, and store frames.
+- Rough edit boundaries use `floor(seconds × fps + 0.5)` in both the checker and the labeller.
+  Convert shared boundaries once, then subtract. Individually rounded lengths can drift.
+- For words and caption stamps use film-text, “The word clock” and its clocks reference.
+  For take placement use [the takes file](lipsync-timeline.md#3-the-takes-file).
+- Source frame numbers in selects are exact. When FFmpeg needs seconds, divide by the source rate
+  with sufficient precision (for example nine decimals). Prefer `trim=start_frame=...` for exact trims.
+- At 1×, 24 fps to 30 fps gives five output frames for every four inputs. Expect one repeat in five,
+  with phase set by the resampler. Match tracking to actual repeats before flagging a freeze.
+- Keep a fractional rate as a ratio such as `30000/1001` where supported by the plate scripts.
+  Use whole film rates for the supplied editor and lip timeline examples. Never truncate a rate to fit.
 
-## Source frames and frame rates
+## Packet timestamps
 
-- In and out points in the selects file are **source frames at the take's own rate**. Film 2's conform refused
-  any take that was not 24 fps, because its edit was written in 24 fps source frames. `conform_take.py`
-  accepts another rate and works out the speed from seconds.
-- Film 1 wrote in-points in seconds (`inSec`) with a `speed`, because its takes were 24 fps and its film
-  30 fps. Both forms work. Frames are exact and easier to check against a review sheet that prints frame numbers.
-- **24 fps in a 30 fps film at speed 1**: five output frames for every four source frames, so every fifth plate
-  frame repeats the one before, counted from each internal cut. A tracker must hold still there, and a freeze
-  detector will count them.
-- A fractional film rate is written as a ratio (`30000/1001`). The scripts take ratios; the film clock is still
-  whole frames.
+Concat can round boundaries to microseconds. `render_cut.py` uses parts without B-frames so decode and
+display order agree. For fps `p/q` it stamps packet N at `N × q × 1000` in time base `1/(p × 1000)`.
+At 30 fps that is a step of 1000 at 1/30000. Film 1 used the equivalent step of 3000 at 1/90000.
 
-## Timestamps in the file
+```bash
+ffprobe -v error -select_streams v:0 -show_entries packet=pts -of csv=p=0 "$new"
+ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=time_base,nb_read_frames "$new"
+```
 
-Frame N of a delivered film should sit at exactly N/fps.
-
-- The concat demuxer rounds each part's boundary to microseconds. Film 1's join re-stamped every packet after
-  joining (`-bsf:v setts=pts=N*3000:dts=N*3000:duration=3000:time_base=1/90000` at 30 fps); that needs
-  parts encoded with no B-frames, so decode order is display order. `render_cut.py` does the same with the
-  time base `1/(fps * 1000)`.
-- Check it: list packet timestamps with `ffprobe -select_streams v:0 -show_entries packet=pts -of csv=p=0 FILM`
-  and compare with `0, step, 2*step, ...`. Both films' checks do exactly this.
-- Decode with `-fps_mode passthrough` wherever frames are counted. The older `-vsync 0` was removed from
-  recent ffmpeg builds (the Claudia kit's sheet command failed on it under ffmpeg n9.1 until changed).
-- Count decoded frames, not the container's header: `ffprobe -count_frames -show_entries stream=nb_read_frames`.
-
-## Traps seen
-
-- A shot table whose titles and prompts were the plan while the picture had moved on: frames were right, the
-  words describing them were not (`references/data-files.md`).
-- A shot map snapshot with no generator: moving a start moved the plates and not the graphics.
-- An opener painted above the song for film `[57, 208)`: anything placed on the song clock before 151 was
-  hidden. Know which ranges of a clock are visible.
-- A fade that wraps only the plates: layers mounted outside it did not fade.
+Compare every presentation time to N/fps in presentation order. Count decoded frames because header
+counts can disagree. Use `-fps_mode passthrough` when extracting numbered frames. The old `-vsync 0`
+command failed on the November 2026 FFmpeg n9.1 setup.

@@ -2,8 +2,8 @@
 // (Adapted from film 1's FilmSpan and ShotSpan.)
 import React from 'react';
 import {Sequence} from 'remotion';
-// EDIT: the shot data, one row per shot with an id and a film range. Here it is the shot file of the
-// film-director skill, 06-production/shots.json in film-project's layout (startFrame and endFrame, zero-based,
+// EDIT: the shot data, one row per shot with an id and a film range. Here it is the shot file,
+// 06-production/shots.json (film-project templates/shots.json.tmpl) (startFrame and endFrame, zero-based,
 // endFrame exclusive, on the film clock). If your edit lives in another file, GENERATE a shot map from it into
 // src/vfx/data/shot-map.json and import that: never keep a hand-typed copy (film 1 did, and moving a shot in the
 // edit then moved the picture but not the graphics).

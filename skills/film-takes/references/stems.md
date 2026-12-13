@@ -5,45 +5,37 @@ Sync is measured against the voice, not the mix. Everything in `line-table.md` a
 
 ## 1. Where a stem comes from, best first
 
-1. **The source's own stem export.** A music service's own lead-vocal stem lines up with
-   the song to the sample (Claudia films, with Suno). A film shoot's lavalier track is the
-   same idea.
+1. **The source's own stem export** or a shoot's lavalier track. Check alignment against
+   the picked master. A stem that appears aligned can still start on a different clock.
+   Suno allows word edits on the picked take without regenerating the song (checked 12 Dec 2026).
+   Compare edits in the embed, download only the approved pick, then remeasure changed audio.
 2. **A separation with Demucs**, when there is no export.
-3. A hosted separator when the machine cannot run Demucs (for example a connected
-   provider's stem-separation tool; not tested for this skill). Check its level the same way.
+3. If local separation is impractical, discuss a hosted separator with the director before
+   uploading any recording. This route was untested here in November 2026.
 
 The stem must be the same take of the song or speech that plays in the film. A new master
 means a new stem and a new table.
 
-## 2. The Demucs command that works
+## 2. Separate and check both files
+
+Run from the film root with Demucs, soundfile, torch and torchaudio installed for `python3`.
+The wrapper checks the versions, runs `python3 -m demucs -n htdemucs --two-stems=vocals`
+and measures both `vocals.wav` and `no_vocals.wav`. Use a fresh output folder.
+Replace the sample input with `song.file` from `project.json`.
 
 ```bash
-scripts/separate_stems.sh IN.wav OUTDIR          # then OUTDIR/htdemucs/<name>/vocals.wav, no_vocals.wav
-# in the project layout: IN in 01-song/media/, OUTDIR a new 01-song/out/stems/demucs-YYYYMMDD
+bash scripts/separate_stems.sh 01-song/media/master.wav 01-song/out/stems/demucs-YYYYMMDD
 ```
-
-which runs
-
-```bash
-uv run --no-project --python 3.12 --with demucs --with soundfile \
-  --with "torch==2.5.1" --with "torchaudio==2.5.1" \
-  python -m demucs -n htdemucs --two-stems=vocals -o OUTDIR IN.wav
-```
-
-and then `stem_level.py` on both stems.
 
 - **The torch pin.** On an ARM (aarch64) Linux workstation, Demucs with torch 2.8 wrote
   all-zero stems: the model output was NaN, the job exited 0, the files had the right
   length, and the only sign was one warning, "invalid value encountered in cast". Pinning
   torch and torchaudio to 2.5.1 fixed it (found November 2026 on film 2's soundtrack; re-check
-  on newer versions and other machines). `TORCH_PIN=` (empty) lets uv choose.
-- Recorded speed: four stems of a 5-minute song in about 64 s on 8 CPU threads, 2.7 GB
-  peak (Claudia films). Re-run while writing this skill: a 22 s excerpt, two stems, 19 s
-  wall on a 10-core ARM machine with everything cached.
-- Heavy jobs run under a memory cap (`MEM_MAX=12G scripts/separate_stems.sh ...` uses
+  on newer versions and other machines). `TORCH_PIN=` (empty) accepts the installed pair.
+  `USE_UV=1` selects the original isolated Python 3.12 run.
+- Heavy jobs run under a memory cap (`MEM_MAX=12G bash scripts/separate_stems.sh ...` uses
   `systemd-run --user --scope -p MemoryMax=...` where it exists). film-workflows explains
   why: an uncapped job once took a whole session down.
-- Scratch goes on disk, not in a RAM-backed `/tmp`.
 
 ## 3. Always measure a stem's level
 
@@ -84,8 +76,10 @@ python3 scripts/stem_level.py vocals.wav --phrases phrases.json --fps 24
 - A clean voice from an interview recorded over music or room noise, for transcription and
   for lip work.
 - The music alone, to re-mix under narration.
-- For speech transcripts, speaker labels and searchable text, use the installed
-  `transcript` skill; this skill only needs word times to place pictures.
+- For speech over music slide the proposed line duration in 10 ms steps. Find a rest where
+  the loudest 100 ms stays below the chosen limit (film 3 used -36 dB). Use EQ appropriate
+  to the source, such as a television speaker. Route paid voice work through `film-director`,
+  section 4. A synthetic announcer must not imitate a real person.
 
-A separated voice is still that person's recording: the rules for real people in SKILL.md
-apply to what is made from it.
+A separated voice is still that person's recording: follow `film-director`,
+section 6.

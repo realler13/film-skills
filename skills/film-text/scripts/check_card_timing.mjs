@@ -14,7 +14,7 @@ const HELP = `check_card_timing.mjs CARDS.json WORDS.json --fps N [--offset FRAM
   --fps N            the film's frame rate
   --offset FRAMES    film frame of second 0 of the word table (default 0)
   --threshold F      tolerance in frames (default 2, film 1's at 30 fps; about 67 ms)
-  --strict           exit 1 when a word is late or early (default: it only reports)
+  --strict           exit 1 for late, early or unknown words. Dropped words are reported only.
 
 It never writes. For every word on the cards it finds its measurement (by position when the text still agrees,
 otherwise the same text nearest in time) and prints:

@@ -8,7 +8,7 @@
 //
 //   node stills.mjs <out-dir> <frame | first-last> [more...] --entry=<file> [options]
 //
-//   node stills.mjs 11-cut/motion/out/titles 432 440 5714-5725 --entry=src/vfx/dev/titles.entry.tsx
+//   node stills.mjs 11-cut/motion/out/titles 432 440 5714-5725 --entry=src/vfx/dev/layer.entry.tsx --id=Dev
 //   node stills.mjs 11-cut/motion/out/film 660 --entry=src/index.ts --id=FilmVfx --props='{"picture":false}' --scale=0.6666666666666666
 //   node stills.mjs 11-cut/motion/out/passes 1453 1950 --entry=src/index.ts --id=FilmVfx --passes=over,light
 //
@@ -23,7 +23,7 @@
 //   --props=JSON          input props (default {})
 //   --passes=A,B          render once per name with {"pass": name} added to the props, into <out-dir>/<name>/
 //   --digits=N            zero-padding of the frame number in file names (default 5: f00432.png)
-//   --browser=PATH        a Chromium to use; default /usr/bin/chromium when it exists, else Remotion's own
+//   --browser=PATH        a Chromium to use; default CHROMIUM_PATH, else Remotion resolves it
 //   --chromium-flags=JSON flags for Chromium (default {"disable-partial-raster":true}: without it a frame can keep
 //                         a few antialiased edge pixels from an earlier partial paint and differ between two runs;
 //                         measured on film 2). Pass {} to send none.
@@ -113,8 +113,7 @@ const started = Date.now();
 const serveUrl = await bundle({entryPoint, rootDir: ROOT, symlinkPublicDir: true, enableCaching: flags.cache !== 'false'});
 console.log(`bundled ${path.relative(ROOT, entryPoint)} in ${((Date.now() - started) / 1000).toFixed(1)} s`);
 
-const systemChromium = '/usr/bin/chromium';
-const browserExecutable = flags.browser || (fs.existsSync(systemChromium) ? systemChromium : null);
+const browserExecutable = flags.browser || process.env.CHROMIUM_PATH || null;
 const chromiumOptions = Object.keys(chromiumFlags).length ? {flags: chromiumFlags} : {};
 if (flags.gl && flags.gl !== 'default') chromiumOptions.gl = flags.gl;
 let browser;

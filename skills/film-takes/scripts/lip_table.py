@@ -3,7 +3,7 @@
 review page shows.
 
   python3 lip_table.py fit pins.json --out lipfit.json
-  python3 lip_table.py check 12-notes/lip-table-v04.json --cut 11-cut/cut-v04.json --require-pass
+  python3 lip_table.py check 12-notes/lip-table-v04.json --cut 11-cut/edit-decisions.json --require-pass
 
 fit (film 6's method, numbers only): for each sung segment, pins are syllable events of the line at their
 master times (vowel nuclei, and the seals of m, b and p), and events are the same events measured on the
@@ -23,7 +23,8 @@ sung and the stem's waveform), and the residual was kept beside it for reference
 check: the table (templates/lip-table.json.tmpl) has one row per sung segment of the cut, with segment,
 take, speed, residualMs, verdict (pass, marginal, fail, not judged) and strip (a path relative to the
 table, unless --no-files). It fails a speed outside the band, a missing field, a strip not on disk, and
-with --cut a sung segment (one that has "sync" or "sung": true) with no row. --require-pass also fails
+with --cut a sung segment (one that has "sync" or "sung": true; mark lip-synced segments of
+edit-decisions.json with "sung": true) with no row. --require-pass also fails
 any verdict other than pass or marginal.
 
 Exit 0 ok, 1 a problem, 2 bad input. Standard library only. fit writes only --out (through a .part file).
@@ -109,10 +110,14 @@ def cmd_check(a):
     if a.cut:
         C = json.loads(Path(a.cut).read_text(encoding='utf-8'))
         segs = C if isinstance(C, list) else (C.get('segments') or C.get('segs') or [])
+        if not segs:
+            probs.append(f'{a.cut}: no segments found, so no sung segment could be checked')
         for i, s in enumerate(segs):
-            if 'sync' in s or s.get('sung') is True:
-                if str(s.get('id', i)) not in seen:
-                    probs.append(f'segment {s.get("id", i)}: sung in the cut, no row in the lip table')
+            src = s['source'] if isinstance(s.get('source'), dict) else {}
+            if any('sync' in obj or obj.get('sung') is True for obj in (s, src)):
+                sid = str(s.get('id', s.get('n', i)))
+                if sid not in seen:
+                    probs.append(f"segment {sid}: sung in the cut, no row in the lip table")
     print(f'{len(rows)} row(s): ' + ', '.join(f'{k}: {n}' for k, n in sorted(counts.items(), key=str)))
     for x in probs:
         print('PROBLEM ' + x)

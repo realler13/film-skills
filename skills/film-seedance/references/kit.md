@@ -1,27 +1,23 @@
 # The kit route: every command
 
-Contents: [Run it](#run-it) · [The project folder](#the-project-folder) · [The order of work](#the-order-of-work) ·
-[shotbook](#shotbook) · [run](#run-paid-takes) · [songmap](#songmap) · [sync](#sync) · [cut](#cut) ·
-[frames and lyric](#frames-and-lyric) · [book.json](#bookjson) · [Pronouns and delivery](#pronouns-and-delivery) ·
-[The ffmpeg fix and the Python fix](#the-ffmpeg-fix-and-the-python-fix) · [The free demo](#the-free-demo) ·
-[Limits](#limits)
-
-`scripts/kit/` is an adapted copy of the Claudia kit (adapted from the Claudia kit, MIT, claudia.gallery; the licence
-is `scripts/kit/LICENSE`). `scripts/kit/ADAPTED.md` lists every change. The package is still called `claudia_kit`, so
-the upstream documentation (`scripts/kit/README-UPSTREAM.md`) applies to everything not listed there.
+The adapted Claudia kit 0.2.0 is in `scripts/kit/` under MIT (`scripts/kit/LICENSE`).
+Read `scripts/kit/ADAPTED.md` for changes. The edited `scripts/kit/README-UPSTREAM.md`
+preserves older examples. Treat the kit's October and November 2026 settings as historical.
+See `routes-and-costs.md` for checked provider facts and the differences between routes.
 
 ## Run it
 
-Python 3.10 or newer, numpy, and `ffmpeg` and `ffprobe` on `PATH`. From `scripts/kit/` (or with it on `PYTHONPATH`):
+Use Python 3.10 or newer with NumPy, ffmpeg and ffprobe (Python 3.13 until a paid upload has confirmed the
+fixed `.wav` upload label; 3.14 labelled WAV uploads differently). From the film root set `S` as in
+`film-seedance` section 3. Every stage takes `--help`. In the tables below prefix each
+command with `python3 -m claudia_kit`. `BOOK` stands for the book path, `IDS` for shot ids.
 
-```sh
-uv run --no-project --python 3.13 --with numpy --with pillow python -m claudia_kit <stage> ...
+```bash
+export PYTHONPATH="$S/kit"
+export PYTHONDONTWRITEBYTECODE=1
+BOOK=09-takes/seedance/book.json
+python3 -m claudia_kit shotbook --help
 ```
-
-or, with numpy installed, `python3 -m claudia_kit <stage> ...`. To keep Python's bytecode folders out of the skill,
-set `PYTHONDONTWRITEBYTECODE=1` first. Every stage has `--help`. Stages: `lyric`, `songmap`,
-`frames`, `shotbook`, `run`, `sync`, `cut`. Below, `kit` stands for that command and `BOOK` for the path to
-`book.json`. `IDS` are shot ids; none means every shot.
 
 Optional packages, each imported only by the step that needs it (a missing one stops with a message):
 
@@ -29,12 +25,12 @@ Optional packages, each imported only by the step that needs it (a missing one s
 |---|---|
 | `faster-whisper` | `songmap words` (word labels for the line table) |
 | `Pillow` | `shotbook board`, `cut render`, `cut sections` |
-| `mediapipe` and the model file `face_landmarker.task` | `sync mouth`, `sync lips`, takes without sound |
+| `mediapipe`, `opencv-python` and the model file `face_landmarker.task` | `sync mouth`, `sync lips`, takes without sound |
+| `PyYAML` | a shot book written as `.yaml` |
 | `demucs` | `songmap separate` (read film-takes first: a version trap) |
 | `wordfreq` | `lyric score` |
-| `PyYAML` | a book written as `book.yaml` |
 
-Keys come from the environment only and are never printed or written: `HIGGSFIELD_API_KEY` as `id:secret`,
+For a live video job set only the relevant environment variable. Never log its value. Use `HIGGSFIELD_API_KEY` as `id:secret`,
 `REPLICATE_API_TOKEN`, `OPENROUTER_API_KEY`. Never put a key in the book, a job file or a handoff note.
 
 ## The project folder
@@ -42,8 +38,7 @@ Keys come from the environment only and are never printed or written: `HIGGSFIEL
 The book lives in the film's `09-takes/seedance/`, inside the project layout of film-project
 (`film-project/references/layout.md`). Every path in the book is relative to the book's own folder, so the song, the
 stems, the sheet and the first frames are reached with `../../` and never copied. The book's `build` and `takes` keys
-put every media file the kit writes into `out/`, which is git-ignored and is the only place media may sit; the `ledger`
-key keeps the spend record beside the book, where git sees it.
+route the generated files to git-ignored `out/`. Keep the spend record tracked beside the book.
 
 ```
 09-takes/seedance/
@@ -75,17 +70,17 @@ check_layout.py fails) or the spend record ends up git-ignored.
 
 ## The order of work
 
-```sh
-kit songmap words BOOK                 # optional, recommended
-kit songmap all BOOK                   # read the table; fix edges with line_fixes after `songmap prof`
-kit shotbook build BOOK                # jobs and windows; read each printed line
-kit shotbook lint BOOK                 # until 0 errors; read every warning
-kit shotbook show BOOK S01             # read one prompt in full
-kit shotbook board BOOK                # 09-takes/seedance/out/build/board.jpg: show it and the quote to the director
-kit run BOOK --provider higgsfield --max-usd 20 --rate <today's $/s> --dry-run
-kit run BOOK S01 --provider higgsfield --max-usd 20 --rate <today's $/s>     # after an explicit yes
-kit sync align BOOK ; kit sync check BOOK
+```bash
+python3 -m claudia_kit songmap words "$BOOK"   # optional, may fetch a model
+python3 -m claudia_kit songmap all "$BOOK"     # inspect edges, correct line_fixes, repeat
+python3 -m claudia_kit shotbook build "$BOOK"
+python3 -m claudia_kit shotbook lint "$BOOK"
+python3 -m claudia_kit shotbook show "$BOOK" S01
+python3 -m claudia_kit shotbook board "$BOOK"
 ```
+
+Resolve errors, read warnings, inspect the board and check the current quote. For hand upload
+use `web-pack.md`. After a take comes back run `sync align` and `sync check` on that shot.
 
 ## shotbook
 
@@ -96,11 +91,10 @@ kit sync align BOOK ; kit sync check BOOK
 | `shotbook lint BOOK [IDS]` | Prints `shot level message` rows and `N notes, M errors`; exit code 1 on any error |
 | `shotbook board BOOK [OUT.jpg]` | A contact sheet, four columns: first frame, window, show span, the lines, the goal. Default `board.jpg` in the book's build folder (`out/build/` with the template); an `OUT.jpg` you give is relative to the folder you run from, not to the book. Needs Pillow |
 
-What `build` computes: the window (opens `lead_in` before the first word, whole seconds, at least 4, reaching 0.9 s
-past the last word and 0.05 s past the end of the show span, unless the shot sets `duration`); the gated voice; the timeline in whole seconds (a rest under 0.9 s folds into the next line);
-punctuation (a stop where the stem does not pause becomes a comma; `"punctuation": "as written"` on a shot turns this
-off); the show span (from the last beat before the first word to where the next shot starts); the phrases (sung
-spans joined across gaps under 0.45 s, for sync).
+`build` uses the defaults in `windows.md`. A rest under 0.9 s folds into the next line.
+A stop at an uninterrupted phrase becomes a comma unless `"punctuation": "as written"`.
+The display span starts on the preceding beat and ends at the next shot by default.
+For sync, gaps under 0.45 s join phrases.
 
 What `lint` flags:
 
@@ -122,38 +116,43 @@ yourself (`windows.md`, "What goes wrong").
 
 ## run (paid takes)
 
-`run BOOK [IDS] --provider replicate|higgsfield|openrouter --max-usd N`
+The kit uses USD. Respect the hold and funding checks in `routes-and-costs.md`. For Seedance
+this route cannot confirm cashback, so use 720p. With current USD values in `cap` and `rate`,
+inspect a single named job. Higgsfield dry runs are local. OpenRouter queries its model list
+even on a dry run. Read the whole prompt with `shotbook show` because the preview truncates it.
+
+```bash
+python3 -m claudia_kit run "$BOOK" S01 --provider higgsfield --max-usd "$cap" --rate "$rate" --dry-run
+```
+
+Only after the hold, a fresh quote and the director's explicit request and approval for the
+job, model, duration and cost, replace `--dry-run` with `--approved-job S01` to submit once.
+The flag records your confirmation to the script. Keep the director's actual answer in
+`DECISIONS.md`. A cap alone previously allowed a batch.
 
 | Option | Meaning |
 |---|---|
-| `--provider` | `higgsfield` (Seedance 2.5, reference-to-video or image-to-video), `replicate` (`bytedance/seedance-2.5`, or a first-frame model), `openrouter` (first-frame models) |
+| `--provider` | (kit defaults, November 2026) `higgsfield` (Seedance 2.5, reference-to-video or image-to-video), `replicate` (`bytedance/seedance-2.5`, or a first-frame model), `openrouter` (first-frame models) |
 | `--model ID` | Replicate or OpenRouter only. By default the book's `video_model` |
+| `--approved-job ID` | Required to submit: the one job the director approved, with `--takes 1` and `--rate`. Without it, pass `--dry-run` to preview; otherwise `run` stops with an error |
 | `--max-usd N` | Required. The most the ledger may reach. A submit that would pass it is refused and nothing is sent |
-| `--takes N` | Takes per shot, default 1 |
-| `--rate R` | US$ per second, overriding the built-in list price. Pass today's price |
-| `--dry-run` | Prints exactly what would be sent and its price, stopping at the shot that would pass the cap |
+| `--takes N` | One for submission. Larger counts only for dry runs |
+| `--rate R` | US$ per second, overriding the built-in list price. Required on a live job |
+| `--dry-run` | Prints a preview and estimate, stopping at the shot that would pass the cap |
 | `--collect` | Polls what was submitted and downloads what has finished |
 | `--ledger` | Prints the list-price spend so far, takes and stills |
 | `--timeout 3600` | Seconds to wait for takes |
 
-It writes `<takes>/<id>/take-N.mp4`, `<takes>/<id>/requests.json`, the ledger (one line per paid submit; takes and
-stills share it and one cap), `<build>/uploads.json` (upload URLs reused for 20 hours) and `<build>/sent/`,
-where `<takes>` and `<build>` are the book's keys (`out/takes` and `out/build` in the template) and the ledger is the
-`ledger` key (`ledger.jsonl` beside the book).
+The template puts `take-N.mp4` and `requests.json` in `out/takes/<id>/`. The tracked
+`ledger.jsonl` beside the book counts each paid submit, including any historical still charges.
+The uploader caches returned input URLs in `out/build/uploads.json` for 20 hours locally.
+This cache cannot guarantee availability. It stores resized files under `out/build/sent/`
+only when the chosen provider needs an uploaded JPEG.
 
-A dry run of a 5 s take at 720p, as this copy prints it:
-
-```
---- A1: higgsfield bytedance/seedance-2.5/reference-to-video, 5 s at 720p, $2.31 list (ledger and this run $0.00 -> $2.31, cap $3.00)
-    price: $0.4622 a second (list price, October 2026)
-```
-
-and with `--rate 0.2647`: `$1.32 list ... price: $0.2647 a second (--rate)`. The built-in list is October 2026; see
-`routes-and-costs.md`.
-
-Built-in discipline: no submit without a cap; a paid submit is never retried; a dropped connection or a 5xx during a
-submit is recorded as `uncertain` and you are told to check the provider's dashboard; polls and uploads (free calls)
-do retry.
+In October 2026 the fallback for five seconds at 720p was $2.31. The same calculation
+with the November rate was $1.32. See `routes-and-costs.md` before using any estimate.
+A dropped connection or 5xx during submission creates an uncertain record. Check the dashboard
+before doing anything else. Use `--collect` for known pending requests. Never submit to resume.
 
 ## songmap
 
@@ -175,10 +174,12 @@ A book with only `audio.lead` (a narration, with no song) can be timed with `son
 | `sync align BOOK [IDS]` | `--take N`, `--face-model FILE`, `--by sound\|lips` | Writes `<takes>/<id>/take-N.sync.json`. Prints `S1 take 1: sound, 56 knots` |
 | `sync check BOOK [IDS]` | `--take N` | Per phrase: cost, rate, offsets at start, middle and end, and flags |
 | `sync mouth BOOK [IDS] --face-model FILE` | `--take N` | The mouth's opening per frame: `take-N.mouth.json` |
-| `sync lips BOOK [IDS]` | `--take N`, `--face-model` | The consonant check: are the lips shut on every b, m and p? |
+| `sync lips BOOK [IDS]` | `--take N`, `--face-model` | The consonant check: sample lip closures on eligible b, m and p words |
 
-Cost 0 is the same sound; 0.05 to 0.2 a clean copy; 0.2 to 0.4 re-sung (look at it); above that it sang something
-else. A rate more than 18% off 1 is flagged as drift. What the numbers mean for placing a take is film-takes' subject.
+The kit flags a rate more than 18% off 1. Costs around 0.05 to 0.2 suggest a clean copy,
+0.2 to 0.4 deserve inspection, and larger values suggest changed words or timing. Film 2
+kept material scoring 0.06 to 0.39 and retried one at 0.88. Never cut automatically on a
+score. See `windows.md` for the clock error that biased a later film.
 
 ## cut
 
@@ -186,23 +187,24 @@ else. A rate more than 18% off 1 is flagged as drift. What the numbers mean for 
 `cut sections BOOK DIR [N ...]`, `cut join BOOK DIR OUT.mp4`, `cut sheets BOOK FILM.mp4 OUTDIR [--film-start S]`,
 `cut flash FILM.mp4` (the photosensitivity check; exit code 1 on a failure), `cut audit BOOK`. The renderer never
 shows a take's first two frames, crops a take of another shape rather than stretching it, and lays the song over with
-one plain gain toward −14 LUFS with the peak under −1 dBFS. A film assembled from mixed sources (Veo takes, stills,
-graphics) is cut with film-conform instead; the kit's `cut` suits a film made only of kit takes.
+one plain gain toward −14 LUFS with the peak under −1 dBFS. Treat this gain-adjusted output as a review copy only. For the final cut follow
+`film-conform` section 4 and preserve the approved sound.
 
 ## frames and lyric
 
-`frames make BOOK [IDS] --max-usd N [--quality low|medium|high|xhigh|max|auto] [--again] [--dry-run]`,
-`frames edit BOOK ID --from SRC`, `frames list BOOK`: stills from the book's `stills` block with one image model on
-one provider, on the same ledger and cap. film-stills covers stills in general, including briefing another agent.
-`frames` writes `frames/<id>.png` beside the book, a media folder the layout does not allow in `09-takes/seedance/`;
-in a film the first frames come from film-stills into `08-frames/`, so `frames` is not used there.
+Legacy books only. `frames list BOOK` inspects local records. `frames make BOOK [IDS]`
+and `frames edit BOOK ID --from SRC` require `--dry-run --max-usd N` for offline validation
+against the November schema. `--quality` and `--again` let you inspect alternate settings.
+They cannot make images. Use `film-director` section 4 for new pictures.
+
 `lyric score|line|rewrite-loop|fetch-dict`: scores lyric lines for singability before a song is made (film-text).
 Without `lyric fetch-dict`, every stage that imports the lyric model prints a warning that stresses are guessed; the
 comma rule still works.
 
 ## book.json
 
-`templates/book.json.tmpl` is a full skeleton.
+`templates/book.json.tmpl` is a full skeleton. Write the shot entries by hand from the take plan rows (`id`,
+`first_frame`, `duration`): no converter exists, and the take plan stays the source of seconds and credits.
 
 | Key | What |
 |---|---|
@@ -210,16 +212,16 @@ comma rule still works.
 | `takes` | New in this copy: the folder the takes go in, one subfolder per shot (default `takes`; `out/takes` in a film) |
 | `ledger` | New in this copy: the spend ledger, one line per paid submit (default `<build>/ledger.jsonl`; `ledger.jsonl` beside the book in a film, tracked) |
 | `audio` | `song` (the mix), `lead` (the voice alone), `rest` (everything else), optional `group` (other voices alone) and `words` (a transcription `[{"w","t0","t1"}]` from any tool) |
-| `character` | The name the prompts use. **Required in this copy** |
+| `character` | A descriptive role such as “the singer”. Story names can appear as lettering. **Required in this copy** |
 | `pronouns`, `delivery` | New in this copy: see below |
-| `subject` | `<name>: <identity text>`, word for word, once (film-characters) |
+| `subject` | `<role>: <identity text>`, word for word, once (film-characters) |
 | `sheet` | The face-on reference sheet |
 | `looks` | Named outfits: `"wearing <every garment that can come into view>"`. A worn microphone belongs here |
 | `world`, `manner` | The world in one paragraph; the default register in one mood |
-| `video_model` | `seedance-2.5` (default: sheet and voice go with each take). Any name without "seedance" gets the first-frame form |
+| `video_model` | `seedance-2.5` (kit default, November 2026: sheet and voice go with each take). Any name without "seedance" gets the first-frame form |
 | `defaults` | `lead_in` (0.7), `resolution`, `aspect_ratio`, `sound` |
 | `lint` | `names` (real names and brands to keep out) and `allow` |
-| `stills` | Per still: `prompt` (with `{subject}`, `{world}`, `{look:NAME}`), `images`, `aspect`, `quality`, `from` |
+| `stills` | Legacy inspection only. Per still: `prompt` (with `{subject}`, `{world}`, `{look:NAME}`), `images`, `aspect`, `quality`, `from` |
 | `line_fixes` | `{"L14": [t0, t1]}`; `null` keeps the measured edge |
 | `picks`, `nudge`, `knots`, `crop`, `sections` | Edit keys: the chosen take per shot; seconds added to clip time; a hand map of `[song, clip]` pairs; a crop `[x, y, w, h]`; the film's parts |
 
@@ -263,38 +265,36 @@ pronoun there yourself, then read one prompt with `shotbook show` before buildin
 `"delivery": "spoken"` on the book or a shot changes "sings" to "says", "@Image1 sings @Audio1" to "@Image1 speaks
 @Audio1" and "re-sing" to "re-voice". That wording has never been sent to a model: see `spoken.md`.
 
-## The ffmpeg fix and the Python fix
+## Runtime compatibility
 
-- **ffmpeg.** Upstream `cut sheets` passes `-vsync 0`, an option removed from recent ffmpeg: on n9.1 it stops with
-  "Unrecognized option 'vsync'". This copy passes `-fps_mode passthrough` and was run on n9.1.
-- **Python.** Film 2's notes say to run the kit under Python 3.13 "because 3.14 labels WAV uploads wrongly". Checked
-  here: `mimetypes.guess_type("a.wav")` is `audio/x-wav` on 3.13 and `audio/vnd.wave` on 3.14. This copy labels
-  uploads from a fixed table (`.wav` as `audio/x-wav`), so the label no longer depends on the Python version. No
-  upload was made with the patched code; until one has been, run it under 3.13 as the `uv` line above does.
+See `scripts/kit/ADAPTED.md` for the fixes for rejected WAV content types and the removed
+ffmpeg option that stopped sheet generation.
 
 ## The free demo
 
-Spends nothing and sends nothing; a few minutes. Run it from `scripts/kit/`, with `DEMO` a scratch folder on disk:
+Set `DEMO` to a fresh external scratch directory. The synthetic audio and stand-in takes
+exercise the timing workflow locally. The two-job dry run below is **expected to refuse**
+the second job under the historical $3 test cap. Proceed to the synthetic takes after checking it.
 
-```sh
-kitpy="uv run --no-project --python 3.13 --with numpy --with pillow python"
-$kitpy examples/demo.py audio DEMO         # a synthetic song with stems, colour cards as first frames, a book
-$kitpy -m claudia_kit songmap all DEMO/book.json
-$kitpy -m claudia_kit shotbook build DEMO/book.json
-$kitpy -m claudia_kit shotbook lint DEMO/book.json
-$kitpy -m claudia_kit run DEMO/book.json A1 A2 --provider higgsfield --max-usd 3 --dry-run
-$kitpy examples/demo.py takes DEMO         # stand-in takes that sing their windows 0.12 s late and 4% slow
-$kitpy -m claudia_kit sync align DEMO/book.json ; $kitpy -m claudia_kit sync check DEMO/book.json
+```bash
+python3 "$S/kit/examples/demo.py" audio "$DEMO"
+python3 -m claudia_kit songmap all "$DEMO/book.json"
+python3 -m claudia_kit shotbook build "$DEMO/book.json"
+python3 -m claudia_kit shotbook lint "$DEMO/book.json"
+python3 -m claudia_kit run "$DEMO/book.json" A1 A2 --provider higgsfield --max-usd 3 --dry-run
+python3 "$S/kit/examples/demo.py" takes "$DEMO"
+python3 -m claudia_kit sync align "$DEMO/book.json"
+python3 -m claudia_kit sync check "$DEMO/book.json"
 ```
 
-As run on this copy: lint reported one note (a 460-word prompt), the dry run priced a 5 s take at $2.31 on the
-built-in list and refused the second shot at a $3 cap, and `sync check` reported costs of 0.04 to 0.09 at rate 1.04 (run again in review, 23 November 2026, with the
-same results).
+The example book (fictional `Mara`) produced two length notes and no lint errors in the offline test on
+12 Dec 2026. The October 2026 fallback still gives $2.31 for the first 5 s job. The second
+exceeds the test cap. `sync check` reported a rate of 1.04 for A1, matching the synthetic drift.
 
 ## Limits
 
 - English in practice: the lyric dictionary, the b, m and p check, the lint patterns.
 - One performer per shot; no kind for dialogue between two people.
-- Three HTTP providers and one image model. Web-only tools are outside it: use `scripts/build_web_pack.py`.
+- Three historical video adapters. Web-only tools are outside it: use `scripts/build_web_pack.py`.
 - `cut render` goes frame by frame: render a long film in `sections` and `join` them.
 - Placing by lips can misread a long hold: pin such a take to its window with `knots`.

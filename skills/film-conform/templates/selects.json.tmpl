@@ -3,15 +3,15 @@
   "fps": {{FPS}},
   "width": {{WIDTH}},
   "height": {{HEIGHT}},
-  "sources": "09-takes/flow/out",
+  "sources": "../09-takes/flow/out",
   "outFramesExclusive": true,
   "shots": {
     "01": {
       "onScreen": "One sentence a reviewer can check against the picture.",
       "cutCue": "what the cut lands on: a drum hit, a word, a breath",
-      "note": "Why this window. What it avoids (source 15-27: the hand wobbles). Speed 1.0.",
+      "note": "Why this window. What it avoids (source 5-10: the hand wobbles). Speed 1.0.",
       "segments": [
-        {"file": "take-name-as-downloaded.mp4", "inFrame": 12, "outFrame": 108, "frames": 96}
+        {"file": "01-t02.mp4", "inFrame": 12, "outFrame": 108, "frames": 96}
       ]
     },
     "02": {
@@ -19,13 +19,13 @@
       "cutCue": "the internal cut lands on the snare",
       "note": "Segment 1 is 57 source frames in 61 film frames: 0.934x, 4 repeated frames, accepted by the director on DATE. Segment 2 is cropped to hide a fault at the left edge; softer (1072x603 scaled up).",
       "segments": [
-        {"file": "take-a.mp4", "inFrame": 0, "outFrame": 57, "frames": 61},
-        {"file": "take-b.mp4", "inFrame": 30, "outFrame": 89, "frames": 59, "crop": [104, 58, 1072, 603]}
+        {"file": "02-t01.mp4", "inFrame": 2, "outFrame": 59, "frames": 61},
+        {"file": "02-t03.mp4", "inFrame": 30, "outFrame": 89, "frames": 59, "crop": [104, 58, 1072, 603]}
       ]
     },
     "04": {
       "onScreen": "Rain on the window; the take stopped moving, so it continues into a second take.",
-      "note": "Derived source. Rebuild: join_takes.py 09-takes/flow/out/04-joined.mp4 --a 09-takes/flow/out/take-c.mp4 2 108 --b 09-takes/flow/out/take-d.mp4 0 60 --dissolve 6 (film-motion). take-d was generated from frame 107 of take-c, extracted unchanged.",
+      "note": "Derived source. Rebuild with film-motion/scripts/join_takes.py: python3 \"$SKILLS/film-motion/scripts/join_takes.py\" 09-takes/flow/out/04-joined.mp4 --a 09-takes/flow/out/04-t01.mp4 2 108 --b 09-takes/flow/out/04-t02.mp4 0 60 --dissolve 6 (film-motion). 04-t02 was generated from frame 107 of 04-t01, extracted unchanged.",
       "segments": [
         {"file": "04-joined.mp4", "inFrame": 0, "outFrame": 96, "frames": 96}
       ]

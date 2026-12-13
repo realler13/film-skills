@@ -7,28 +7,9 @@ what to copy.
 
 Kept in `13-final/launch/linkedin.md` (from `templates/POST.txt`); the text as sent goes to `15-buffer/texts/`.
 
-```text
-<One or two lines in the maker's own voice. A callback to the last post works: "Last time I promised a darker one,
-with more real footage. Here it is.">
-
-"<Title>" is <the film in two sentences: a place, a situation, what the lead has until morning>.
-
-How it was built is in the <N> cards below. <A bridge in his voice>, what I learned this time:
-
-1. <A lesson as an instruction.> <The moment it came from, with one of his own notes quoted.>
-2. ...
-3. ...
-4. ...
-
-Made with <each tool by the name its picker shows, one sentence>.
-
-Fan work: not affiliated with or endorsed by any person, publisher or tool shown or named. The full list is in the
-video description.
-
-Full video: [LINK]
-
-#five #or #six #hashtags
-```
+Use `templates/POST.txt` for the order, attachment title and first comment. Open with one or two lines
+in the maker's voice, describe the film in two sentences and give three to five numbered lessons.
+Let the director choose any tags or thanks and approve each quote.
 
 What made it work:
 
@@ -38,16 +19,16 @@ What made it work:
   funnier and more credible than a summary.
 - **Numbers that can be checked**: 11 clips, each with its source and date on screen.
 - **No tool worship and no hype words.** The stack is one sentence near the end.
-- **Talk shop, not politics.** No public figure named in the post or on the cards, no "answer to" framing, even
+- **Discuss the production.** No public figure named in the post or on the cards, no "answer to" framing, even
   where the film itself quotes one.
 - A first comment carries the earlier films' links, so the post has one link.
 - Alt text for the document describes each card in a sentence, including the words on it.
 
-A placeholder link stays in the file until the video exists; the page builder's check refuses to ship it.
+A placeholder link stays in the file until the video exists; replace and test it before submitting any draft.
 
 ## The carousel, card by card
 
-Six cards at 1080x1350 (4:5), one typeface, a cream card and a dark card as the two grounds.
+Use five to seven cards. The six-card example uses 1080x1350 (4:5), one typeface, a cream card and a dark card as the two grounds.
 
 | # | Card | Picture | Words |
 |---|---|---|---|
@@ -74,14 +55,17 @@ Rules:
 ## Building it
 
 `templates/carousel.html`, copied to `13-final/pages/carousel.html`, is one HTML file: a `@page` of 1080x1350 px with no margin, each card a `section` that
-breaks the page after itself, `print-color-adjust: exact` so backgrounds print.
+breaks the page after itself, `print-color-adjust: exact` so backgrounds print. Set its `<meta name="built">` to
+the build time (YYYY-MM-DD HH:MM PT), and the same on the cover card, where it is printed (director, 13 Dec 2026);
+`build_carousel.sh` refuses the file until both are set.
+
+The lead runs the print job with a working Chromium outside any sandboxed worker (such as Codex). This HTML is print input. Use pagekit for director review.
 
 ```bash
-scripts/build_carousel.sh 13-final/pages/carousel.html 13-final/launch/out/carousel --pages 6
+bash "$LAUNCH/scripts/build_carousel.sh" 13-final/pages/carousel.html 13-final/launch/out/carousel --pages 6
 ```
 
-- Headless Chromium prints it to PDF with every network lookup mapped to nowhere, so the build proves the file is
-  self-contained (the font is a local file; the images are local files).
+- Headless Chromium prints it to PDF with every network lookup mapped to nowhere, so check the result for missing resources (the font is a local file; the images are local files).
 - It checks the number of pages and that the page size is 810 x 1012.5 pt (1080 x 1350 px at 96 dpi), then writes
   `card-1.png` to `card-N.png`.
 - Keep each version (`carousel.pdf`, `carousel-v2.pdf`); the post's first line says which to attach and the

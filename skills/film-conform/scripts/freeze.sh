@@ -31,8 +31,8 @@ Rules: paths in a manifest are relative, so the project can move. Files named .e
 and after any later pass (graphics, captions, promos) that must not touch the picture.
 
 Examples:
-  freeze.sh make -C ~/films/my-film checkpoints/before-graphics-20261130/SHA256SUMS-media 11-cut/out/plates 01-song/media 11-cut/out/my-film-cut-v04.mp4
-  freeze.sh verify -C ~/films/my-film checkpoints/before-graphics-20261130/SHA256SUMS-media
+  freeze.sh make -C . checkpoints/before-graphics-20261130/SHA256SUMS-media 11-cut/out/plates 01-song/media 11-cut/out/my-film-cut-v04.mp4
+  freeze.sh verify -C . checkpoints/before-graphics-20261130/SHA256SUMS-media
 USAGE
 }
 

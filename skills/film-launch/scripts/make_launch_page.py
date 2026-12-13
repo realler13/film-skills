@@ -1,47 +1,27 @@
 #!/usr/bin/env python3
-"""make_launch_page: one local page for a batch of videos, with players and copy buttons.
+"""Build a pagekit batch page or validate its data without writing.
 
   python3 make_launch_page.py launch.json [--out index.html] [--check]
 
-Keep launch.json in the stage's pages/ folder (14-shorts/pages/ for a set of Shorts, 13-final/pages/ for the
-film), so the default output, index.html beside it, lands where the project layout allows a page.
-
-launch.json (see ../templates/launch.json.tmpl): a title, a note, a posting schedule, and one entry per video with
-its file, cover, title, description (hashtags on its last line), optional tags, and "superseded": true for an
-earlier version. A text can be inline ("title", "description", "tags") or a file beside launch.json ("titleFile",
-"descriptionFile", "tagsFile"). When a title file holds numbered options ("1. Title"), the first is used and the
-others are listed.
-
-The page: the schedule at the top; a card per video with a player that never autoplays (preload="none", the cover
-as its poster), the cover, and copy buttons for the title (with its count against the limit), the description, the
-hashtags alone, the tags, and "copy all"; superseded versions collapsed at the bottom. One self-contained file: no
-network requests, relative links, light and dark by the system setting.
-
---check validates and writes nothing. Both modes fail (exit 1) when: a video or cover file is missing; a title,
-description or tags text is over its limit ("limits" in the data; defaults 100, 5,000, 500); a word listed in
-"forbid" (a placeholder such as [LINK]) is left in a text of a video that is not superseded; a text holds a
-home-folder path; two entries share an id.
-
-The page is written beside its final name and renamed into place. Standard library only.
+Keep videos and copy relative to the JSON (templates/launch.json.tmpl).
+YouTube limits checked 12 Dec 2026. Current videos get paused players, counts and copy buttons. Only long films use posters.
+Use film-publish for the film release page. Install film-books alongside this skill
+or put its pagekit directory on PYTHONPATH.
 """
 import argparse, html, json, os, pathlib, re, sys
 
-CSS = """:root{--bg:#f6f4f0;--fg:#1d1f23;--dim:#5f646b;--line:#ddd8cf;--card:#fff;--acc:#b5532a;--ok:#2f8a5e}
-@media (prefers-color-scheme: dark){:root{--bg:#0f1115;--fg:#e8e6e1;--dim:#9aa0a6;--line:#2a2f38;--card:#171a21;--acc:#d97757;--ok:#5fb58a}}
-*{box-sizing:border-box}body{margin:0 auto;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;padding:0 16px 80px;max-width:1100px}
-header{padding:18px 0;border-bottom:1px solid var(--line)}h1{font-size:20px;margin:0 0 4px}.sub,.n,.path{color:var(--dim);font-size:13px}
-table{border-collapse:collapse;margin:10px 0 0;font-size:14px}td,th{border:1px solid var(--line);padding:5px 10px;text-align:left}
-section{padding:18px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px}
-@media (max-width:820px){section{grid-template-columns:1fr}}
-.kind{color:var(--acc);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}h2{font-size:17px;margin:2px 0 8px}
-video,img.cover{width:100%;border-radius:8px;display:block;background:#000}img.cover{margin-top:8px}
-.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
-button{font:600 12px system-ui;padding:5px 11px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
-button.ok{border-color:var(--ok);color:var(--ok)}.over{color:#c0392b;font-weight:700}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);padding:10px;border-radius:6px;font:13px/1.5 system-ui;margin:6px 0;max-height:22em;overflow:auto}
-details{margin-top:24px}summary{cursor:pointer;color:var(--dim);font-weight:600}details section{opacity:.75}"""
-JS = """document.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(b.dataset.t).then(()=>{b.classList.add('ok');const o=b.textContent;b.textContent='Copied';setTimeout(()=>{b.classList.remove('ok');b.textContent=o},1200)}));"""
-HOME = re.compile(r"/home/[A-Za-z0-9_.-]+|/Users/[A-Za-z0-9_.-]+")
+sys.dont_write_bytecode = True   # leave no __pycache__ in the skills
+from check_youtube_pack import CREDIT, tag_count
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "film-books" / "scripts"))
+import pagekit as K
+
+HOME = re.compile(r"/(?:home|Users)/[A-Za-z0-9_.-]+")
+
+
+def is_short(v):
+    name = " ".join(str(v.get(k, "")) for k in ("type", "kind", "platform", "label", "id", "file"))
+    return v.get("short") is True or bool(re.search(r"(?<![a-z])shorts?(?![a-z])|9x16|9:16", name, re.I))
 
 
 def text_of(v, key, root, problems):
@@ -64,6 +44,8 @@ def load(path):
     limits = {"title": 100, "description": 5000, "tags": 500, **data.get("limits", {})}
     forbid = [w.lower() for w in data.get("forbid", []) if w.strip()]
     for v in data.get("videos", []):
+        if K.failed(v):
+            continue
         vid = v.get("id") or "?"
         if vid in seen:
             problems.append(f"{vid}: the id is used twice")
@@ -73,6 +55,14 @@ def load(path):
         title = options[0] if options else raw_title.strip()
         desc = text_of(v, "description", root, problems)
         tags = text_of(v, "tags", root, problems).strip()
+        if is_short(v) and any(v.get(k) for k in ("cover", "poster", "thumbnail")):
+            problems.append(f"{vid}: a Short uses frame 0, remove the separate cover")
+        platform = str(v.get("platform", "YouTube")).strip().casefold()
+        if "youtube" in platform or platform in ("short", "shorts", "yt"):
+            if not data.get("older_film") and CREDIT not in desc.splitlines():   # older films keep their posted wording
+                problems.append(f"{vid}: missing standalone film skills credit")
+            if re.search(r"[<>]", raw_title + desc):
+                problems.append(f"{vid}: angle brackets in YouTube copy")
         for key in ("file", "cover"):
             if v.get(key) and not (root / v[key]).is_file():
                 problems.append(f"{vid}: {key} not found: {v[key]}")
@@ -80,15 +70,18 @@ def load(path):
             problems.append(f"{vid}: no file")
         if not title:
             problems.append(f"{vid}: no title")
-        for name, text in (("title", title), ("description", desc), ("tags", tags)):
-            if len(text) > limits[name] or (name == "title" and len(text) >= limits[name]):
-                problems.append(f"{vid}: {name} is {len(text):,} characters (limit {limits[name]:,})")
+        texts = [("title", t) for t in (options or [title])] + [("description", desc), ("tags", tags)]
+        for name, text in texts:
+            size = tag_count(text) if name == "tags" else len(text)
+            if size > limits[name] or (name == "title" and size >= limits[name]):
+                problems.append(f"{vid}: {name} is {size:,} characters (limit {limits[name]:,})")
             if HOME.search(text):
                 problems.append(f"{vid}: {name} holds a home-folder path")
-            if not v.get("superseded"):
-                for w in forbid:
-                    if w in text.lower():
-                        problems.append(f"{vid}: {name} still contains {w!r}")
+            for word in forbid:
+                if word in text.lower():
+                    problems.append(f"{vid}: {name} still contains {word!r}")
+        if any(HOME.search(str(v.get(k, ""))) for k in ("file", "cover", "label", "note")):
+            problems.append(f"{vid}: use project-relative paths")
         lines = desc.splitlines()
         hashtags = lines[-1] if lines and all(w.startswith("#") for w in lines[-1].split()) and lines[-1].strip() else ""
         videos.append({**v, "id": vid, "title": title, "options": options[1:], "description": desc, "tags": tags,
@@ -99,56 +92,40 @@ def load(path):
 
 
 def card(v, limits):
-    e = lambda s: html.escape(str(s), quote=True)
-    count = lambda text, lim: f'<span class="n{" over" if len(text) > lim else ""}">{len(text):,}/{lim:,}</span>'
+    e = html.escape
+    label = " · ".join(filter(None, (v.get("platform"), v.get("label") or v["id"])))
     poster = f' poster="{e(v["cover"])}"' if v.get("cover") else ""
-    h = [f'<section id="{e(v["id"])}"><div>',
-         f'<video controls preload="none"{poster} src="{e(v["file"])}"></video>']
+    h = [f'<article class="card" id="{e(v["id"])}"><header>{e(label)}</header>',
+         f'<h3>{e(v["title"])}</h3><div class="tries"><figure>',
+         f'<video controls playsinline preload="metadata"{poster} src="{e(v["file"])}"></video>',
+         f'<figcaption>{e(v["file"])}</figcaption></figure>']
     if v.get("cover"):
-        h.append(f'<a href="{e(v["cover"])}"><img class="cover" src="{e(v["cover"])}" alt="cover of {e(v["id"])}" loading="lazy"></a>')
-    h.append(f'<div class="path">{e(v["file"])}</div></div><div>')
-    h.append(f'<div class="kind">{e(v.get("platform", ""))}{" · " if v.get("platform") and v.get("label") else ""}{e(v.get("label", ""))}</div>')
-    h.append(f'<h2>{e(v["title"])}</h2>')
-    h.append(f'<div class="row"><button data-t="{e(v["title"])}">Copy title</button>{count(v["title"], limits["title"])}')
-    if v["description"]:
-        h.append(f'<button data-t="{e(v["description"])}">Copy description</button>{count(v["description"], limits["description"])}')
-    if v["hashtags"]:
-        h.append(f'<button data-t="{e(v["hashtags"])}">Copy hashtags</button>')
-    if v["tags"]:
-        h.append(f'<button data-t="{e(v["tags"])}">Copy tags</button>{count(v["tags"], limits["tags"])}')
-    h.append(f'<button data-t="{e(v["title"] + chr(10) + chr(10) + v["description"])}">Copy all</button></div>')
-    for o in v["options"]:
-        h.append(f'<div class="row"><span class="n">or</span> {e(o)} <button data-t="{e(o)}">Copy</button><span class="n">{len(o)}/{limits["title"]}</span></div>')
+        h.append(K.picture(v["cover"], alt=f'Cover of {v["id"]}'))
+    h.append("</div>")
+    for key in ("title", "description", "hashtags", "tags"):
+        value = v[key]
+        if value:
+            n = tag_count(value) if key == "tags" else len(value)
+            count = f" {n:,}/{limits[key]:,}" if key in limits else ""
+            h.append(K.copy_button(value, "Copy " + key) + count + " ")
+    h.append(K.copy_button(v["title"] + "\n\n" + v["description"], "Copy all"))
+    for t in v["options"]:
+        h.append(f'<p>{e(t)} {K.copy_button(t)} {len(t)}/{limits["title"]}</p>')
     if v["description"]:
         h.append(f'<pre>{e(v["description"])}</pre>')
     if v.get("note"):
-        h.append(f'<div class="sub">{e(v["note"])}</div>')
-    h.append("</div></section>")
-    return "\n".join(h)
+        h.append(f'<p class="note">{e(v["note"])}</p>')
+    return "".join(h) + "</article>"
 
 
 def page(data, videos, limits, src="launch.json"):
-    e = lambda s: html.escape(str(s), quote=True)
-    h = ['<!doctype html>',
-         f'<!-- generated by film-launch scripts/make_launch_page.py from {e(src)}; do not edit -->',
-         '<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
-         f'<title>{e(data.get("title", "Launch"))}</title><style>{CSS}</style></head><body>',
-         f'<header><h1>{e(data.get("title", "Launch"))}</h1><div class="sub">{e(data.get("note", "Nothing here plays by itself."))}</div>']
-    if data.get("schedule"):
-        h.append("<table><tr><th>When</th><th>What</th><th>Where</th></tr>")
-        for s in data["schedule"]:
-            h.append(f'<tr><td>{e(s.get("when", ""))}</td><td>{e(s.get("what", ""))}</td><td>{e(s.get("where", ""))}</td></tr>')
-        h.append("</table>")
-    h.append("</header>")
-    current = [v for v in videos if not v.get("superseded")]
-    old = [v for v in videos if v.get("superseded")]
-    h += [card(v, limits) for v in current]
-    if old:
-        h.append(f"<details><summary>Superseded versions ({len(old)})</summary>")
-        h += [card(v, limits) for v in old]
-        h.append("</details>")
-    h.append(f"<script>{JS}</script></body></html>")
-    return "\n".join(h) + "\n"
+    title = data.get("title", "Launch")
+    h = [K.header("Launch", title, html.escape(data.get("note", "Ready for review.")))]
+    rows = [[s.get(k, "") for k in ("when", "what", "where")] for s in data.get("schedule", []) if not K.failed(s)]
+    if rows:
+        h.append(K.table(["When", "What", "Where"], rows))
+    h.extend(card(v, limits) for v in videos)
+    return K.page(title, "".join(h), store=f"{title}:launch", generated_by=f"make_launch_page.py from {src}")
 
 
 def main():
@@ -168,8 +145,8 @@ def main():
         return 2
     for p in problems:
         print("FAIL", p)
-    n_old = sum(1 for v in videos if v.get("superseded"))
-    print(f"{path}: {len(videos) - n_old} video(s), {n_old} superseded, {len(data.get('schedule', []))} schedule row(s); {len(problems)} problem(s)")
+    n_old = len(data.get("videos", [])) - len(videos)
+    print(f"{path}: {len(videos)} video(s), {n_old} omitted, {len(data.get('schedule', []))} schedule row(s); {len(problems)} problem(s)")
     if problems:
         return 1
     if a.check:

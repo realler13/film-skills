@@ -1,19 +1,19 @@
-#!/usr/bin/env -S uv run --script
+#!/usr/bin/env python3
 # /// script
 # requires-python = "==3.12.*"
 # dependencies = ["numpy<2.2", "opencv-python-headless"]
 # ///
 """Glass geometry for the screens pass: the true outline of every set, and the camera's move across the wall.
 
-    uv run --script fit-glass.py --seed 11.4 20.69     start a moment of the screens plan from the rough pass
+    python3 fit-glass.py --seed 11.4 20.69     start a moment of the screens plan from the rough pass
                                                             (the sets its plays name, as straight quads, and the plays)
-    uv run --script fit-glass.py --fit 11.4 [--sets L R]
+    python3 fit-glass.py --fit 11.4 [--sets L R]
                                                             fit the rounded tube shape of each set (corners, corner
                                                             radius, bow of the edges) to the plate at the moment's
                                                             ref frame and write it back
-    uv run --script fit-glass.py --overlay 11.4       draw every outline over the ref frame, whole and per
+    python3 fit-glass.py --overlay 11.4       draw every outline over the ref frame, whole and per
                                                             set at 3x, into CACHE/geom/ FOR THE EYE
-    uv run --script fit-glass.py --track 11.4         follow the wall through the segment (features on the
+    python3 fit-glass.py --track 11.4         follow the wall through the segment (features on the
                                                             wall, never on the cast) and write a homography per take
                                                             frame to CACHE/tracks/; sets "camera"
 
@@ -36,6 +36,7 @@ import argparse
 import json
 import os
 import sys
+sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 from pathlib import Path
 
 import cv2
@@ -78,7 +79,10 @@ def save_plan(plan):
             else:
                 lines.append(f"   {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}{end}")
         lines.append("  }" + ("," if i < len(moments) - 1 else ""))
-    lines += [" ]", "}"]
+    lines += [" ]" + ("," if "look" in out else "")]
+    if "look" in out:                    # the plan's look overrides were dropped on every save before 12 Dec 2026
+        lines.append(' "look": ' + json.dumps(out["look"], ensure_ascii=False))
+    lines += ["}"]
     text = "\n".join(lines) + "\n"
     json.loads(text)
     part = sk.PLAN.with_name(f".{sk.PLAN.name}.{os.getpid()}.part")

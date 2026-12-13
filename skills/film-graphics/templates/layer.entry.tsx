@@ -5,7 +5,7 @@
 // <PlateSpace> on a transparent canvas with clock={0}. Frame N here is film frame N, so a still from it can be
 // laid over the delivered picture:
 //
-//   BASE_FRAMES=11-cut/out/base-v01-frames preview.sh 11-cut/motion/out/<layer> 96-120 --entry=src/vfx/dev/<layer>.entry.tsx
+//   BASE_FRAMES="$SCRATCH/base-v01-frames" bash "$GRAPHICS/scripts/preview.sh" 11-cut/motion/out/layer 96-120 --entry=src/vfx/dev/layer.entry.tsx --id=Dev
 //
 // (For a layer keyed to one shot's own frames, make the bench as long as the shot and underlay the plate with
 // <OffthreadVideo muted src={staticFile('plates/shot-07.mp4')}/>; say in this header what frame 0 is.)

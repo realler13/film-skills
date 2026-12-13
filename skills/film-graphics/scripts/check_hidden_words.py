@@ -21,8 +21,9 @@ references/bleep-and-bar.md. HIDE.json (hand data; times in seconds of the piece
     }
 
 `start` and `end` come from word times measured on the audio (film-takes, word_times.py), never typed from a
-transcript. `footage.owner` is "director" (his own footage) or "cleared" (with the clearance named in `note`); any
-other value fails, because the bleep-and-bar gag is used only on footage the director owns or has cleared.
+transcript. `footage.owner` is "director" (his own footage) or "written-permission" (the permission named in `note`;
+"cleared" in older data is read the same); any other value fails, because the bleep-and-bar gag is used only on
+footage the director owns or has written permission to use.
 `bar.left` and `bar.right` name two track files written by track.py (a small box on each mouth corner, or on each
 eye when the corners are hidden); the bar is drawn through their centres, so it tilts with the head.
 
@@ -74,9 +75,10 @@ def main():
         errors.append('pad must be a number of seconds, 0 or more')
         pad = 0.0
     owner = (d.get('footage') or {}).get('owner')
-    if owner not in ('director', 'cleared'):
+    # "cleared" is still read in older data; new files write "written-permission" (real-people.md: never "cleared")
+    if owner not in ('director', 'written-permission', 'cleared'):
         errors.append(f'footage.owner is {owner!r}: bleep and bar only on the director\'s own footage ("director") '
-                      'or footage he has cleared ("cleared", with the clearance in footage.note)')
+                      'or footage with written permission ("written-permission", the permission named in footage.note)')
     words = d.get('words') or []
     if not words:
         errors.append('no words listed')
@@ -142,8 +144,9 @@ def main():
                         errors.append(f'{wid}: on frame {f} the two bar points coincide; no angle can be taken')
                         break
                     tilt = max(tilt, abs(math.degrees(math.atan2(ry - ly, rx - lx))))
-                row['bar'] = 'ok'
-                row['maxTiltDegrees'] = round(tilt, 2)
+                else:   # only when every frame gave an angle
+                    row['bar'] = 'ok'
+                    row['maxTiltDegrees'] = round(tilt, 2)
         rows.append(row)
 
     for r in rows:

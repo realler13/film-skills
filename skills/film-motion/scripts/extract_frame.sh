@@ -11,7 +11,7 @@ new take starts on the same picture and the join does not jump.
   extract_frame.sh TAKE last OUT.png   the take's last frame
 
 An existing OUT is refused. Prints the take's frame count, size and rate so the frame
-number can be written into the edit note. ffmpeg only.
+number can be written into the edit note. Uses ffmpeg and ffprobe.
 
 Example (from the film's root; extracted frames go in 08-frames/out/joins/)
   extract_frame.sh 09-takes/flow/out/S029-t02.mp4 108 08-frames/out/joins/S029-hold-f108.png
@@ -29,7 +29,7 @@ IFS=, read -r W H RATE COUNT < <(ffprobe -v error -select_streams v:0 -count_fra
 [ "$N" = last ] && N=$((COUNT - 1))
 [[ "$N" =~ ^[0-9]+$ ]] || die "N must be a frame number or 'last'"
 [ "$N" -lt "$COUNT" ] || die "frame $N is outside the take's $COUNT frames (0 to $((COUNT - 1)))"
-DIR=$(dirname -- "$OUT"); BASE=$(basename -- "$OUT")
+DIR=$(dirname -- "$OUT"); BASE=$(basename -- "$OUT"); mkdir -p -- "$DIR"
 PART="$DIR/.${BASE%.*}.part.png"
 trap 'rm -f -- "$PART"' EXIT
 ffmpeg -nostdin -v error -y -i "$TAKE" -vf "select=eq(n\,$N)" -fps_mode passthrough -frames:v 1 "$PART"

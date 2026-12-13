@@ -1,11 +1,11 @@
-#!/usr/bin/env -S uv run --script
+#!/usr/bin/env python3
 # /// script
 # requires-python = "==3.12.*"
 # dependencies = ["numpy<2.2", "opencv-python-headless"]
 # ///
 """QC 2 of cut v3i: the per-frame GEOMETRY and TRACK check, set by set, frame by frame.
 
-    uv run --script qc-geom.py OUT_DIR [--plan FILE] [--alt FILE] [--only 81.5] [--frames DIR] [--jobs 3]
+    python3 qc-geom.py OUT_DIR [--plan FILE] [--alt FILE] [--only 81.5] [--frames DIR] [--jobs 3]
 
 For every frame of every screens segment and every lit set, on each of the glass's four sides: brightness profiles
 of the PLATE are read across the picture's edge (the fitted outline, carried by the wall's track), 19 px along the
@@ -39,6 +39,7 @@ plate (left) beside the film frame (right), for eyes.
 import argparse
 import json
 import sys
+sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -112,7 +113,7 @@ def edge_of(prof, sign, prev=None):
 
 def one(args):
     plan_path, alt, at, frames_dir, out_dir = args
-    done = Path(out_dir) / f"seg-{at:g}.json"
+    done = Path(out_dir) / f"geom-seg-{at:g}.json"   # qc-bleed.py caches in the same folder under its own name
     if done.is_file():
         return tuple(json.loads(done.read_text()))
     plan, edit = qk.load(plan_path, alt)

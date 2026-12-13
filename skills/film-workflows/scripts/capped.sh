@@ -27,7 +27,7 @@ A killed job means the approach is wrong (it is holding too much at once): read 
 one at a time or in small batches. Do not answer a kill by raising the cap.
 
 Examples:
-  capped.sh -- python3 scan_motion.py --frames ~/.cache/myfilm-scratch/base-frames
+  capped.sh --require -- ffmpeg -i cut.mp4 -f null -
   capped.sh --max 8G -- ffmpeg -i cut.mp4 -q:v 3 frames/f%05d.jpg
 USAGE
 }

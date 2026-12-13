@@ -1,4 +1,4 @@
-#!/usr/bin/env -S uv run --script
+#!/usr/bin/env python3
 # /// script
 # requires-python = "==3.12.*"
 # dependencies = ["numpy<2.2", "opencv-python-headless"]
@@ -6,7 +6,7 @@
 """QC 1 of cut v3i: the per-frame BLEED check. Tape pixels inside a person or a prop, on every frame of every screens
 segment (the director on v3h: "no bleeding shots where hair, legs or other items or props bleed to screens").
 
-    uv run --script qc-bleed.py OUT_DIR [--plan FILE] [--alt FILE] [--only 56.3 57.64] [--frames DIR] [--jobs 3]
+    python3 qc-bleed.py OUT_DIR [--plan FILE] [--alt FILE] [--only 56.3 57.64] [--frames DIR] [--jobs 3]
 
 --frames DIR: the EXPORT's own frames (fNNNNN.jpg, film frame numbers): the tape pixels are then read from the export,
 not from a recomputed composite, so the check is of what the director plays.
@@ -34,6 +34,7 @@ film, the bleed outlined) in OUT_DIR/<segment>/ for eyes.
 import argparse
 import json
 import sys
+sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -51,7 +52,7 @@ LUMA = np.float32([0.2126, 0.7152, 0.0722])
 
 def one(args):
     plan_path, alt, at, frames_dir, out_dir = args
-    done = Path(out_dir) / f"seg-{at:g}.json"
+    done = Path(out_dir) / f"bleed-seg-{at:g}.json"   # qc-geom.py caches in the same folder under its own name
     if done.is_file():
         return tuple(json.loads(done.read_text()))
     plan, edit = qk.load(plan_path, alt)

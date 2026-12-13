@@ -1,3 +1,4 @@
+<!-- template: replace every placeholder, then delete this line. -->
 # FINAL: {{TITLE}}
 
 Kept at `13-final/FINAL.md`. Written on <date>, when the director called the cut final (C10); the upscale, master and recipe sections are filled
@@ -27,11 +28,11 @@ Faults knowingly kept. Do not "fix" these without asking.
 ## The upscale record
 
 <Records in `13-final/master/` (`*.topaz.json`, `*.check.json`, `SHA256SUMS`). For generated picture: the
-provider and model, the job id, the free estimate, the cap given (MAX_CREDITS), the
+provider and model, the job id, the provider estimate, the cap given (MAX_CREDITS), the
 credits spent as read from the provider (date and page), the source and output hashes, the frame-for-frame check
 report, and the luma offset measured for this film and the filter that undoes it. For code-made picture: "rendered
 natively at <size>, no upscale", with the render's frame-hash manifest. For a mixed film: both, per segment.
-Or: prepared and waiting (the free estimate, the upload file, the exact commands still to run, and what stopped it).>
+Or: prepared and waiting (the provider estimate, the upload file, the exact commands still to run, and what stopped it).>
 
 ## The 4K master and upload file
 
@@ -45,10 +46,15 @@ Frame count equals the approved cut: <yes, N = N / no: why>.
 
 ## Recipe and production journal
 
-- Recipe: `13-final/recipe/<slug>-recipe.html` and `.pdf` (<size>, under 7.5 MB).
-- Production journal: `13-final/recipe/<slug>-production-journal.html` and `.pdf` (<size>, under 7.9 MB), and
+- Recipe: `13-final/recipe/<slug>-recipe.html` and `.pdf` (<size>, limit under 7.5 MB).
+- Production journal: `13-final/recipe/<slug>-production-journal.html` and `.pdf` (<size>, limit under 7.9 MB), and
   `13-final/PRODUCTION-JOURNAL.md`.
 - Rendered pages looked at: <date, by whom>.
+
+## World book
+
+- `06-production/world/world.json` -> `WORLD.md`, `06-production/pages/world.html` (<entries> entries, built <date>).
+- PROPOSED lines: <n>; the director's answers on `world-proposed.html`: <date, or waiting>.
 
 ## The launch kit
 

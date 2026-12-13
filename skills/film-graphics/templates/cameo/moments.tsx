@@ -1,14 +1,18 @@
 import React from 'react';
 import {Character, POSES, REST, blend, type Light, type Pose} from './Character';
-// Adapt these imports to the film: the shared beat grid (fractional film frames), the shot map, the film's own
-// end fade, the face margin and the track helpers. Never copy their numbers into this file.
-import {BEATS, FACE_MARGIN, rootFade} from '../film';
-import {getTrack, trackIndex, type BoxTrack} from '../tracks';
+
+type BoxTrack = {filmIn: number; filmOut: number; boxes: readonly (readonly number[])[]};
+type CameoInputs = {
+  BEATS: readonly number[];
+  FACE_MARGIN: number;
+  rootFade: (frame: number) => number;
+  getTrack: (id: string) => BoxTrack | undefined;
+};
 
 // The cameo's appearances, on the film clock (film frames, exclusive out points), drawn in plate pixels inside
-// PlateSpace. Every move lands on a beat of BEATS. CAMEO.md says why each one sits where it does.
+// PlateSpace. Every move lands on a beat of BEATS. Record the reason for each placement in the film’s cameo note.
 //
-//   <PlateSpace><InPass pass="over"><Cameo f={filmFrame}/></InPass></PlateSpace>
+//   <PlateSpace><Cameo f={filmFrame}/></PlateSpace>   (two-pass film: draw it in the over pass only, architecture.md section 8)
 
 // ── RETIME HERE ── a moment that answers another graphic is keyed to that graphic's numbers, in one line.
 export const ANSWER = {in: 512, len: 16} as const; // e.g. the frame a stamp lands and how long it stays
@@ -39,63 +43,68 @@ export const hopTo = (f: number, t: number, air = 6) => {
   return {up: u <= 0 || u >= 1 ? 0 : 4 * u * (1 - u), land: f < t ? 0 : 1 - outCubic((f - t) / 5)};
 };
 export const blinkAt = (f: number, at: number) => (f < at || f >= at + 4 ? 0 : Math.sin(Math.PI * (f - at) / 4));
-const beat = (i: number) => BEATS[i];
 
-type Drawn = {x: number; y: number; w: number; pose: Pose; light: Light; shadow: number; opacity?: number; scale?: number; mirror?: boolean};
+// Bind once in the film’s mount. Use the same measured inputs for the checker and the layer.
+export function createCameo({BEATS, FACE_MARGIN, rootFade, getTrack}: CameoInputs) {
+  const beat = (i: number) => BEATS[i];
 
-// 1. A peek over the frame's bottom edge: no track needed when the shot pushes in.
-const peek = (f: number): Drawn => {
-  const m = moment('peek');
-  const up = outBack(ramp(f, m.in, m.in + 7)) * (1 - inOut(ramp(f, beat(8) + 2, m.out - 1)));
-  const bob = Math.max(hit(f, beat(5), 2, 6), hit(f, beat(7), 2, 6));
-  const reveal = 50 * up + 4 * bob; // u above the edge: show the whole face and both arms, not two eyes
-  const lookIn = inOut(ramp(f, beat(6) - 2, beat(6) + 2)) * (1 - inOut(ramp(f, beat(7) - 2, beat(7) + 1)));
-  const pose: Pose = {...blend(POSES.sit, POSES.peek, lookIn), eyes: hit(f, beat(7), 2, 6) > 0.3 ? 'happy' : 'open', armL: -4, armR: -4};
-  return {x: 1076, y: 720 + (66 - reveal) * m.w / 100, w: m.w, pose, shadow: 0,
-    light: {brightness: 0.86, blur: 0.5, rim: {color: '#FFB15C', side: 'left', amount: 0.34}}};
-};
+  type Drawn = {x: number; y: number; w: number; pose: Pose; light: Light; shadow: number; opacity?: number; scale?: number; mirror?: boolean};
 
-// 2. Nodding along on a surface; the bar starts are deeper, with happy eyes.
-const nod = (f: number): Drawn => {
-  const m = moment('nod');
-  let n = 0, bar = 0;
-  for (const i of m.beats) { const h = hit(f, beat(i)); n = Math.max(n, h); if (i % 4 === 0) bar = Math.max(bar, h); }
-  const pose: Pose = {...POSES.look, nod: n, squash: 0.09 * n + 0.05 * bar, lookY: -0.6 + 1.1 * n, eyes: bar > 0.35 ? 'happy' : 'open'};
-  return {x: 300, y: 508, w: m.w, pose, shadow: 0.55, light: {brightness: 0.95, blur: 0.45}};
-};
+  // 1. A peek over the frame's bottom edge: no track needed when the shot pushes in.
+  const peek = (f: number): Drawn => {
+    const m = moment('peek');
+    const up = outBack(ramp(f, m.in, m.in + 7)) * (1 - inOut(ramp(f, beat(8) + 2, m.out - 1)));
+    const bob = Math.max(hit(f, beat(5), 2, 6), hit(f, beat(7), 2, 6));
+    const reveal = 50 * up + 4 * bob; // u above the edge: show the whole face and both arms, not two eyes
+    const lookIn = inOut(ramp(f, beat(6) - 2, beat(6) + 2)) * (1 - inOut(ramp(f, beat(7) - 2, beat(7) + 1)));
+    const pose: Pose = {...blend(POSES.sit, POSES.peek, lookIn), eyes: hit(f, beat(7), 2, 6) > 0.3 ? 'happy' : 'open', armL: -4, armR: -4};
+    return {x: 1076, y: 720 + (66 - reveal) * m.w / 100, w: m.w, pose, shadow: 0,
+      light: {brightness: 0.86, blur: 0.5, rim: {color: '#FFB15C', side: 'left', amount: 0.34}}};
+  };
 
-// 3. The payoff: hops in, waves a bar, settles and stays; fades with the picture through the film's own fade.
-const wave = (f: number): Drawn => {
-  const m = moment('wave');
-  const b1 = beat(312), stop = beat(316);
-  const h = hopTo(f, b1, 10);
-  const x = -130 + 430 * ramp(f, m.in, b1);
-  const waving = inOut(ramp(f, b1, b1 + 3)) * (1 - inOut(ramp(f, stop - 2, stop + 5)));
-  const swing = Math.cos(Math.PI * (f - b1) / ((stop - b1) / 8));
-  const settle = inOut(ramp(f, stop, stop + 8));
-  let pose = blend(blend(REST, blend(POSES.waveB, POSES.waveA, 0.5 + 0.5 * swing), waving), POSES.cozy, settle);
-  pose = {...pose, lift: 60 * h.up / m.w * 100, tuck: h.up, squash: pose.squash + 0.14 * h.land * (1 - waving)};
-  return {x, y: 614, w: m.w, pose, shadow: 0.6, opacity: rootFade(f), light: {brightness: 0.84, blur: 0.5}};
-};
+  // 2. Nodding along on a surface; the bar starts are deeper, with happy eyes.
+  const nod = (f: number): Drawn => {
+    const m = moment('nod');
+    let n = 0, bar = 0;
+    for (const i of m.beats) { const h = hit(f, beat(i)); n = Math.max(n, h); if (i % 4 === 0) bar = Math.max(bar, h); }
+    const pose: Pose = {...POSES.look, nod: n, squash: 0.09 * n + 0.05 * bar, lookY: -0.6 + 1.1 * n, eyes: bar > 0.35 ? 'happy' : 'open'};
+    return {x: 300, y: 508, w: m.w, pose, shadow: 0.55, light: {brightness: 0.95, blur: 0.45}};
+  };
 
-const DRAW: Record<string, (f: number) => Drawn> = {peek, nod, wave};
-export const cameoAt = (f: number) => {
-  const m = MOMENTS.find((r) => f >= r.in && f < r.out);
-  return m ? {...DRAW[m.id](f), moment: m} : null;
-};
+  // 3. The payoff: hops in, waves a bar, settles and stays; fades with the picture through the film's own fade.
+  const wave = (f: number): Drawn => {
+    const m = moment('wave');
+    const b1 = beat(312), stop = beat(316);
+    const h = hopTo(f, b1, 10);
+    const x = -130 + 430 * ramp(f, m.in, b1);
+    const waving = inOut(ramp(f, b1, b1 + 3)) * (1 - inOut(ramp(f, stop - 2, stop + 5)));
+    const swing = Math.cos(Math.PI * (f - b1) / ((stop - b1) / 8));
+    const settle = inOut(ramp(f, stop, stop + 8));
+    let pose = blend(blend(REST, blend(POSES.waveB, POSES.waveA, 0.5 + 0.5 * swing), waving), POSES.cozy, settle);
+    pose = {...pose, lift: 60 * h.up / m.w * 100, tuck: h.up, squash: pose.squash + 0.14 * h.land * (1 - waving)};
+    return {x, y: 614, w: m.w, pose, shadow: 0.6, opacity: rootFade(f), light: {brightness: 0.84, blur: 0.5}};
+  };
 
-// The layer. `guides` draws what it must keep clear of: the shot's face box grown by FACE_MARGIN (magenta) and the
-// character's bounds (cyan), for the review stills.
-export const Cameo: React.FC<{f: number; guides?: boolean}> = ({f, guides = false}) => {
-  const d = cameoAt(f);
-  if (!d) return null;
-  const face = guides ? (getTrack(`s${d.moment.shot}-face`) as BoxTrack | undefined) : undefined;
-  const fb = face && f >= face.filmIn && f < face.filmOut ? face.boxes[trackIndex(face, f)] : undefined;
-  return <>
-    <Character x={d.x} y={d.y} w={d.w} pose={d.pose} light={d.light} shadow={d.shadow} opacity={d.opacity} scale={d.scale} mirror={d.mirror}/>
-    {guides && fb && <div style={{position: 'absolute', left: fb[0] - FACE_MARGIN, top: fb[1] - FACE_MARGIN,
-      width: fb[2] + 2 * FACE_MARGIN, height: fb[3] + 2 * FACE_MARGIN, border: '1px solid #ff00ff'}}/>}
-    {guides && <div style={{position: 'absolute', left: d.x - 0.52 * d.w, top: d.y - (0.66 + d.pose.lift / 100) * d.w,
-      width: 1.04 * d.w, height: 0.66 * d.w, border: '1px solid #00e5ff'}}/>}
-  </>;
-};
+  const DRAW: Record<string, (f: number) => Drawn> = {peek, nod, wave};
+  const cameoAt = (f: number) => {
+    const m = MOMENTS.find((r) => f >= r.in && f < r.out);
+    return m ? {...DRAW[m.id](f), moment: m} : null;
+  };
+
+  // The layer. `guides` draws what it must keep clear of: the shot's face box grown by FACE_MARGIN (magenta) and the
+  // character's bounds (cyan), for the review stills.
+  const Cameo: React.FC<{f: number; guides?: boolean}> = ({f, guides = false}) => {
+    const d = cameoAt(f);
+    if (!d) return null;
+    const face = guides ? getTrack(`s${d.moment.shot}-face`) : undefined;
+    const fb = face && f >= face.filmIn && f < face.filmOut ? face.boxes[f - face.filmIn] : undefined;
+    return <>
+      <Character x={d.x} y={d.y} w={d.w} pose={d.pose} light={d.light} shadow={d.shadow} opacity={d.opacity} scale={d.scale} mirror={d.mirror}/>
+      {guides && fb && <div style={{position: 'absolute', left: fb[0] - FACE_MARGIN, top: fb[1] - FACE_MARGIN,
+        width: fb[2] + 2 * FACE_MARGIN, height: fb[3] + 2 * FACE_MARGIN, border: '1px solid #ff00ff'}}/>}
+      {guides && <div style={{position: 'absolute', left: d.x - 0.52 * d.w, top: d.y - (0.66 + d.pose.lift / 100) * d.w,
+        width: 1.04 * d.w, height: 0.66 * d.w, border: '1px solid #00e5ff'}}/>}
+    </>;
+  };
+  return {Cameo, cameoAt};
+}

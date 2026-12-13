@@ -2,7 +2,7 @@
 """lyric_score.py: score lyric lines for singability before a song is made.
 
 A thin wrapper over the lyric module of the Claudia kit (adapted from the Claudia kit, MIT,
-claudia.gallery). The module is beside this file, unchanged, as claudia_kit_lyric.py, with its
+claudia.gallery). The module is beside this file as claudia_kit_lyric.py, with its
 licence in LICENSE-claudia-kit.txt. Standard library only.
 
   lyric_score.py score LYRIC.txt [--section NAME] [--mode sung|spoken|chant] [--bpm 120] [--grid]
@@ -18,11 +18,11 @@ What you get
                 acronym, a rare word that will be misheard). Per section and for the song:
                 SCANSION and ASSONANCE, 0 to 100. Writes nothing.
   line          the same for one line.
-  rewrite-loop  ranks rewrites of line N (counted through the whole file) and prints a table plus the
-                prompt for the next round. Candidates come from a file, one per line, or from any
+  rewrite-loop  ranks rewrites of line N (counted through the whole file) and prints a table. With --llm-cmd use --prompt
+                to print the next prompt too. Candidates come from a file, one per line, or from any
                 command that reads a prompt on stdin and prints candidates (--llm-cmd). The scorer
                 ranks; a person still chooses, and the song is still picked by ear.
-  fetch-dict    downloads CMUdict and its licence into ~/.cache/claudia-kit/ (or $XDG_CACHE_HOME).
+  fetch-dict    downloads CMUdict and its licence into the local cache (respects $XDG_CACHE_HOME).
 
 Layout (film-project, references/layout.md): a lyric draft is 02-treatment/words/lyrics-vNN.md; the lyric as
 sung on the chosen take is 01-song/lyrics.md. Keep candidate files in scratch outside the project.
@@ -42,6 +42,8 @@ Limits
 import importlib.util
 import pathlib
 import sys
+
+sys.dont_write_bytecode = True   # "Writes nothing": not even __pycache__ inside the skill folder
 
 HERE = pathlib.Path(__file__).resolve().parent
 

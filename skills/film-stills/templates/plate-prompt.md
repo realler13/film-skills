@@ -1,13 +1,12 @@
 # Plate prompts: a place, a prop, a look sheet, a no-face insert
 
-Each is one paragraph. Fill every `<...>`; delete bracketed parts that do not apply. Adapt "she / her" to the
+Use these for Flow cards. The examples omit any guide. Apply `references/task-file.md`, “Resolve the inputs”, before numbering references. Each is one paragraph. Fill every `<...>`; delete bracketed parts that do not apply. Adapt "she / her" to the
 character. Fixed texts (`<PLACE TEXT>`,
 `<PROP TEXT>`, `<WARDROBE TEXT>`, `<IDENTITY TEXT, SHORT FORM>`) are pasted word for word from the rules file.
 
 ## A place plate
 
-Attach: [an existing good frame of the place]. With no reference it is a text-only generation; note that in the data
-file.
+Attach: [an existing good frame of the place]. Record a text-only card when no reference exists.
 
 ```text
 A cinematic film still of an empty place: <PLACE TEXT>. [The <floor, walls, fixed objects> follow the first image:
@@ -39,23 +38,20 @@ A recurring hand is a prop: "a bare right hand with short clean nails and no rin
 
 ## A look sheet
 
-Attach: 1. the face sheet, [2. a full-figure sheet], [3. a frame that shows the outfit]. Portrait (film 2 used 2:3,
-1024x1536).
+Attach the face sheet, optionally a full-figure sheet and an approved outfit reference. Film 2 used a 2:3 portrait.
 
 ```text
 A cinematic film still: standing alone on a plain mid-grey seamless studio backdrop, front view, facing the camera,
 arms relaxed at her sides so both cuffs show, her whole figure from head to <shoes> in frame, the camera level with her
 chest, the grey floor curving up into the grey wall. She is the <woman / man / person> on the reference sheet in the
 first image: the same face, <IDENTITY TEXT, SHORT FORM>. <Each identity mark, its side in the character's terms and the
-viewer's; anything on the sheet to overrule: "not ... as on the sheet's large portrait">. [The second image shows her
+viewer's>. [The second image shows her
 full figure: take only her height and build from it, not its clothes or hair.] She wears <WARDROBE TEXT>. [The third
 image shows <these garments>: match <what>; <what is as written here instead>, and nothing else comes from it.] One
 natural pose, calm, warm and at ease. Soft even white studio light from the front and above, true colours, a faint
 shadow at her feet. A full-length shot, her whole figure in frame with room around her. The picture fills the whole
 frame edge to edge. Shot on 35mm film, fine grain. No text, no letters, no logos.
 ```
-
-Show the look sheets to the director before any shot still is made.
 
 ## A no-face insert (hands, objects, point of view)
 

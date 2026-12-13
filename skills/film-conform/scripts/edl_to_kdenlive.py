@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Write a Kdenlive project (MLT XML) of an EDL, for the director to trim and move clips in Kdenlive.
+Needs python3 and ffprobe on PATH (source lengths): it stops when ffprobe is missing or a source length cannot be read.
 
   python3 edl_to_kdenlive.py 11-cut/rough-v18.json        # -> 11-cut/rough-v18.kdenlive (never overwrites)
   python3 edl_to_kdenlive.py 11-cut/rough-v18.json --out PATH
@@ -15,13 +16,15 @@ frames: in = round(srcIn * fps / speed). The sub-frame part of srcIn is not repr
 reader (kdenlive_to_edl.py) keeps the base srcIn exactly and adds (in - round(srcIn*fps/speed)) * speed /
 fps, so an untouched clip comes back digit for digit.
 
-Check the file loads without the GUI: melt 11-cut/rough-v18.kdenlive -consumer xml:/dev/null (written to /dev/null,
-never played).
+Check the file loads without the GUI: QT_QPA_PLATFORM=offscreen melt 11-cut/rough-v18.kdenlive -consumer xml:/dev/null
+(written to /dev/null, never played). The variable matters: a qtblend transition makes MLT start Qt, and with no
+display (an agent's sandbox, a headless box) Qt aborts with SIGABRT (12 Dec 2026).
 """
 import argparse
 import json
 import math
 import sys
+sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 import uuid
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
@@ -89,7 +92,9 @@ def main():
             sources.append(s["source"])
     for src in sources:
         info = source_seconds(src)
-        frames = rnd(info[0] * fps) if info else 1
+        if not info:   # a 1-frame fallback wrote invalid producers (out=-1) without a word
+            sys.exit(f"edl_to_kdenlive: cannot read the length of {src} (missing file, or ffprobe not on PATH)")
+        frames = rnd(info[0] * fps)
         pid = f"chain{len(bin_ids)}"
         bin_ids[src] = (kid, pid, frames)
         bin_xml += [f' <chain id="{pid}" out="{frames - 1}">', prop("length", frames), prop("eof", "pause"),

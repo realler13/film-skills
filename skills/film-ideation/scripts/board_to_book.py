@@ -3,7 +3,7 @@
 film-books' build_book.py reads, so the board can be shown as an HTML page with a note box per shot.
 
   python3 board_to_book.py 06-production/board.json --fps 24 [--stills DIR] [--lines lines.json] [--out 06-production/board-book.json]
-  python3 <film-books>/scripts/build_book.py 06-production/board-book.json --template <film-books>/templates/board.html --out 06-production/pages/board.html
+  Use the card data in a film-books pagekit page (see references/storyboard.md, section 10).
 
 Paths follow film-project's folder standard (numbered-v1): the board is 06-production/board.json, its card data
 06-production/board-book.json (the default, beside the board) and the page 06-production/pages/board.html.
@@ -20,7 +20,8 @@ What goes where
   notes                   note
   lines                   line: the line numbers, or their text when --lines gives a table
   motion_tier sung        sung: true
-  motion_tier motion/sung video.seconds = take_seconds (counted on the page as a take to generate)
+  motion_tier motion/sung video.seconds = take_seconds (the take length; with no prompt yet the page lists the shot as
+                          still to make, not as a take to generate)
   plate                   frame: the picture DIR/<plate>.<png|jpg|jpeg|webp>, when --stills is given
   budget.take_seconds     budget.total, unit "s"
   lead_on_screen          the page's summary line: the lead's share of screen time against the target
@@ -68,6 +69,8 @@ def main():
             board = json.load(f)
     except (OSError, ValueError) as e:
         fail(f"cannot read {a.board}: {e}")
+    if a.fps <= 0:
+        fail("--fps must be positive")
     shots = board.get("shots")
     if not isinstance(shots, list) or not shots:
         fail("the board has no shots")
@@ -103,6 +106,12 @@ def main():
             c["sung"] = True
         if tier in ("motion", "sung") and isinstance(s.get("take_seconds"), (int, float)):
             c["video"] = {"seconds": s["take_seconds"]}
+        if tier == "motion" and s.get("stillPlanned") is False:
+            items = s.get("ingredients")
+            if s.get("plate") or not isinstance(items, list) or not items or not all(
+                    isinstance(item, str) and item.strip() for item in items):
+                fail(f"{sid}: a motion shot without a start needs ordered ingredients and no plate")
+            c["note"] = " · ".join(filter(None, [c.get("note"), "Ingredients only: " + ", ".join(items)]))
         if a.stills and s.get("plate"):
             for ext in ("png", "jpg", "jpeg", "webp"):
                 p = os.path.join(a.stills, f"{s['plate']}.{ext}")

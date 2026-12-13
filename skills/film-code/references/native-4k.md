@@ -7,11 +7,8 @@ the render and its checks; the whole film's master, the upscale of generated pic
 
 ## Sizes
 
-| Stage | Size | Why |
-|---|---|---|
-| Review, mixed film | the cut's working size (1280x720 in the director's process; film 6 cut at 1920x1080) | the piece cuts against takes at that size |
-| Review, all-code film | the design size (film 5: 1920x1080) | nothing to match; the design size is the cheapest faithful view |
-| Master | 3840x2160 | delivery for YouTube and X in 4K |
+Review at the cut's working size, normally 1280x720. A documented design size can differ. Films 5 and 6
+used 1920x1080 for review. Deliver code at native 3840x2160 after the director locks the edit at C10.
 
 ## Design at one size, scale the rest
 
@@ -25,24 +22,23 @@ the render and its checks; the whole film's master, the upscale of generated pic
 - **A 720p design scales by 3 to reach 3840x2160** (1280 x 3). Check that every pixel-sized effect still reads the
   same at the review scale and the master scale before the master render (two stills side by side).
 - **Same edit data.** The master render reads the same timeline, slots and layer data as the approved cut; no
-  hand edits between review and master. For a mixed film, code segments render natively at 4K from the edit data
-  of the approved 720p cut while the generated picture is upscaled (`film-finish`; untested for a mixed film,
+  hand edits between review and master. For a mixed film follow `film-finish`, “Which path for each element”.
+  Keep clean generated plates separate from code. Upscale only the generated picture (untested for a mixed film,
   Nov 2026).
 
 ## The master render (film 5's shape)
 
-1. Refuse to start unless the approved cut is the current one, and unless the output name is free.
-2. Take an exclusive lock on the frame folder.
-3. Write or compare a **source fingerprint**: width, height, fps, frame count, antialias setting, GL backend,
-   browser version, and a hash of every frame's sources. A fingerprint that differs from the saved one stops the
-   render ("Source changed since checkpoints were rendered").
-4. Verify every saved frame against its digest; list the rest as pending. Render pending frames with 3 software
-   pages (film 5's default), checking each PNG is 3840x2160 and its shot is built.
-5. Per frame: write the PNG to a temporary name, rename it, then write its digest. A PNG without a digest is
-   adopted only if a fresh render gives the same bytes.
-6. Re-check the fingerprint after the last frame, then encode.
+1. Confirm the current cut is the approved version and reserve a fresh master name. Use
+   [the render locks](rendering.md#pages-and-locks) and the same source fingerprint and resume checks
+   as a review run. A source change invalidates the run.
+2. Verify 3840x2160 and the expected built shot for every frame. A placeholder has the right dimensions too.
+   Use `10-code/out/<piece>-4k-vNN/frames/` for the native render.
+3. Run `python3 "$SKILLS/film-code/scripts/frame_hashes.py" manifest 10-code/out/PIECE-4k-v01/frames --size 3840x2160`
+   with the actual piece and version. It writes `10-code/PIECE/frames-4k-v01.sha256.json`.
+   Recheck the fingerprint and verify the manifest before encoding.
 
-The encode (film 5, H.264 for upload, BT.709 written into both the stream and the container):
+For a whole film, the finishing stage can use this H.264 upload example from film 5.
+Substitute the real paths, frame rate and approved audio filter. Write BT.709 into the stream and container.
 
 ```bash
 ffmpeg -nostdin -n -framerate 30 -start_number 0 -i 10-code/out/PIECE-4k-v01/frames/f%05d.png \
@@ -53,26 +49,25 @@ ffmpeg -nostdin -n -framerate 30 -start_number 0 -i 10-code/out/PIECE-4k-v01/fra
   -c:v libx264 -profile:v high -crf 16 -preset medium -pix_fmt yuv420p \
   -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
   -bsf:v h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1 \
-  -c:a aac -b:a 256k -movflags +faststart+write_colr 13-final/master/out/SLUG-4k-master-v01.mp4
+  -c:a aac -b:a 256k -ar 48000 -movflags +faststart+write_colr 13-final/master/out/SLUG-4k-upload-v01.part.mp4
 ```
 
-Encode to a temporary file and hard-link it to the final name, which fails if the name exists. Whether the upload
-file is H.264 or a mezzanine (ProRes) is decided in `film-finish`.
+Encode to a temporary file, hard-link it to the final name (which fails if the name exists), then remove the
+temporary `.part.mp4` link. This is the H.264 upload file; the ProRes mezzanine master is made in `film-finish`.
 
 ## Checks before hand-off
 
-- **Media**: ffprobe counts exactly the film's frames at 30/1 and 3840x2160, profile High, `bt709` primaries,
+- **Media**: ffprobe counts exactly the film's frames at the project rate (here 30/1) and 3840x2160, H.264 profile High, `bt709` primaries,
   transfer and matrix; duration equal to the review cut's; the encoder settings readable in the stream; the index
   (`moov`) before the media data (faststart).
-- **Audio unchanged from the approved cut**: film 5 hashed the AAC packets (payload, timestamps, priming and tail)
+- **Check sound against the approved cut.** For matching AAC settings film 5 hashed the AAC packets (payload, timestamps, priming and tail)
   of the master and of the approved review cut and required them equal.
-- **The picture is the approved picture**: at a fixed list of sample frames (film 5 used seven, from the first
-  frame to the closing tableau), decode the frame from the approved cut and from the master, and compare each with
+- **The picture is the approved picture**: compare every frame of the master with the approved cut on 160x90
+  thumbnails (`film-finish/references/master.md`); for the side-by-side look, at a fixed list of sample frames (film 5
+  used seven, from the first frame to the closing tableau), decode the frame from the approved cut and from the master, and compare each with
   its source PNG on a 160x90 thumbnail: mean absolute error at most 5 and PSNR at least 27 for the encode against
   its own PNG, and the approved review frame against the 4K composition. A frame restaged on purpose is exempt and
   named. Publish the decoded pairs as a comparison page (`film-books`) only after every check passes.
-- **The frame manifest**: `python3 scripts/frame_hashes.py manifest 10-code/out/PIECE-4k-v01/frames --size 3840x2160`,
-  which writes `10-code/PIECE/frames-4k-v01.sha256.json`; keep it with the encode.
 
-Hand `film-finish` the master (in `13-final/master/out/`), its SHA-256, the frame manifest, the verification record
-(`13-final/master/`) and the comparison page.
+Hand `film-finish` the native frames, manifest, verification record and comparison page. For a full-film
+encode include its SHA-256 and checks under `13-final/master/`. Use the approved upload and master names.

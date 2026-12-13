@@ -1,62 +1,61 @@
-# A round of director's notes on a cut
+# A round of director notes
 
-The loop that film 3 ran eight times between its first graphics preview and its final. It keeps a note from
-becoming a regeneration by reflex, and keeps a fix from moving anything it did not mean to.
+## 1. Anchor the note
 
-## 1. The diagnosis file (changes nothing else)
+Use the version the director watched for `12-notes/NOTES-v04.md`, `12-notes/clicks-v04.json` and
+`12-notes/out/v04-img185.png` in this example. Follow film-director section 5 for permission and the
+verbatim record. Preserve order, wording, screenshots and labels. Append later messages by date.
 
-It goes in `12-notes/` beside the notes it answers; frames unpacked for it go to scratch outside the project.
+Lead the diagnosis in `12-notes/` with what is wrong, the proposed fix and whether any files changed.
+Keep evidence frames in scratch. A diagnosis alone must leave the cut untouched.
 
-- Unpack the delivered film whole, one image per film frame, **file number = film frame**
-  (`scripts/base_frames.sh`).
-- Unpack the takes behind each note, **file number = take frame**.
-- For each note, read every frame around it at full size. Write a table per note: take frames and what is there.
-- A note clicked on the frame (film-books' cut review page, `12-notes/clicks-vNN.json`) names the frame and a point.
-  Read that film frame, then a crop centred on the point at 2 to 3x, before anything else; name what is under the
-  point (which layer, which source) in the table. If the cause sits elsewhere in the frame or in another frame,
-  say so: he clicked where he saw it, not always where it starts.
-- End each note with the cause and "the smallest fix that will hold", and a summary table with a "needs a new
-  generation?" column (**film-director**, `references/fix-in-the-edit.md`).
-- The file's first lines say: "Nothing was changed but this file."
+- For a click, read the specified clean or labelled frame first. Crop 2 to 3× around the reported
+  `x,y` fractions of the picture. Identify the layer and source under the point. The cause can start
+  earlier or elsewhere.
+- Use film-conform section 7 for numbered film frames. Extract the underlying take with its own zero.
+  Inspect every frame around the note at full size. Tabulate film frame, take frame, observation,
+  cause, smallest durable fix and whether a new generation is necessary.
 
-## 2. The fix
+## 2. Repair and rebuild
 
-Edit data only where possible (repair keys: `references/data-files.md`). Then rebuild in this order, every time:
+Read “The rungs” in film-motion `references/edit-ladder.md` before requesting new material. Apply [repair keys](data-files.md)
+only where the project renderer understands them. Regenerate the shot map, base film and a fresh
+base-frame directory. Remeasure tracks on changed shots and rerun the data checks. A rename alone
+does not change a file's hash. Update dependent paths and verify the recorded hashes.
 
-1. the shot map (generated from the edit);
-2. the base film;
-3. the base frames (a new folder per edit hash);
-4. the tracks measured on those frames, for every shot that changed;
-5. the data checks.
+## 3. Independent review
 
-A renamed edit has a new hash and needs all five again.
-
-## 3. The independent review
-
-Someone who did not make the fix renders stills of each note's moment (before, at, after) over the new base and
-writes a review (`12-notes/CHECK-vNN.md`): a verdict per note, blockers, "for the director" (choices, not faults) and "still to be seen in
-motion" (what stills cannot show). The builder or a finisher appends a "Fixes" section answering each blocker.
+Have an independent reviewer compare before, at and after each moment on the new base. Record verdicts,
+blockers, director choices and motion still to check in `12-notes/CHECK-v05.md`. Append the builder's
+fixes. Two earlier reviews passed visible faults. The lead watches the changed moments in motion.
 
 ## 4. Verify the export by what changed
 
-| Claim | How to show it |
+Use film-conform section 5 for the export comparison, sound and black-region scan. Map changed ranges
+to notes. Investigate unexpected changes and promised fixes that produced no difference.
+
+## 5. Answer each line
+
+Write [the response](../templates/response.json.tmpl) for the answering version. Here
+`12-notes/response-v05.json` has `version: "v05"` and `answersNotesOn: "v04"`. Preserve the note id,
+words, label, time, frame, screenshot and any click. Include `kind`, `routedTo`, `status`, `changed`
+and `checked`. Record evidence such as source frames 5 to 22 and all 20 output frames checked at
+384 px. List unreported problems in `notClean` and unseen work in `notChecked`.
+
+| Kind | Route |
 |---|---|
-| only the intended frames differ | `scripts/diff_exports.py OLD.mp4 NEW.mp4` lists the differing frame ranges |
-| the sound is untouched | the same script compares a hash of the decoded audio |
-| no half-black or dropped-layer frames | `scripts/black_region_scan.py`; the graphics pass's rendered-frames check (**film-graphics**) |
-| unchanged shots are identical | the differing ranges fall inside the shots that were edited |
+| edit | Edit data in film-conform section 2 |
+| still | Director's card in film-stills, “Run the stills stages” |
+| take | Regeneration item citing the note id in film-takes section 4 |
+| code | Versioned piece in film-code section 1 |
+| graphics | Motion pass in film-graphics section 0 |
+| text | Timed or sourced copy in film-text section 1 |
 
-Film 3's v5.3 note reads: "against v5.3's overlay only film 4530 to 4598 differ"; "the sound decodes to the same
-samples (same SHA-256)".
+Use FIXED, PARTLY FIXED, SEEN (decision pending, unchanged) or OPEN (name the route).
+Append corrections with the same id, `corrects` and date. Never rewrite a shown answer.
 
-## 5. The answer as data
+## 6. Show the result
 
-The answer to the round is `12-notes/response-vNN.json` (`templates/response.json.tmpl`): per note line its kind,
-status, route, what changed and how it was checked, read by the cut review page (**film-books**). The notes file
-itself stays verbatim. Corrections are new rows, never edits. `references/rough-cut.md` section 7.
-
-## 6. The lead looks, then the director
-
-The lead watches the changed moments in motion before the director is told (twice a checker's PASS was wrong:
-**film-workflows**). The preview goes out under a new name. What the director then accepts as it is goes into the
-final record.
+Use film-books section 3 for the review page. Keep failed takes in logs. Put the decision next to
+the relevant picture, with a recommended option preselected. Ask the director on hard calls under
+film-director section 3. Record accepted exceptions with the final version.

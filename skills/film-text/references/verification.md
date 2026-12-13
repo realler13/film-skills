@@ -24,9 +24,10 @@ every run wrote to a scratch folder. Re-check after changing a script.
 
 - Every JSON template parses. `cards.json.tmpl`, `hookCards.json.tmpl` and `dialogue.json.tmpl` run end to end
   through `make_phrases.mjs`, `lyric_gate.mjs`, `make_vtt.mjs` and `validate_vtt.mjs`.
-- `LyricLayer.outline.tsx` and `LabelLayer.outline.tsx` pass `tsc --noEmit` (strict) against Remotion 4.0 and
-  React 19 with stub `film.ts` and `PlateSpace.tsx` files and the JSON templates as data. **They were not
-  rendered.** They are outlines: expect to adjust the look and the imports.
+- `LyricLayer.outline.tsx` and `LabelLayer.outline.tsx` passed `tsc --noEmit` (strict) against Remotion 4.0 and
+  React 19 with stub `film.ts` and `PlateSpace.tsx` files, before they imported `FilmSpan` from film-graphics'
+  spans template (`film-graphics/templates/spans.tsx`); not re-run since. **They were not rendered.**
+  Copy that file alongside `film.ts` in `src/vfx/` and adapt the shot data to the project.
 
 ## Not checked
 
@@ -34,26 +35,18 @@ every run wrote to a scratch folder. Re-check after changing a script.
 - `caption_track_off.mjs --top` was checked by reading the bytes back, not in a range of players. Film 2 used the
   same patch; players are free to ignore it.
 - The statement that some browsers do not show an MP4's embedded text track rests on one director's browser in
-  film 2's reviews. Test in the browser your audience uses.
+  film 2's reviews. Ask the lead to check the target player.
 - `analyze_audio.py` assumes 4/4 and was only run on one song. Its windows were tuned at 30 fps and are scaled by
   frame rate; the 24 fps run above is the only test of that scaling.
 - `lyric_gate.mjs` reads data only: it does not check the safe area, covering layers or size (rules 3 to 5 in
   `lyric-gate.md`). Film 2's gate did, with a model of its own layers that is specific to that film.
-- `check_text_cards.mjs` was run on invented data only; no documentary has used it yet.
+- `check_text_cards.mjs` was run on invented data only; its documentary use was untested in that pass.
 - The hold rules (0.75 s, 0.25 s a word; 1.5 s, 1/16 s a character) are film 2's reading tiers converted from
   24 fps frame counts. They were tuned for a music video's graphics, not tested on documentary lower thirds.
-- Platform and legal statements in `credits-and-labels.md` and `real-people.md` come from secondary summaries
+- Platform and legal statements in `real-people.md` come from secondary summaries
   read in November 2026.
 - Film 2's lyric builder (slots, luma, shadows) and its gate are described from its spec and tool notes; they are
   not generalised into scripts here, because they depend on that film's tracks and layers.
 
-## Second pass (a reviewer, 23 November 2026, same machine)
-
-Re-run from a scratch folder: every script's `--help` (exit 0); `make_phrases.mjs` on film 1's data (89 phrases,
-identical; `--check` exits 0); `lyric_gate.mjs` on the same (`lyrics 306/311`, the five pickups); `make_vtt.mjs`
-(byte for byte equal to film 1's caption file) and `validate_vtt.mjs` (all checks pass); `caption_track_off.mjs`
-on a new 13-second test film (on by default until it ran; `--top 8`; still decodes); `check_text_cards.mjs` with
-and without the label row (pass; then `FAIL labels`, exit 1); and one chain on an invented word table in the
-shape `film-takes`' `word_times.py` writes: `words_to_cards.mjs`, `check_card_timing.mjs`, `make_phrases.mjs`,
-`lyric_gate.mjs` (7/7), `make_vtt.mjs`, `validate_vtt.mjs`. `inspect_vocal.py` and `analyze_audio.py` were not
-run again beyond `--help`. Film 2's own gate was run read-only to confirm its count (334 of 338 on that day).
+A repeat on 23 November 2026 also passed seven invented words through the complete pipeline from
+the film-takes table to validated VTT. These are historical results. Recheck the project after edits.

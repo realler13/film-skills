@@ -1,1 +1,1 @@
-Choose how each shot moves (AI video supplier, code, still with a camera move, reuse) and plan takes inside a budget. Use for "which supplier", "plan the takes".
+Plan shot movement, check take budgets, move a still, join or loop clips and find motion faults that can be fixed in the edit.

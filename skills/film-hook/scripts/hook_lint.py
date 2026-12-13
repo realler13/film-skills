@@ -2,13 +2,13 @@
 """Hook lint: read a Suno request (style, exclude list, lyric) for the choices that measured flat, before any
 credit is spent. It points to lines to rethink; it does not judge a song. Only the ear does that.
 
-  python3 hook_lint.py --request 01-song/tasks/suno-brief-r04.md --title "Please approve"
-  python3 hook_lint.py --style style.txt --exclude exclude.txt --lyrics lyric.md --title "Please approve"
+  python3 hook_lint.py --request 01-song/tasks/suno-brief-r04.md --title "Stay here"
+  python3 hook_lint.py --style style.txt --exclude exclude.txt --lyrics lyric.md --title "Stay here"
   python3 hook_lint.py --request a.md --request b.md --title "..." --json      # several directions side by side
 
 --request reads a Markdown file and takes the first fenced block after a heading or bold line that names the
 style, the exclude list and the lyric ("## Style", "**Suno style**", "## Exclude styles", "**Lyric**"). Each field
-must be in its own fenced block: a style written as a plain paragraph (film-ideation's suno-brief.md shape) is not
+must be in its own fenced block: a style written as a plain paragraph is not
 found, and a field that is not found is reported as a WARN (missing-field). Use --style, --exclude and --lyrics
 for files laid out another way.
 Run from the film root; paths are as given. Standard library only. Writes nothing.
@@ -24,7 +24,7 @@ Checks (FAIL exits 1; WARN is printed, and fails too with --strict):
   answer-banned     WARN  the exclude list bans what answers a hook: backing vocals or singers, choir, crowd, gang
                           shouts, chant, second singer, call and response, harmonies, melismatic runs
   no-answer         WARN  no line in parentheses inside a chorus or hook section (nothing answers the title)
-  late-title        WARN  more than --max-words-before (20) sung words before the first title line
+  late-title        WARN  more than --max-words-before (20) sung words before the first title
   title-count       WARN  the title is sung fewer than --min-title (6) times
   quoted-lyric      WARN  the style quotes words that are also in the lyric ("hold NOW", "sing QUAN-tum")
   syllable-notes    WARN  the style spells out syllables or stresses in capitals (QUAN-tum, POST)
@@ -60,12 +60,16 @@ def blocks_from_request(path):
         m = re.match(r"\s*(?:#+\s*|\*\*)(.*)", line)
         if m and (line.lstrip().startswith("#") or line.lstrip().startswith("**")):
             h = m.group(1).lower()
-            if "exclude" in h:
+            if re.match(r"\s*#\s", line):
+                want = None   # the document title (# ...) never arms a slot
+            elif "exclude" in h:
                 want = "exclude"
             elif "lyric" in h:
                 want = "lyrics"
             elif "style" in h:
                 want = "style"
+            else:
+                want = None   # an unrelated heading ends the search (a title must not arm the lyric slot)
     return out
 
 
@@ -115,25 +119,31 @@ def lint(style, exclude, lyric, a):
     for p in ANSWERS:
         for m in re.finditer(p, exclude, re.I):
             add("WARN", "answer-banned", f"exclude list bans '{m.group(0)}', which could answer the hook")
-    hook_secs = [(t, ls) for t, ls in secs if re.search(r"chorus|hook", t, re.I)]
+    hook_secs = [(t, ls) for t, ls in secs if re.search(r"(?<!pre-)(?<!pre )\b(?:chorus|hook)\b", t, re.I)]
     if lyric and hook_secs and not any(re.match(r"\(.*\)", l) or re.search(r"\(.+\)", l) for _, ls in hook_secs for l in ls):
         add("WARN", "no-answer", "no line in parentheses inside a chorus or hook: nothing answers the title")
     if lyric and not hook_secs:
         add("WARN", "no-answer", "no section tagged chorus or hook")
     if a.title and lyric:
-        tw = " ".join(norm(a.title))
-        before, found = 0, None
-        for i, (_, l) in enumerate(sung):
-            if tw in " ".join(norm(l)):
-                found = i
-                break
-            before += len(norm(l))
-        count = sum(" ".join(norm(l)).count(tw) for _, l in sung)
-        res["stats"].update({"title_count": count, "words_before_title": before if found is not None else None})
-        if found is None:
+        title = norm(a.title)
+        words_seen, before, count = 0, None, 0
+        for _, line in sung:
+            words = norm(line)
+            pos = 0
+            while pos < len(words):
+                if title and words[pos:pos + len(title)] == title:
+                    if before is None:
+                        before = words_seen + pos
+                    count += 1
+                    pos += len(title)
+                else:
+                    pos += 1
+            words_seen += len(words)
+        res["stats"].update({"title_count": count, "words_before_title": before})
+        if before is None:
             add("WARN", "late-title", f"the title '{a.title}' is never sung as written")
         elif before > a.max_words_before:
-            add("WARN", "late-title", f"{before} words are sung before the first title line (more than {a.max_words_before})")
+            add("WARN", "late-title", f"{before} words are sung before the first title (more than {a.max_words_before})")
         if count < a.min_title:
             add("WARN", "title-count", f"the title is sung {count} times (fewer than {a.min_title})")
     lyric_words = {w for _, l in sung for w in norm(l) if len(w) > 2}

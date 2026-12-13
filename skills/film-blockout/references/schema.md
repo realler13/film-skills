@@ -1,6 +1,6 @@
 # Blockout formats
 
-Four files per location and one per review. Every number is in metres unless it says otherwise. Fields marked
+Two source files per location, plus generated outputs and review data. Every number is in metres unless it says otherwise. Fields marked
 "(page)" only change the drawing. The renderer is forgiving: a missing optional field takes the default named here,
 and a misspelt field is silently ignored, so read the card after every edit.
 
@@ -10,7 +10,7 @@ and a misspelt field is silently ignored, so read the card after every edit.
 
 | Field | Meaning |
 |---|---|
-| `schema` | `"film-blockout/1"` (film 7's one-file scenes say `human-blockout/1`; the code reads both) |
+| `schema` | `"film-blockout/1"`. Convert legacy one-file scenes with `scripts/split_scene.py`. |
 | `location` | The location id, equal to the folder name (`L03`) |
 | `sets` | The catalog set ids this location stands for (`["PASSAGE", "FREIGHT", "CAB"]`); `check_cameras.py` uses it to know which shots need a camera here |
 | `set` | Optional display id shown on plans and cards (defaults to `location`) |
@@ -119,7 +119,7 @@ The mannequin is capsules for limbs, a box torso, a head with a nose block (so t
 ## 3. Generated: `06-production/blockouts/out/<L##>/` (git-ignored, `render.mjs`)
 
 - `plan.png`: the plan with every camera of the location and a legend of tags.
-- `<ID>-guide.png`: 1280 x 720, clean. The one attached to the prompt.
+- `<ID>-guide.png`: 1280 x 720, clean. Available for a still composition guide. See [codex-lines.md](codex-lines.md) section 2.
 - `<ID>-card.png`: for the director only: title line, brief, single-camera plan with people, labelled view, the
   question, the first 18 layout lines.
 - `layout.json`: `{_about, <ID>: {shot, camera (+ yaw, pitch, hfov, vfov), items: [{id, label, u, v, heightFrac,
@@ -148,6 +148,7 @@ anatomical RIGHT (or LEFT) nearer the camera". Occlusion is not computed.
   "schema": "film-blockout-review/1",
   "page": "locations.html",
   "built": "2026-11-30T21:10:00Z",
+  "pageBuilt": "2026-11-30 13:10 PT",
   "exported": "2026-11-30T22:41:07Z",
   "shots": [
     {
@@ -163,25 +164,28 @@ anatomical RIGHT (or LEFT) nearer the camera". Occlusion is not computed.
 }
 ```
 
-- Only shots with something set are listed. `verdict`: `"right"`, `"wrong"` or `null`. `answer`: `{id, label}` or
+- Shots with something set are listed, and every shot whose question has a pre-ticked default (its answer
+  carries `byDefault: true`); `apply_review.py` skips a shot that carries only that default. `verdict`: `"right"`, `"wrong"` or `null`. `answer`: `{id, label}` or
   `null`. `note`: trimmed text. `set` is the location id.
 - `camera`: only when the director saved one; metres to 0.01, roll to 0.1 degree, focal in whole mm, `up` (3
   decimals) only for straight-down cameras.
 - `cameraFrom`: the scene camera when the page was built, on every listed shot. `apply_review.py` refuses a shot
   whose `cameraFrom` no longer matches the file (2 mm, 0.5 mm focal, 0.05 degree roll).
-- Saved unedited as `06-production/reviews/LOCATIONS-YYYYMMDD-HHMM.json` (the export time).
+- Keep the original in `06-production/reviews/`. Imports use `LOCATIONS-YYYYMMDD-HHMM.json` with a suffix if two exports share a minute.
 
 ## 5. Quick answers: `06-production/blockouts/review-choices.json`
 
 `{"_about": "...", "S070": [{"id": "keep", "label": "Keep S070, from above"}, {"id": "S070-ALT", "label": "..."}]}`.
-At most 8 per shot (the page adds "Other (write a note)"); a shot and its `-ALT` get the same list. An `id` that is
-another shot id means "use that camera".
+Mark the recommended answer `"default": true`: it shows pre-ticked and an unanswered question exports it
+with `"byDefault": true`. At most 8 per shot (the page adds "Other (write a note)"); a shot and its `-ALT` get the same list. An `id` that is
+another shot id means "use that camera". It does not approve the old view. The
+`other` choice needs an actual note to answer a question.
 
 ## 6. Per-film settings: `project.json` "blockout"
 
 Optional: `{"title": "<page title>", "storageKey": "<film>-blockout-review-v1", "exportPrefix": "<film>-blockout-review",
 "priorLabel": "first frames"}`. Defaults come from the project's `title` and `slug`. Change `storageKey` only with
-a reason: the director's unsaved marks live under it in his browser. `"scripts": "src/blockouts"` names a pinned copy
+a reason: the director's unsaved marks live under it in the browser. `"scripts": "src/blockouts"` names a pinned copy
 of this skill's `scripts/` for film-project's `check_gates.py` (it otherwise looks in `src/blockouts/`, then for
 film-blockout installed beside film-project).
 

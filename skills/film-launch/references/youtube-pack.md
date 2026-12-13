@@ -1,17 +1,17 @@
 # The video platform pack
 
-Worked examples: film 3's pack for a long-form music video on YouTube, and film 4's for its 4K upload. Limits and
-form fields are November 2026's; re-check them on the platform's help pages.
+YouTube settings and limits below were checked 12 Dec 2026. Keep studio choices distinct from
+platform limits and verify channel eligibility on the day. Use the film root and set `LAUNCH` as in the main skill.
 
 ## The 4K upload file
 
 The pack describes one file: the upload file `film-finish` made and named in `13-final/FINAL.md`, never the ProRes master
 and never a 720p review cut. Film 4's: H.264, 3840x2160, 24 fps, 4,771 frames, 3:18.79, 536 MB, yuv420p, with
-BT.709 primaries, transfer and matrix written into the stream.
+BT.709 primaries, transfer and matrix written into the stream. Set `FILM` and `SHA256` from the record and substitute the actual measurements below.
 
 ```bash
-python3 scripts/check_upload.py 13-final/master/out/<slug>-4k-upload-v01.mp4 --size 3840x2160 --fps 24 \
-    --frames 4771 --seconds 198.79 --sha256 <the hash in FINAL.md> --json 13-final/launch/upload-check.json
+python3 "$LAUNCH/scripts/check_upload.py" "$FILM" --size 3840x2160 --fps 24 \
+    --frames 4771 --seconds 198.79 --sha256 "$SHA256" --json 13-final/launch/upload-check.json
 ```
 
 - It fails on another size or frame rate, a frame count that is not the approved cut's, a duration off by more
@@ -25,12 +25,10 @@ python3 scripts/check_upload.py 13-final/master/out/<slug>-4k-upload-v01.mp4 --s
 
 ## Thumbnails from the 4K file
 
-- Frames are taken from the 4K upload file, or from its graphics-free base at 3840x2160 when the clean picture is
-  wanted. Never from a 720p cut: `make_covers.py --require-source 3840x2160` refuses a smaller frame.
-- Two sets: masters at 3840x2160 PNG (`--size 3840x2160 --format png --max-bytes 0 --prefix master-`), kept beside
-  the pack and out of git, and the upload files at 1280x720 JPG under 2 MB (film 4) or under 1 MB (film 5's own
-  limit).
-- A frame from the uploaded film shows what the film shows; that is the only promise a thumbnail makes.
+YouTube recommends 3840x2160, minimum width 640 pixels. Desktop uploads allow up to 50 MB.
+Keep 4K PNG masters and compact 1280x720 JPG copies under 2 MB as a studio fallback. Use the main
+skill's section 4 to make them. Eligible long videos can test up to three titles, thumbnails or pairs.
+Shorts are excluded from that test. Keep the studio opening-frame rule even where custom upload is available.
 
 ## Titles
 
@@ -45,7 +43,7 @@ Three options, numbered, each followed by its count and a reason:
    66/100 · says what happens
 ```
 
-- Under 100 characters; the first 50 to 60 are what a phone shows.
+- The platform allows 100 characters. Keep studio titles under 100 and put the hook in the first 50 to 60 for small screens.
 - Keep one shape across a series, so the films read as a set.
 - The recommendation is first; the director picks.
 
@@ -59,27 +57,26 @@ the film turns on. Film 3's opens "A six-room motel in the high desert, sold." N
 **3. Chapters.** One per section of the song, each named by the sung line that opens it:
 
 ```text
-0:00 Run my AI here, on my home PC
-0:16 Put it in the cloud, it could work all night
-0:30 Five percent. Still mine.
+00:00 Run my AI here, on my home PC
+00:16 Put it in the cloud, it could work all night
+00:30 Five percent. Still mine.
 ```
 
-- The first is `0:00`. At least three. Each at least 10 seconds; the last runs to the film's end.
-- The time is the second in which that line's caption cue starts. The checker compares the text with the caption
+- The first is `00:00`. Use at least three ordered chapters, each at least 10 seconds through the film’s end.
+- After the first chapter use the second in which that line's caption cue starts. The checker compares the text with the caption
   track, so a re-cut that moves a line is caught. Use the caption file that is uploaded with the film (film 4: the
   sung lyric only, from the karaoke timing), on the 4K file's clock.
 - A repeated line gets a note in brackets ("(last chorus)"), which the checker ignores.
 
 **4. The credits block.** The wording is `film-text`'s (`film-text/references/credits-and-labels.md`), copied
-word for word and required by the checker (`--require-file`); "Omni 1.2", never "Veo" (`--forbid Veo`). One
-sentence per craft, then what is real and what is generated.
-Example of the last part: "The people in the news clips are real and appear only in their own footage, each with
-its source on screen; nobody real is generated or imitated. The news cards are a plain fictional look with no real
-channel, and the anchor's two short lines are generated voices, modelled on no one. Every other picture is
-generated."
+word for word and checked with `--require-file`. Use the actual picker name from production. Current Flow
+video uses Omni (Flash 1.2 or the model shown, checked 12 Dec 2026). State which pictures and voices
+were generated and which appear only in source footage. Credit each craft once.
 
-Then the skills credit, alone on its own line, on every new film (director, 12 Dec 2026), word for word and required
-by the checker (`--require`):
+Every YouTube description of a new film (released from 12 Dec 2026 on), its Shorts included, carries this exact
+standalone line, and the checkers require it. Older films keep the wording they were posted with (the Buffer
+agent's); mark them with `--older-film` for `check_youtube_pack.py` and a top-level `"older_film": true` in
+`launch.json`, the Shorts plan and the publish data.
 
 ```text
 Made with our open film skills: https://github.com/realler13/film-skills
@@ -88,7 +85,7 @@ Made with our open film skills: https://github.com/realler13/film-skills
 **5. The song's link.**
 
 **6. Character and fan-work credits.** The open character's credit as its terms ask. Then the fan-work line. It
-names every company, publisher, person and artist shown, heard or named: it is long, and it is meant to be.
+names the companies, publishers, public figures and artists shown, heard or named: it is long, and it is meant to be.
 
 **7. Reference links.** Three headed sections:
 
@@ -114,12 +111,24 @@ Before this one
 earlier films' descriptions ("the artists who got me into this") was left out to fit. Decide what is optional
 before writing, and list what was dropped in the upload notes.
 
-**No angle brackets**: the platform refuses them.
+Angle brackets are forbidden in both titles and descriptions. Disclose realistic altered or synthetic material in Studio. End screens require a video of at least 25 seconds.
 
 ## Tags
 
 One line, comma separated, 500 characters at most: the series, the lead, the title in its forms, the tools, the
-film's subjects. No names of private individuals.
+film's subjects. Count one comma between tags and two extra quotation marks for each tag containing spaces. Avoid private names.
+
+## Premiere and the pinned comment (director, 12 Dec 2026)
+
+"yes, premiere and pinned comment for all": every long film is scheduled as a YouTube Premiere (`UPLOAD.txt` and
+film-publish's upload page pre-tick it) and gets a pinned comment. Shorts get neither.
+
+`PINNED-COMMENT.txt` (from `templates/PINNED-COMMENT.txt`) holds only the words to post, about 600 to 1,000
+characters: one or two lines on how the film was made that are not in the description (a fact from `FINAL.md` or
+the production journal), then `Before this one:` and a line per earlier Slop Tape film with its link. No "pin
+this", no instructions inside: the director pastes the file as it is. The after-release checklist carries
+"The director posts and pins the comment on the watch page (⋮ → Pin)". `check_youtube_pack.py` fails a long film's pack
+without it, outside 600 to 1,000 characters, without the earlier films' links, or with instructions inside.
 
 ## The upload notes
 
@@ -129,10 +138,12 @@ a character count, a link).
 
 ## The checker
 
+Set `VTT` to the caption sidecar from the final record. Replace the example duration and use the sources for this cut.
+
 ```bash
-python3 scripts/check_youtube_pack.py 13-final/launch/youtube --vtt 13-final/master/out/<slug>.en.vtt \
+python3 "$LAUNCH/scripts/check_youtube_pack.py" 13-final/launch/youtube --vtt "$VTT" \
     --film-seconds 198.79 --urls 04-archive/sources.csv --require-file 13-final/launch/wording.txt \
-    --forbid "[YOUTUBE LINK]" --forbid Veo
+    --forbid "[YOUTUBE LINK]" --forbid "[LINK]"
 ```
 
 - `--urls` takes a text file of URLs (one per line) or a CSV with a `url` column: every one must be in the
@@ -140,13 +151,12 @@ python3 scripts/check_youtube_pack.py 13-final/launch/youtube --vtt 13-final/mas
 - `--require-file` is a text file of lines that must appear word for word: the director's credit sentences, the
   character credit, the earlier films' links.
 - `--forbid` catches placeholders and names that must not appear (a model's old name; a private person's name).
-- It reads the pack and writes nothing. Run it before the page is built; the page builder can be told to run it.
+- It reads the pack and writes nothing. Run it before the page is built.
 
 ## The release slot and the route
 
-`UPLOAD.txt` names the release slot (from the posts calendar, one film a week) and the route: a Buffer draft of
-type `regularVideo` (untested for a full film, Nov 2026) or an upload by hand. Either way the custom thumbnail,
-the captions and the end screen are set in YouTube Studio by hand. `references/buffer-film.md`.
+Use [the delivery route](buffer-film.md) in `UPLOAD.txt`. The director sets thumbnails, captions and the
+end screen in YouTube Studio after processing.
 
 ## What a project adds on top
 

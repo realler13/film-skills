@@ -19,7 +19,7 @@ status  says whether the recorded inhibitor is alive; exit 0 if it is, 1 if not.
 
 Options:
   --why TEXT      shown in the system's inhibitor list (default "long film job")
-  --pidfile FILE  default: ${XDG_STATE_HOME:-~/.local/state}/film-keep-awake.pid
+  --pidfile FILE  default: film-keep-awake.pid in the user state folder
   -h, --help      this text
 
 Notes:

@@ -1,15 +1,12 @@
 # X: the film's thread
 
-The director's channels after the first launches (November 2026): **the video platform and X are the two main
-channels**; the long professional post (`references/linkedin.md`) is occasional, for the director's own musings and
-articles. Making-of material goes to X as well. Platform behaviour below is as observed in November 2026: re-check
-it on the day.
+The studio uses YouTube and X for films and X for making-of material. Recheck the account on the day.
 
 ## What gets a post
 
 - **Every film**: a thread of its own, with the whole film uploaded natively. X plays a video from the post itself;
   a link to the video platform is not the same thing. A 30 s cut is a fallback for a later post, not the film's post.
-- **Every Short on the calendar** gets a thread too: its shape, its links and its day are `film-shorts`.
+- Give each eligible Short a thread per `film-shorts` sections 6 and 7.
 - **One pinned post** for the series, in the director's approved wording, character for character, with a reply per
   film.
 
@@ -17,44 +14,44 @@ it on the day.
 
 The file is film-finish's 4K upload file, the same one the video platform gets, unless X refuses it.
 
-- **Limits on the day: not recorded.** X's size, length and resolution limits for the director's account were not
-  written down from X's own help pages in November 2026. What is recorded: the free tier was capped at about 2:20
-  for a video; film 4's 4K upload file (3840x2160, 24 fps, 3:18.8, 536 MB) was planned for the director's Premium
-  account, whose length allowed the full 3:19; whether X kept the 4K resolution or re-encoded it lower is not
-  recorded. Read the current limits on X's help pages before the post is written, and date them in the page.
+- Non-subscribers can upload up to 140 seconds and 512 MB (checked 12 Dec 2026). Check the actual
+  subscription and delivery route. Record applicable limits and date on the release page.
+  Buffer accepted a full 4K X film on 7 Dec 2026. This does not establish the served resolution.
 - **If X refuses the file** (size, length or format), ask `film-finish` for a separate X encode from the same
   master, record it in `13-final/FINAL.md`, and attach that file. Do not trim the film to fit; a shorter cut is a different
   post.
 - Run `scripts/check_upload.py` on whichever file is attached, with `--max-bytes` and `--max-seconds` set to the
   limits read that day.
-- The X film post goes after the YouTube release, the same day or the next; its slot is on the posts calendar
-  (`references/buffer-film.md`, section 5).
+- Take the X film slot from [the release calendar](buffer-film.md), section 5.
 
 ## The shape of a thread
 
 The thread is kept in `13-final/launch/x.md`; the text as sent goes to `15-buffer/texts/`.
 
 1. **The main post**: the hook in one or two lines, "made with AI, directed by a person" in the director's words,
-   and the video attached. **No link in the main post**: X shows posts with links to fewer people.
-2. **Reply 1**: the link to the full film on the video platform, and the tools in the credit's own wording
-   (`film-text`).
+   and the video attached. **No link in the main post**: the studio keeps links with the credits in reply 1. A November 2026 concern about reach was not measured.
+2. **Reply 1**: the link to the full film on the video platform, the tools in the credit's own wording
+   (`film-text`), and on its own line `Made with our open film skills: https://github.com/realler13/film-skills`
+   (55 weighted characters, a link counts as 23; every new film from 12 Dec 2026 on). Count reply 1 after adding it.
 3. **Reply 2**: one making-of line or a pointer to the rest of the series.
 
-**Claudia films: tag @claudia_popstar in the main post** (the director, 7 Dec 2026: "and don't forget to tag
-claudia_popstar"). Put the handle where her name stands ("@claudia_popstar's Eurodance single"), not in a reply only,
-and recount: a handle counts in full. Post-Quantum Now's main post was reworded from 277 to 265 to fit it.
+For Claudia films, put `@claudia_popstar` in the **main post of the film and every Short**, in place
+of her name or alone on the last line. Also keep `Claudia (@claudia_popstar) by @anabology` in reply 1.
+Recount after tagging. An earlier 277-character draft had to be shortened.
 
-Replies are posted as replies to one's own post, in order. Through Buffer, every post of the thread, the first
-included, is one entry of the draft's thread, with the video on the first entry (`references/buffer-film.md`).
+Keep replies in order. For Buffer use `film-shorts`, `references/delivery.md`, section 4.
 
 ## Counting the way X counts
 
-- A post is at most 280 **weighted** characters: a link counts 23 whatever its length (a bare domain too, and a
-  link placeholder); an @handle counts in full; characters outside the Latin and punctuation ranges count 2.
-- The builder counts every post that way and fails on one over the limit. Show the count beside each copy button.
+- For standard posts use 280 weighted characters (checked 12 Dec 2026). Normalise to NFC. Recognised
+  links count 23 each, typed mentions count in full and an emoji sequence counts two. Other characters
+  weigh one or two according to X's ranges. The local estimate can miss bare domains and complex emoji.
+  Check the final text in the composer. Show the verified count beside each copy button.
 - Film 5's builder also failed on more than 4 images per post, and on more than 3 mentions or 2 hashtags in one X
   text, with every @handle checked against a hand-kept table of verified handles. Those are the director's rules,
   not X's.
+- Tag only who is in the picture, with the handles at the end of the post. The exceptions are the Claudia
+  tag above (it may replace her name) and the creator credit in reply 1.
 
 ## Submitting a film elsewhere
 

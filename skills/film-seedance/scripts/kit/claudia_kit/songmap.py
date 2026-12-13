@@ -1,10 +1,10 @@
 """songmap: the song's beat map, hits and sections, the voiced phrases of the lead stem, and the LINE TABLE.
 
-  python -m claudia_kit songmap all BOOK.json            # beats, hits, phrases and lines, then the table
-  python -m claudia_kit songmap beats|hits|phrases|lines BOOK.json
-  python -m claudia_kit songmap words BOOK.json [--model small]    # optional word labels (faster-whisper)
-  python -m claudia_kit songmap prof BOOK.json A B [--stem lead]   # the stem's level from A to B s, 50 ms a column
-  python -m claudia_kit songmap separate IN.wav OUTDIR   # optional: demucs htdemucs, vocals / everything else
+  python3 -m claudia_kit songmap all BOOK.json            # beats, hits, phrases and lines, then the table
+  python3 -m claudia_kit songmap beats|hits|phrases|lines BOOK.json
+  python3 -m claudia_kit songmap words BOOK.json [--model small]    # optional word labels (faster-whisper)
+  python3 -m claudia_kit songmap prof BOOK.json A B [--stem lead]   # the stem's level from A to B s, 50 ms a column
+  python3 -m claudia_kit songmap separate IN.wav OUTDIR   # optional: demucs htdemucs, vocals / everything else
 
 The book's "audio" block names: song (the mix), lead (the lead-vocal stem), rest (everything else), and optionally
 group (the group or backing voices alone) and words (a transcription [{"w", "t0", "t1"}], from any tool).
@@ -109,7 +109,7 @@ def hits(P):
                          level=round(float(20 * np.log10(np.mean(E[0][int(a * 100):int(b * 100)]) + 1e-6)), 1)))
     res = dict(hits=[dict(t=round(t, 3), s=round(min(1.0, s / 0.45), 2)) for t, s in imp], sections=secs)
     jsave(P.build / 'hits.json', res)
-    print(f"hits: {len(imp)} — " + ' '.join(f"{h['t']:.2f}:{h['s']:.2f}" for h in res['hits']))
+    print(f"hits: {len(imp)} - " + ' '.join(f"{h['t']:.2f}:{h['s']:.2f}" for h in res['hits']))
     for s in secs: print(f"  section {s['t0']:7.2f}-{s['t1']:7.2f}  level {s['level']:6.1f} dB  voice {100 * s['voice']:3.0f}%")
     return res
 

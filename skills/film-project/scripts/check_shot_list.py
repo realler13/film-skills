@@ -29,6 +29,7 @@ import re
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True   # read-only runs leave no __pycache__ in the skill folder
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import film_layout  # noqa: E402
 
@@ -74,8 +75,9 @@ def tc(frame, fps):
 
 
 def id_number(i):
-    m = re.search(r"(\d+)", i)
-    return int(m.group(1)) if m else None
+    """Sort key: the number, then a split clip's letter (S120 < S120a < S120b < S130)."""
+    m = re.search(r"(\d+)([a-z]?)", i)
+    return (int(m.group(1)), m.group(2)) if m else None
 
 
 def read_shots(text):
@@ -158,7 +160,7 @@ def run(root=".", shot_list=None, cues=None, rules=None, fps=None, end=None):
             if nums[k] is None or nums[k - 1] is None or nums[k] <= nums[k - 1]]
     check("Shot IDs", not dup and not desc,
           f"unique ({', '.join(dup) or 'no duplicates'}), ascending ({'; '.join(desc) or 'in order'})")
-    inserts = [i for i, n in zip(ids, nums) if n is not None and n % 10]
+    inserts = [i for i, n in zip(ids, nums) if n is not None and (n[0] % 10 or n[1])]
     out.append(f"- INFO inserts between the steps of ten: {', '.join(inserts) or 'none'}")
 
     # 5 lyric onsets

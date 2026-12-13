@@ -1,58 +1,33 @@
-# Lessons from film 7
+# What the location review caught
 
-The blockout system was built on 30 Nov 2026 in about two and a half hours: the rules and the renderer, 23
-locations covering the 30 live catalog sets, 97 cameras (89 of the 90 shots plus 8 variants), 1,038 objects, 189
-mannequins, 229 written assumptions, 65 questions for the director, then a review page rebuilt once from a spec.
+Film 7's 30 Nov 2026 pass covered 30 active sets in 23 locations, with 97 cameras
+including eight variants. Its geometry failures motivated the [location rules](rules.md).
 
-## 1. Our own side rule was backwards
+## Recheck the old verdicts
 
-An earlier approval check said "a profile facing picture left shows the person's RIGHT side". Wrong: a person in
-profile facing picture LEFT shows their LEFT side; facing picture RIGHT, their RIGHT side (stand facing east with
-the camera to your south: it sees your right side). Every verdict that used the sentence had to be read again, and
-prompts that carried it may explain some swapped hands, badges and holsters. It was fixed as the first hard rule of
-the next prompt. The lesson is larger than the rule: **a rule stated from memory can be wrong for weeks; a rule
-computed from geometry cannot.** The blockout's words compute the side from the facing and the camera position;
-copy them.
+The profile check had the wrong side. Re-read every verdict and prompt that relied on
+it, especially swapped hands and badges. Use [the geometry check](rules.md#9-the-side-rule).
+A computed answer still depends on correct facing and camera data.
 
-## 2. A review page is a tool, and the screenshot check comes before showing it
+## Renders go stale silently
 
-The first page was static PNGs: all 29 cones of one room at once, 9 px text, a cream plan in dark mode, a page 48,800
-px long, the guide beside the frame and never overlaid, the question under everything with no answer buttons. The
-director: "it needs to be interactive, not a png, that needs to be code, and I should be able to choose the angle.
-Did you check the html before presenting it to me and do you feel it's good UI?" The honest answer was no. The fix
-was to write a UI spec from those screenshots first (problems, goals, every pane, the acceptance check), build to
-it, and look at the screenshots before showing it. Two rounds of fixes followed (pane sizes jumping, a wrapped
-header, unreadable other cameras, unsaved cameras missing from the export).
+Of 263 stored render files, 18 predated their scenes. A pole was 22.6 m away in the
+saved words and 23.5 m in a fresh render. Compare `sceneHash` using
+`bash scripts/blockout.sh render --check`. See [schema.md](schema.md) section 3.
+Store regenerable renders in ignored `out/`. Committing them once added 31 MB.
 
-## 3. The blockout's main find is the shot no camera can take
+## Inspect the result
 
-Putting a camera in a measured room exposed briefs that were impossible: a "CRT's own camera" that cannot see the
-desk below it, a "same framing as" that cannot reach a TV behind a door, a plate that only works in a room 4.5 m wide
-when the book says 7.2 m, guards who could only stare into a wall, a street shot that was a mirror image. Each
-became a question with quick answers on the page instead of another round of failed stills. Write the question;
-offer a variant camera; let the director pick.
+- A full-frame insert of glass or a door seam can render as one colour. Explain its
+  position in words. Labels can collide on PNG cards. Check the live view too.
+- A misspelled facing can default to north and an unknown object to a box. Inspect
+  the plan, card and view. About 20 used fields were missing from an early schema.
+  Document new fields when adding them.
+- One shot lacked a camera because no set listed it, a retired set still listed shots
+  and 13 shots appeared on two sets. Reconcile coverage in both directions.
+- The story file kept describing a rejected static page after the interactive rebuild.
+  Update the record when the review tool changes. See [review-page.md](review-page.md) section 7.
 
-## 4. Renders go stale silently
-
-While harvesting the system, 18 of the 263 committed render files were older than their scene files (a pole read
-22.6 m away in the committed words and 23.5 m in a fresh render). Rendering is deterministic, so the difference
-was staleness, and nothing recorded which scene a render came from. Hence the `sceneHash` per shot in
-`layout.json`, `render.mjs --check`, and the gate's stale-render check, and renders kept out of git in `out/`.
-
-## 5. Small things that bit
-
-- A fill-the-frame insert (a slate, a CRT's glass, a door seam) renders as one flat colour: correct, but useless to
-  the image model; the words carry it.
-- Labels collide on the PNG cards; only the page hides colliding labels.
-- The project story file kept describing the static page after the rebuild. Update the story with the change.
-- One shot had no camera because no catalog set listed it; a retired set still listed shots; 13 shots were listed
-  under two sets. `check_cameras.py` now reports catalog sets with shots that no location lists.
-- About 20 fields used in the data were missing from the written schema. `schema.md` lists them all; add a field
-  there when you add it to the code.
-- The renders were committed (31 MB). In the folder standard they live in `out/`, git-ignored.
-
-## 6. Not yet known
-
-As of the last commit of that day no review had been exported and applied, and no still had been made from an
-approved camera, so whether the blockouts improve the stills was not yet measured. Measure it on the next round:
-REDO count on geometry before and after.
+The original pass did not measure how much approved guides improved stills.
+Compare geometry REDOs per planned still before and after a guide round. Count video
+ingredient returns separately because they have no fixed first frame.

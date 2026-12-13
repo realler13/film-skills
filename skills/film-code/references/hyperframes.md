@@ -1,86 +1,45 @@
-# HyperFrames (optional, untested, Nov 2026)
+# HyperFrames trial
 
-**No project has used HyperFrames.** Everything below is what its public pages said on 30 Nov 2026, plus the rules
-that apply before anyone tries it. Re-check the pages before relying on any of it.
+The November 2026 film notes recorded no production test. Obtain the director's approval for one short,
+offline comparison before planning further pieces. Mark a trial engine as untested in the render line.
 
-## What it is
+## Scope and credit
 
-HyperFrames is an open-source framework from HeyGen that renders HTML, CSS, JavaScript and seekable animations to
-MP4, built for coding agents. Repository: https://github.com/heygen-com/hyperframes. Docs and the Studio app:
-https://hyperframes.heygen.com/. Its `skills/` folder held nine agent skills on that day (among them a core skill
-with its render contract, a CLI skill, a registry of blocks such as transitions, titles, captions, charts, maps
-and 3D, and a `remotion-to-hyperframes` skill). The director's step 8 names it beside Three.js, Remotion and
-Blender; Claire Vo's How I AI episode of 30 Nov 2026 shows videos assembled with it.
+HeyGen's [official documentation](https://hyperframes.heygen.com/) describes an Apache-2.0 engine
+and a local CLI that renders HTML animation to MP4, requires Node.js 22.19 or newer and FFmpeg,
+and also offers cloud and AWS Lambda rendering (checked 12 Dec 2026).
+Use the official repository at https://github.com/heygen-com/hyperframes. A copy claimed a different licence.
+Use original text. The 30 Nov 2026 licence note recorded “Copyright 2026 HeyGen, Inc.”
+If adapting upstream material, check the source licence and keep its copyright, licence text, notices
+and change markings with that part, and use the HeyGen and HyperFrames names only to describe the source.
+Read any third-party agent skill in full before installing it (a registry can lag the repository). Credit the tool in the film, recipe and journal (`film-text` section 6a).
 
-Use only the official repository. Unofficial copies exist, one of whose READMEs claims a different licence.
+## Before the trial
 
-## Licence and credit
+Use a compatible project-local Node version, pin dependencies exactly in the trial project's lockfile and
+bundle fonts and libraries. Example compositions fetched a library from a CDN.
+Keep the installation outside the skills repository. Leave sign-in, sharing, hosted models and cloud rendering
+off. Any online use needs a separate decision on what leaves the project and what it costs.
 
-- Apache License 2.0, "Copyright 2026 HeyGen, Inc." (its LICENSE file on 30 Nov 2026).
-- These skills are under the MIT licence (the film-skills `LICENSE` file, December 2026). Still **adapt no
-  text from its repository**: write what it does in our own words, link to it and credit HeyGen. Apache 2.0
-  text carried into an MIT repository brings its own conditions with it. If text is ever adapted: include the
-  Apache 2.0 licence text with the copied part, keep HeyGen's copyright and any NOTICE file, mark changed files,
-  and use the HeyGen and HyperFrames names only to describe the source.
-- A film that uses it credits it in the tools table of the recipe and journal (`film-finish`) and in the credits
-  (wording: `film-text`).
+The following are **unverified observations from 8 Dec 2026** for `@hyperframes/cli` 0.10.25.
+Check the pinned version before using these switches.
 
-## Offline only
+- Telemetry was on by default. Set `DO_NOT_TRACK=1` and `HYPERFRAMES_NO_TELEMETRY=1` and verify offline
+  operation. The nine bundled skills requested `npx hyperframes events`. Read them only as reference.
+  Do not install their plugin or run usage reporting.
+- The browser override was `HYPERFRAMES_BROWSER_PATH`. Set `--workers 1` under the shared lock.
+  The default count ignored the lock. On Linux arm64 the recorded screenshot fallback had no repeatability
+  proof. Only the lead runs the browser (`film-code` section 1).
+- The “4k” option used supersampling. Author at 3840x2160 and verify the actual canvas and output dimensions.
 
-Its CLI has online features: sign-in, share links (hosted review pages), cloud render, optional AWS Lambda
-rendering, HeyGen-hosted models on a paid plan. Example compositions loaded an animation library from a CDN.
-Telemetry was not documented on the pages read on 30 Nov 2026; the repository shows it is on by default (see
-"Before a trial").
+## One-piece test
 
-- Render locally only. Use none of the online features (sign-in, share, cloud or Lambda render, hosted models)
-  without the director's yes, asked with what it would send and what it would cost.
-- Never print or copy a key; the repository's `.env.example` was not read.
-- Do not install it into the film-skills repository or into a skill folder. Install it, if the director agrees,
-  inside the film project's code folder, with its version pinned in that project's lockfile. Read any agent skill
-  in full before installing it; installing through a skills registry can lag the repository and installs
-  third-party code.
-- Bundle every runtime asset (fonts, libraries) inside the project so a render loads nothing from the network,
-  as film 5's renderer enforced ([rendering.md](rendering.md)).
-
-## Before a trial (December 2026)
-
-Found on 8 Dec 2026 by reading the repository, not by running it (`@hyperframes/cli` 0.10.25, released several
-times a day). Re-check each point before the trial.
-
-- **Usage data is on unless turned off.** It sends telemetry by default. Set `DO_NOT_TRACK=1` and
-  `HYPERFRAMES_NO_TELEMETRY=1` in the shell that runs it, and do not sign in.
-- **Its agent skills send usage events.** Every one of its nine skill files tells the agent to report use with
-  `npx hyperframes events`. Do not install its skills or its marketplace plugin; read them as reference only.
-- **Node through mise, not nvm.** It needs Node 22.19 or newer. The nvm Node first on this machine's PATH
-  (22.14.0) is too old; run the trial with the mise Node (26.14.0), so nothing global changes.
-- **Pin it exactly** in the test project's `package.json` (no `^`), because releases come so often.
-- **Use our browser and our slots.** Point it at the system Chromium (`HYPERFRAMES_BROWSER_PATH`) and set
-  `--workers` to the number of render slots taken under the shared lock; its default worker count ignores the
-  lock ([rendering.md](rendering.md)).
-- **Same bytes must be measured.** On Linux arm64 there is no headless shell for it, so it falls back to
-  capturing screenshots. That path may not give the same bytes for the same frame; only the two-render hash
-  compare in the trial below can say.
-- **Native 4K means authoring at 3840 wide.** Its "4k" option renders smaller and supersamples. Ask for PNG
-  frames, not only MP4.
-
-## The one-piece trial
-
-A first trial needs the director's yes and runs on one short piece, offline.
-
-1. **Pick a piece** that is flat and short (a title card, a lower third, a chart of 3 to 6 seconds) and that
-   Remotion could also make, so there is a fallback.
-2. **Write the piece's spec first** in `10-code/<piece>/SPEC.md` (size, fps, frame count, film frame in, what
-   moves on which frame), as for any designed piece (`film-motion` section 3a).
-3. **Render it twice** to numbered PNGs in `10-code/out/<piece>-trial-a/` and `10-code/out/<piece>-trial-b/` if
-   the tool can (or decode its MP4 to PNGs with ffmpeg, `-start_number 0 -fps_mode passthrough`), then
-   `scripts/frame_hashes.py compare` the two. Record whether it is byte-identical.
-   If not, the piece is frozen after one render ([determinism.md](determinism.md)).
-4. **Watch the network** during the render (no outbound connection should be needed); record what you saw.
-5. **Check the output** like any code piece: exact frame count and size, fps, BT.709 tags, and whether it renders
-   natively at 3840x2160.
-6. **Write the result** into the project's `DECISIONS.md`: version, commands used, render time per frame,
-   deterministic or not, network seen or not, what it did better or worse than Remotion. Update this file with
-   the result, so "untested" becomes a dated finding. Only then consider a second piece.
-
-Until a trial is recorded, a take plan row may name HyperFrames as `engine` only with "(untested)" in its render
-line (`film-motion`).
+1. Choose a 3 to 6 second title or chart with a Remotion fallback. Write size, fps, frame range,
+   master in-point and animation cues in `10-code/<piece>/SPEC.md`.
+2. Run offline twice into separate trial folders. Watch for outbound connections and record any attempt.
+   Ask for numbered PNGs. If only MP4 is available, decode with FFmpeg using `-start_number 0 -fps_mode passthrough`.
+   A decoded comparison tests the encode as well as the renderer.
+3. Compare the runs (`film-code` section 3) and check size, rate, exact frame count, BT.709 tags and
+   native 4K. A mismatch goes to [The gate](determinism.md#the-gate).
+4. Record version, commands, seconds per frame, repeatability, network observations and differences from
+   Remotion in `DECISIONS.md`. Carry the result into the next brief before proposing a second piece.

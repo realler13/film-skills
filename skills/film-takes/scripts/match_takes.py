@@ -1,4 +1,4 @@
-#!/usr/bin/env -S uv run --script
+#!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
 # dependencies = ["numpy", "pillow"]
@@ -9,8 +9,8 @@ A take generated from a still starts on (almost exactly) that still, whatever na
 site saved it under. This tool compares each take's first frame with every reference
 image and reports the best match and the runners-up.
 
-  uv run --script match_takes.py --refs 08-frames/out/current/ --out <scratch>/match.json 09-takes/flow/out/raw/*.mp4
-  uv run --script match_takes.py --refs 08-frames/out/current/ 07-sheets/out/sets/ --out <scratch>/match.json 09-takes/flow/out/raw/
+  python3 match_takes.py --refs 08-frames/out/current/ --out <scratch>/match.json 09-takes/flow/out/raw/*.mp4
+  python3 match_takes.py --refs 08-frames/out/current/ 07-sheets/out/sets/ --out <scratch>/match.json 09-takes/flow/out/raw/
 
 Paths follow the project layout of film-project (references/layout.md): start frames in
 08-frames/out/current/, downloads in 09-takes/<supplier>/out/raw/; the report goes to scratch
@@ -18,16 +18,14 @@ or 09-takes/reviews/.
 
 Method: both pictures are scaled to 96x54 RGB, the mean is removed, the vector is
 normalised, and the score is the dot product (1.0 = the same picture). On the film this
-came from, real matches scored 0.996 to 0.999 and the next candidate about 0.13, so a
-match is never close. A score between those bands means "look at it": the model reframed
+came from, real matches scored 0.996 to 0.999 and the next candidate about 0.13, but two
+similar references can score close together. A score between those bands means "look at it": the model reframed
 the still, the take was made from an edited still, or the reference is missing.
 
 It reads the takes and the references and writes only OUT.json (through OUT.json.part).
 Needs ffmpeg and ffprobe on PATH. Adapted from a scratch tool of the film "Please Approve".
 """
 import argparse, json, os, subprocess, sys
-import numpy as np
-from PIL import Image
 
 IMG = ('.png', '.jpg', '.jpeg', '.webp')
 VID = ('.mp4', '.mov', '.webm', '.mkv', '.m4v')
@@ -65,6 +63,7 @@ def frame(path, n):
 
 
 def main():
+    global np, Image
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('takes', nargs='+', help='take files, or folders of takes')
     ap.add_argument('--refs', nargs='+', required=True, help='reference stills: image files or folders of images')
@@ -75,6 +74,11 @@ def main():
                     help='below this the best match is marked unsure (default 0.9; a working default, not a measured band)')
     ap.add_argument('--note', default='', help='a note to store in the file (which round, which date)')
     o = ap.parse_args()
+    try:
+        import numpy as np
+        from PIL import Image
+    except ImportError:
+        ap.error("install numpy and Pillow in the python3 environment")
 
     refs = expand(o.refs, IMG)
     takes = expand(o.takes, VID)

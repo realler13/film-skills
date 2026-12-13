@@ -6,7 +6,7 @@
 // from: the data, never a hand-typed list of shots.
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
-import shotData from '../../../06-production/shots.json';   // EDIT: the film-director shot file (or the path to yours)
+import shotData from '../../../06-production/shots.json';   // EDIT: the shot file (film-project templates/shots.json.tmpl) (or the path to yours)
 import {SAFE, ramp} from '../film';
 import {mono} from '../fonts';
 import {FilmSpan} from '../spans';
@@ -39,9 +39,9 @@ const Label: React.FC<{text: string}> = ({text}) => {
   const f = useCurrentFrame();
   // On with the shot, off with the cut: it fades in over the first frames and is there on the last one.
   const opacity = ramp(f, -1, FADE - 1);
-  return <div style={{position: 'absolute', left: SAFE.left, top: SAFE.bottom - 26, opacity,
+  return <div style={{position: 'absolute', left: SAFE.left, top: SAFE.bottom - 40, opacity,   // 40 = the chip's height, so it ends on the safe line
     padding: '4px 9px 5px', background: 'rgba(12, 13, 18, 0.82)', color: '#f4f1ea',
-    fontFamily: mono + ', monospace', fontWeight: 700, fontSize: 13, letterSpacing: '0.08em', lineHeight: '17px',
+    fontFamily: mono + ', monospace', fontWeight: 700, fontSize: 24, letterSpacing: '0.08em', lineHeight: '30px', // tier A: cap height 16 px or more on 720
     textTransform: 'uppercase', whiteSpace: 'nowrap'}}>{text}</div>;
 };
 

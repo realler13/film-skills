@@ -1,76 +1,29 @@
-# The ladder of motion
+# The motion ladder
 
-The ladder orders the ways a shot can move by cost and by honesty: how much of what the viewer sees was in the
-source. Climb down only as far as the shot needs. Sources: the two films' own practice, and the cost tiers in the
-Claudia storyboard guide ("What moves, and what it costs": still, 2.5D, motion take, sung take).
+Choose the first method that can show what the shot needs. For a real person or a
+record first apply [the four rules](real-people.md#the-four-rules). For interviews and
+found footage go straight to [documentary motion](documentary-motion.md).
 
-## Rung 1: code move on a still
+| Rung | Method | What changes and why it matters |
+|---|---|---|
+| 1 | [Code move](code-moves.md) | A repeatable push, pull or pan samples one photograph, document or map. It costs render time. A temporary move can keep a cut playable while a take is missing. Label the stand-in. |
+| 2 | Parallax | A depth map separates layers. They travel at different rates, exposing areas that the picture never showed. See below. |
+| 3 | Graphics | Draw text, interfaces, dates, names, maps and highlights separately. Check the underlying facts against a primary source. See `film-graphics` sections 1 and 5. |
+| 4 | [Join or dissolve](joins.md) | A match cut or blend orders existing pictures. A generated continuation costs an extra take. |
+| 5 | Generated video | For invented places, weather or a staged action, use [the Flow routes](suppliers.md#flow-video). Ingredients generate the whole scene. A start frame anchors the opening only. |
+| 6 | Start and end | Specify the landing when it must be exact, such as an open gate or a hand on a prop. See `start-end` in [suppliers.md](suppliers.md). |
+| 7 | Lip sync | Match visible words to an actual voice window. See [performance](suppliers.md#performance). |
 
-- **What:** push, pull or pan computed from one picture. `scripts/photo_move.sh`, or Remotion `scale` and
-  `translate` ([code-moves.md](code-moves.md)).
-- **Honesty:** complete. Every pixel is the picture; the move is deterministic and repeatable from one command.
-- **Cost:** nothing but render time.
-- **Use:** archival photographs, documents, maps, letters; a short insert a video model keeps failing; the stand-in
-  for a shot with no take yet (film 2's cut script falls back to the still with a slow zoom for any shot without a
-  plate, and its animatic did the same).
-- **Limit:** a long move on a living person reads as a photograph. Film 2 restricted code pushes to shots with no
-  person, or very short inserts (one was 18 frames).
+Rungs 5 to 7 invent events. For labels see `film-graphics` section 14. For costs before
+shot rows exist use `film-director/references/spending.md`, “Quote before the run”.
 
-## Rung 2: parallax (2.5D)
+## Parallax
 
-- **What:** a depth map splits the still into layers that move at different speeds.
-- **Honesty:** nearly complete. The areas uncovered behind the foreground are filled in by a model or by stretching.
-- **Cost:** compute, and a treatment designed per shot.
-- **Use:** a picture that carries a scene on its own.
-- **Limit:** on real photographs keep it to a few percent of the frame; never add or move a person. The Claudia
-  notes: never a still with a slow zoom called 2.5D, and never the same treatment twice in a row.
+Reserve it for a picture that carries a scene. Vary the treatment between shots.
+Per-frame mattes can put type behind a subject. A plain zoom has no depth separation.
+On a photograph used as record, keep the displacement to a few percent and use only
+existing pixels. If hidden detail would have to be invented or a person would move, use rung 1.
 
-## Rung 3: motion graphics in code
-
-- **What:** captions, lower thirds, maps, timelines, highlighted documents, interfaces, drawn over or beside the
-  picture. Owned by `film-graphics` and `film-text`.
-- **Honesty:** complete, because it is plainly graphic. The facts it states must be checked against a primary source.
-- **Use:** every date, name, quote and explanation, and all text or interface: a video model cannot spell.
-
-## Rung 4: joins and dissolves
-
-- **What:** a cross-dissolve between stills or takes, a match cut, a take continued from one of its own frames and
-  joined with a short dissolve ([joins.md](joins.md)).
-- **Honesty:** adds nothing; it only orders what exists.
-- **Cost:** nothing for the join; a continuation costs one more take.
-
-## Rung 5: image-to-video from a first frame
-
-- **What:** a video model animates an approved still (`film-flow`, `film-seedance`).
-- **Honesty:** **everything after frame 0 is invented.** Generated B-roll and reconstructions only, labelled.
-  Never on a real photograph presented as record.
-- **Cost:** per take, and plan on two takes per shot. The Claudia films' generated seconds ran 1.9 and 2.0 times
-  the seconds in the cut; estimate planned seconds x list price x 2 and get an explicit yes first (`film-director`).
-
-## Rung 6: first and last frame
-
-- **What:** the model moves from one still to another.
-- **Use:** only when the move must land on a known picture (a gate that must end open, a hand that must end on a
-  prop).
-- **Limit:** the last frame must be an edit of the first so both share a camera; the take tends to park on the last
-  frame, so cut before it or continue from it.
-
-## Rung 7: lip-synced take from real audio
-
-- **What:** a reference-mode take given the first frame, the face sheet and a window of the real voice
-  (`film-seedance`).
-- **Use:** a fictional or consented character singing or speaking.
-- **Never:** a real person made to say something. See [real-people.md](real-people.md).
-
-## Choosing quickly
-
-| The shot is | Start at |
-|---|---|
-| a real photograph, document or map | rung 1 |
-| text, a screen, an interface, a number | rung 3 |
-| two pictures that follow each other | rung 4 |
-| an invented place, object or weather | rung 5 (still first) |
-| an invented scene with a designed character | rung 5, labelled |
-| a move that must end on a known picture | rung 6 |
-| a character who sings or speaks | rung 7 |
-| real footage or an interview | none: find and cut it (`archive-footage`, `shotfinder`) |
+November 2026 notes mentioned Depth Anything V2, BiRefNet and SAM 2 for depth or masks and
+DepthFlow (PyPI, AGPL-3.0 in those notes) as an untried option. Verify the tool and licence
+on the target machine before use. Keep it separate from the project's own code.

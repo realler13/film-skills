@@ -1,12 +1,12 @@
 """cut: the film. An edit list from the shot book and the picks, each take laid on the song along its own map.
 
-  python -m claudia_kit cut edl BOOK.json                     # the cut list: shots, takes, gaps and overlaps
-  python -m claudia_kit cut render BOOK.json OUT.mp4 [--from S] [--to S] [--draft] [--grain]
-  python -m claudia_kit cut sections BOOK.json DIR [N ...]    # the film in parts, picture only: a new take re-renders one
-  python -m claudia_kit cut join BOOK.json DIR OUT.mp4        # the parts joined without re-encoding, with the song
-  python -m claudia_kit cut sheets BOOK.json FILM.mp4 OUTDIR [--film-start S]   # a review sheet per shot: 8 frames as shown
-  python -m claudia_kit cut flash FILM.mp4                    # the photosensitivity check (exit code 1 on a failure)
-  python -m claudia_kit cut audit BOOK.json                   # holds at a shot's head or tail, takes reused, hard bends
+  python3 -m claudia_kit cut edl BOOK.json                     # the cut list: shots, takes, gaps and overlaps
+  python3 -m claudia_kit cut render BOOK.json OUT.mp4 [--from S] [--to S] [--draft] [--grain]
+  python3 -m claudia_kit cut sections BOOK.json DIR [N ...]    # the film in parts, picture only: a new take re-renders one
+  python3 -m claudia_kit cut join BOOK.json DIR OUT.mp4        # the parts joined without re-encoding, with the song
+  python3 -m claudia_kit cut sheets BOOK.json FILM.mp4 OUTDIR [--film-start S]   # a review sheet per shot: 8 frames as shown
+  python3 -m claudia_kit cut flash FILM.mp4                    # the photosensitivity check (exit code 1 on a failure)
+  python3 -m claudia_kit cut audit BOOK.json                   # holds at a shot's head or tail, takes reused, hard bends
 
 The book's edit keys: picks {"S01": 2}; nudge {"S01": 0.04} (seconds added to clip time); knots {"S01": [[song, clip],
 ...]} (a hand map in place of the measured one between its first and last song times); crop {"S01": [x, y, w, h]} in

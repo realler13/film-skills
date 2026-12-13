@@ -7,7 +7,7 @@
 --flashes) every picture state of a built cut that is too short to see.
 
     python3 reading_audit.py STRINGS.json [--strict] [--report OUT.json] [--quiet] [--bpm 136]
-    uv run --script reading_audit.py STRINGS.json --flashes CUT.mp4 [--designed 0-4,599-601] [--max-state 4]
+    python3 reading_audit.py STRINGS.json --flashes CUT.mp4 [--designed 0-4,599-601] [--max-state 4]
 
     python3 reading_audit.py src/vfx/data/strings.json --report 11-cut/motion/reviews/reading-audit.json
 
@@ -37,10 +37,9 @@ Two kinds carry their own floor (`"kind"` on a string; the default is the text f
 A string gives `frames`, or `in` and `out` (film frames, out exclusive). `enforce: false` reports and never fails
 (film 4 used it for sung lines, which are heard as well as read). A string under its floor FAILS unless it carries a
 `waiver` (the reason); `waiverSigned` stays null until a person writes a name and date there. `--strict` also fails
-an unsigned waiver: the state the film must reach before its export. Exit 1 on any failure. Standard library only;
-nothing is rendered.
+an unsigned waiver: the state the film must reach before its export. Exit 1 on any failure. Without --flashes the audit uses only the standard library.
 
---flashes CUT.mp4 (needs numpy, so run it with uv): every frame of the built cut is decoded at 320x180 grey; the
+--flashes CUT.mp4 (requires NumPy and ffmpeg): every frame of the built cut is decoded at 320x180 grey; the
 95th percentile of the absolute difference to the previous frame, 90 or more (--change), starts a new picture state;
 every state of --max-state frames or fewer (default 4) is listed, unless it lies inside a --designed range (film
 frames A-B inclusive: a designed hit, flip or roll). Each listed state must be looked at in motion against its
@@ -69,7 +68,7 @@ def picture_states(video, change, max_state, designed):
     try:
         import numpy as np
     except ImportError:
-        raise SystemExit('reading_audit: --flashes needs numpy: run it with uv run --script reading_audit.py')
+        raise SystemExit('reading_audit: --flashes requires NumPy in this Python environment')
     w, h = 320, 180
     p = subprocess.Popen(['ffmpeg', '-nostdin', '-v', 'error', '-i', video, '-an', '-vf', f'scale={w}:{h}',
                           '-fps_mode', 'passthrough', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'],

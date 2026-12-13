@@ -15,6 +15,7 @@ Film frames are 24 fps, zero-based; take frames are the take's own.
 import importlib.util
 import json
 import sys
+sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 from pathlib import Path
 
 import cv2

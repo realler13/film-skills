@@ -10,6 +10,7 @@
   "fps": {{FPS}},
   "frames": null,
   "song": {
+    "supplier": "Suno",
     "file": null,
     "sha256": null,
     "seconds": null,
@@ -20,13 +21,14 @@
     "stills": "{{STILL_W}}x{{STILL_H}}",
     "cut": "{{CUT_W}}x{{CUT_H}}",
     "master": "{{MASTER_W}}x{{MASTER_H}}",
-    "plan": "Everything is first made at the cut size. After the director approves the final cut: generated picture upscaled (Topaz), code-made picture rendered natively at the master size (film-finish)."
+    "plan": "After final approval upscale only clean generated video plates. Render code and all overlays natively at the master size (film-finish section 2)."
   },
   "budget": {
     "suno": {"unit": "not recorded (subscription or credits)", "cap": null, "approved": null},
-    "codex": {"unit": "the director's subscription, no cost limit", "scope": null, "approved": null},
+    "elevenlabs": {"unit": "confirm before use", "cap": null, "approved": null},
+    "stills": {"unit": "director-run Flow images", "scope": null, "approved": null},
     "flow": {"unit": "credits", "cap": null, "approved": null},
-    "seedance": {"unit": "credits", "cap": null, "approved": null},
+    "seedance": {"unit": "credits or USD (confirm the route)", "cap": null, "approved": null},
     "topaz": {"unit": "credits", "cap": null, "approved": null},
     "voice": {"unit": "credits", "cap": null, "approved": null}
   },

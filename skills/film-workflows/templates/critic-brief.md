@@ -2,7 +2,7 @@
 
 ## Critic (one, after the writers)
 
-The script computes `missing` (ids decided minus ids written) and inserts it.
+Subtract the written IDs from the decided IDs. Insert the missing IDs below.
 
 ```text
 You are the critic of <the list: what it is for> for "<film>" (project <path>). Read <the rules file> and
@@ -26,7 +26,7 @@ and give the replacement):
 4. Story and timing: each entry does what the decisions say, its film range and words are right, and the action
    falls where the cut needs it.
 
-Return JSON: {"problems": [{"id", "field", "problem", "fix"}], "verdict": "..."}
+Return JSON: {"problems": [{"id", "field", "problem", "fix"}], "verdict": "...", "evidence": ["..."], "forDirector": []}
 ```
 
 Schema to enforce: `critique` in `result.schema.json`.
@@ -40,16 +40,15 @@ Inputs:
 - The entries: <scratch>/<job>/*.json (every file except assets.json), the "entries" arrays.
 - The assets: <scratch>/<job>/assets.json.
 - The critic's problems and fixes:
-<JSON of the critique, or {"problems": [], "verdict": "critic failed"}>
+<Critique JSON or an explicit missing report. Keep the result a draft if review failed.>
 - <the decisions file>: also add one entry for every item that needs no writer (<which, and its shape>).
 
 Apply every fix the critic lists that is right. If you disagree with one, leave the entry and say why in your
-report. Then write <project>/<stage folder>/<data file> (its home in the project layout, e.g.
-09-takes/regen-NN.json): <its top-level shape>, entries in film order. Create no new folder.
-Write it to <data file>.part first, check it parses, then rename it over <data file>. Then run
-<the page builder command> and confirm the count it reports.
+report. Write the draft in scratch using <top-level shape>, entries in film order. Write <data file>.part,
+check it parses, then rename it to a fresh name. Give the lead the data, expected page count and intended
+stage path. Never replace a closed round.
 Report: how many entries by kind, the critic fixes applied and rejected, and anything the director must decide.
 ```
 
-The prompt rules per model belong to `film-stills`, `film-flow` and `film-seedance`; the page builder to
-`film-books`.
+Use `film-stills`, “Run the stills stages”, `film-flow` section 2 or `film-seedance` section 3 for prompt checks.
+For the page use `film-books` section 4.

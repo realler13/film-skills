@@ -6,7 +6,7 @@ agent unchanged; the last two sections differ per role. Adapted from the audit r
 ## Shared part
 
 You are auditing the motion of <cut name and revision> of <film>. Read <the project's instructions file>, <the
-handoff file> and <the rules file> first. Use absolute paths.
+handoff file> and <the rules file> first. Use project-relative paths and a shared scratch root.
 
 **Why.** <What was seen, by whom, in which shot and film range. What was measured. Which case is already known and
 being fixed.> The director asked to make sure this does not happen anywhere else. A whole-frame motion scan only
@@ -16,7 +16,7 @@ show up that way. Your job is to find those.
 **Material.**
 - The cut: <path> (<fps> fps; film frame n = frame n), and its frames as <FRAMES>/fNNNNN.jpg (<W>x<H>).
 - Each shot's film range: <shots file>. Each shot's source segments, speeds and notes: <edit data file>
-  (speed = (outFrame - inFrame) / frames; <how the conform treats speeds below 1x>). The takes: <folder>.
+  (speed = source seconds / film seconds, <how the conform treats speeds below 1x>). The takes: <folder>.
 - A whole-frame motion scan of the cut: <motion.json> (per-frame mean absolute difference at 192 px wide, and
   per-shot low-motion runs), made with `motion_scan.py`.
 - Face or subject boxes per shot, if any: <path> (<which are stale>).
@@ -25,7 +25,7 @@ show up that way. Your job is to find those.
 
 **Method, for each of your shots.**
 1. Measure motion inside the region that should move: the person's face and body (the face box grown to the body
-   in wider shots), or the acting hand. `motion_scan.py --roi x,y,w,h` on the shot's frames does this. Read frames
+   in wider shots), or the acting hand. `python3 scripts/motion_scan.py <FRAMES> --shots <shots file with a roi per shot>` does this. Read frames
    one at a time or in small batches; never hold every frame in memory; <the memory cap command for this machine>.
 2. Flag: (a) runs of 10 or more frames (<seconds> s) where the person or the acting hand is visible and still
    while the shot goes on; (b) exact repeated frames from slow retimes or end padding, with their positions; (c) a
@@ -34,7 +34,7 @@ show up that way. Your job is to find those.
 3. Look at every flagged stretch yourself, as a strip of frames labelled with film frame numbers, and decide: a
    real defect the audience would feel, or natural stillness (listening, an acted held pose, a still object).
 4. For each real defect propose the least costly fix that works, and test it:
-   (i) a different in or out point, or a speed within 0.9x to 1.1x, inside the same take (measure the take's own
+   (i) a different in or out point, or a speed allowed by `film-takes/references/placement.md` section 1, inside the same take (measure the take's own
    motion beyond the current points to prove the new range moves);
    (ii) another take of the shot already in <takes folders>;
    (iii) only for shots with no person: a slow push made in code;
@@ -43,8 +43,9 @@ show up that way. Your job is to find those.
    For (i) and (ii) keep each shot's film range and the sync its edit note describes; say so if a change would
    move the lips off the sound.
 
-Write only under <scratch>/motion-audit/<your name>/ (the film's scratch folder, outside the repository). Do not edit project files. Spend nothing: propose new takes,
-do not generate them.
+Keep scratch under <scratch>/motion-audit/<your name>/ outside the project. Auditors leave
+project files untouched. The cross-checker may write only the report below. Propose new
+takes without generating them.
 
 **Return this shape.**
 
@@ -86,7 +87,7 @@ You are the cross-checker. The auditors' reports: <reports>.
    they missed yourself.
 2. Re-check every finding marked a defect: look at its frames yourself, confirm or overturn it with evidence, and
    test its proposed fix again (for a retrim or retime, measure the new range; for a new take, check the prompt,
-   pick its first frame and save it as a PNG under <scratch>/motion-audit/frames/ with `extract_frame.sh`).
+   pick its first frame and save it as a PNG under <scratch>/motion-audit/<your name>/frames/ with `bash scripts/extract_frame.sh`).
 3. Look again at three stretches the auditors marked natural stillness, chosen where a person is on screen, to
    make sure nothing was waved through.
 4. Write <report path, in 12-notes/reviews/, e.g. motion-audit-vNN.json>: `{"note", "method", "shots": [every shot with its verdict], "defects": [ranked, most

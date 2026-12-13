@@ -12,7 +12,7 @@ the two pictures meet; the dissolve hides the small colour and grain difference 
 Both takes must have the same size and frame rate (take A's, or the ones given with --size and --fps). The result
 keeps take A's colour tags, so a conform converts it exactly as it converts a raw take, and it is encoded nearly
 lossless (x264 CRF 4 by default) because it will be encoded again by the conform. OUT is written beside its final
-name and renamed into place; an existing OUT is refused. Standard library and ffmpeg only.
+name and renamed into place; an existing OUT is refused. Standard library, ffmpeg and ffprobe.
 
 In the film folder standard (film-project, references/layout.md) the takes are 09-takes/<supplier>/out/<ID>-tNN.mp4
 and the joined clip goes beside them under a new name, e.g. 09-takes/flow/out/S029-joined-r01.mp4.
@@ -21,6 +21,7 @@ Adapted from the join script of the music video "Please Approve" (there fixed at
 """
 import argparse
 import json
+import shlex
 import subprocess
 import sys
 from fractions import Fraction
@@ -92,6 +93,7 @@ def main():
                       ("color_primaries", "-color_primaries"), ("color_range", "-color_range")):
         if ia.get(key) and ia[key] != "unknown":
             tags += [flag, ia[key]]
+    out.parent.mkdir(parents=True, exist_ok=True)
     part = out.with_name(out.stem + ".part" + (out.suffix or ".mp4"))
     run = subprocess.run(
         ["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(a), "-i", str(b), "-filter_complex", graph,
@@ -107,8 +109,10 @@ def main():
     part.replace(out)
     print(f"{out}: {frames} frames = {Path(a).name} [{a0}, {a1}) dissolving over {n} into {Path(b).name} [{b0}, {b1})")
     print(f"the dissolve starts at joined frame {la - n}; take B's own frames begin at joined frame {la}")
-    print("rebuild: " + " ".join(["join_takes.py", str(out), "--a", str(a), str(a0), str(a1),
-                                  "--b", str(b), str(b0), str(b1), "--dissolve", str(n)]), file=sys.stderr)
+    cmd = ["python3", str(Path(__file__).resolve()), str(out), "--a", str(a), str(a0), str(a1),
+           "--b", str(b), str(b0), str(b1), "--dissolve", str(n), "--crf", str(args.crf)]
+    cmd += (["--size", args.size] if args.size else []) + (["--fps", args.fps] if args.fps else [])
+    print("rebuild: " + shlex.join(cmd), file=sys.stderr)
 
 
 if __name__ == "__main__":

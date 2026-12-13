@@ -18,7 +18,7 @@ mode). Run check_layout.py on the result.
 Variants:
   (default)        a generated film: song, treatment, research, cues, shot list, cast and props, catalog,
                    shot inputs, the model book, sheets, first frames, takes, cut, notes, final, Shorts, Buffer
-  --code-only      a film made in code (film 5): 07-sheets, 08-frames and 09-takes hold only a README; a Codex build
+  --code-only      a film made in code (film 5): 07-sheets, 08-frames and 09-takes hold only a README; a code build
                    brief in 06-production/tasks/ replaces sheets and stills
   --documentary    a film led by real material: 06-production/shots.json with provenance, 04-archive/SOURCES.md,
                    consent records in 04-archive/consent/
@@ -27,10 +27,10 @@ Standard library only. Templates are read from ../templates beside this script (
 conversation questions are copied from the film-director skill when it is installed beside this one.
 
 Examples:
-  init_project.py ~/films/new-film --title "New Film" --slug new-film
-  init_project.py ~/films/new-film --title "New Film" --slug new-film --code-only --fps 30
+  init_project.py new-film --title "New Film" --slug new-film
+  init_project.py new-film --title "New Film" --slug new-film --code-only --fps 30
   init_project.py . --title "New Film" --slug new-film --fill
-  init_project.py ~/films/new-film --title "New Film" --slug new-film --public --story-file STORY.md --dry-run
+  init_project.py new-film --title "New Film" --slug new-film --public --story-file STORY.md --dry-run
 """
 import argparse
 import datetime
@@ -40,6 +40,7 @@ import re
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True   # leave no __pycache__ in the skill folder
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import film_layout  # noqa: E402
 
@@ -70,7 +71,7 @@ CHAR_README = """# Characters
 Folder `06-production/cast/`. One file per role in the shot list, `NN-<role>.md`, plus `SCALE.md` (heights and
 builds on one floor); dated canon pulls of an existing character in `canon/<name>/`. The templates are in the
 film-characters skill (character-bible.md.tmpl, SCALE.md.tmpl). Every role named in `06-production/SHOT-LIST.md`
-has a file here; a cut role keeps its file, marked retired. Written by Claude (Codex drafts with the templates).
+has a file here; a cut role keeps its file, marked retired. Written by the lead using the templates.
 
 | File | Role | Catalog ids | Shots |
 |---|---|---|---|
@@ -84,18 +85,18 @@ LOC_README = """# Locations
 One file per set group, `NN-<place>.md`, each with a coordinate origin, marks in metres and what must survive a
 cut; `props.md` is the measured prop table; a measured plan per set in `plans/<SET>.svg` where blocking matters.
 The templates are in the film-characters skill (location-bible.md.tmpl, props-bible.md.tmpl). Every view is named
-by the direction the lens looks. Folder `06-production/locations/`; written by Claude.
+by the direction the lens looks. Folder `06-production/locations/`; written by the lead.
 
 | Set group | Sets (catalog ids) | Master and dimensions | Coverage (setups) |
 |---|---|---|---|
 | <L01> | <SET> | <W x D x H m> | <SU01> |
 """
 
-BUILD_BRIEF = """# Codex build brief · {title}, code-only film
+BUILD_BRIEF = """# Code build brief · {title}, code-only film
 
 <!-- template: replace every angle-bracket part, then delete this line. -->
 
-Writer: Claude, <date>. Self-contained: the builder reads this, then the look spec and the shots it is building.
+Writer: production lead, <date>. Self-contained: the builder reads this, then the look spec and the shots it is building.
 
 ## Fixed facts
 
@@ -146,8 +147,8 @@ SOURCES = """# Sources
 
 <!-- template: replace every angle-bracket part, then delete this line. -->
 
-Every real clip, photograph and recording, logged before it is cut (the archive-footage skill writes the full log
-and `sources.csv` beside this file). Each source has its folder `04-archive/<source-id>/` with `cue.md` and the
+Log every real clip, photograph and recording before editing it. Follow film-director section 6 and
+keep `sources.csv` beside this file. Each source has its folder `04-archive/<source-id>/` with `cue.md` and the
 material in `media/` (git-ignored). The source id in each file name is the key every later step keeps.
 """
 
@@ -247,7 +248,7 @@ def main():
     ap.add_argument("project", help="the project folder to create (must be missing or empty, unless --fill)")
     ap.add_argument("--title", required=True, help="the film's working title")
     ap.add_argument("--slug", required=True, help="short lower-case name used in file names, e.g. new-film")
-    ap.add_argument("--kind", choices=sorted(KINDS), default="sung", help="what kind of film (default: sung)")
+    ap.add_argument("--kind", choices=sorted(KINDS), default=None, help="what kind of film (default: sung; archive for --documentary)")
     var = ap.add_mutually_exclusive_group()
     var.add_argument("--code-only", action="store_true", help="a film made in code: build brief, no sheets or stills")
     var.add_argument("--documentary", action="store_true", help="a film led by real material")
@@ -273,7 +274,7 @@ def main():
     cw, ch = size(a.cut, ap, "--cut")
     mw, mh = size(a.master, ap, "--master")
     variant = "code-only" if a.code_only else "documentary" if a.documentary else "generated"
-    kind = "archive" if a.documentary and a.kind == "sung" else a.kind
+    kind = a.kind or ("archive" if a.documentary else "sung")
 
     here = Path(__file__).resolve().parent
     tdir = Path(a.templates) if a.templates else here.parent / "templates"
@@ -331,6 +332,14 @@ def main():
             P["shotList"]: t("SHOT-LIST.md.tmpl"),
             P["shotListBrief"]: t("shot-list-brief.md.tmpl"),
         }
+        # the world book starts with the project and grows at every stage (director, 13 Dec 2026: "for the skill we
+        # need to have it from the get go"); film-finish owns its template and builds the pages at G11
+        world_tmpl = tdir.parent.parent / "film-finish" / "templates" / "world.json.tmpl"
+        if world_tmpl.is_file():
+            files[P["world"]] = fill(world_tmpl.read_text(encoding="utf-8"), values, True).replace(
+                "<Film title>", json.dumps(a.title, ensure_ascii=False)[1:-1])
+        else:
+            print(f"note: {world_tmpl} not found: copy film-finish's world.json.tmpl to {P['world']} by hand", file=sys.stderr)
         if kind == "sung":
             files[P["songDoc"]] = t("SONG.md.tmpl")
         if variant == "generated":
@@ -354,7 +363,8 @@ def main():
     pj["layout"] = std["layout"]
     pj["paths"] = dict(P)
     if variant != "generated":
-        # code-only: nothing generated; documentary: set it to true when the film has reconstruction shots
+        # code-only: nothing generated; documentary: set it to true when the film has reconstruction shots,
+        # and add 06-production/catalog.json and shot-inputs.json from this skill's templates (G4 then needs them)
         pj["generatedShots"] = False
     files[P["projectJson"]] = json.dumps(pj, indent=2, ensure_ascii=False) + "\n"
     first = here.parent.parent / "film-director" / "templates" / "first-conversation.md"

@@ -24,15 +24,16 @@ cut and could rebuild any of them.
 
 ```bash
 BASE=11-cut/out/my-film-base-v01.mp4 ID=FilmVfx PREFIX=my-film PROPS='{"picture":false}' \
-CHECK='npm run check && node tools/vfx/check_tracks.mjs src/vfx/data/picks.json --tracks=src/vfx/data/tracks' \
-VTT=src/vfx/data/my-film.en.vtt WORK=~/.cache/my-film-scratch/cut-v01 \
-  scripts/export-cut.sh cut-v01
+CHECK='npm run check && bash "$GRAPHICS/scripts/graphics.sh" check-tracks src/vfx/data/picks.json --tracks=src/vfx/data/tracks' \
+VTT=src/vfx/data/my-film.en.vtt WORK="$SCRATCH/cut-v01" \
+  bash "$GRAPHICS/scripts/export-cut.sh" cut-v01
 ```
 
 It writes `11-cut/out/my-film-cut-v01.mp4` and its siblings (`OUTDIR`, default `11-cut/out`) and the record
 `11-cut/cut-v01.json` (`RECORD_DIR`, default `11-cut`).
-Run it from the Remotion project root (here the checker has been copied into the project's `tools/vfx/`; call
-it in the skill's `scripts/` folder otherwise). `scripts/export-cut.sh --help` lists every variable. The ones that matter:
+Run from the film root with `GRAPHICS` exported and `SCRATCH` on disk. Set `CHROMIUM_PATH`
+if needed. Replace the sample `CHECK` with the project's checks in SKILL.md §9. Use the lead's
+render slot (`film-workflows` §7). `scripts/export-cut.sh --help` lists every variable.
 
 - `BASE`: the finished film, picture and sound, with no graphics (`11-cut/out/<slug>-base-vNN.mp4`; at the end,
   the upscaled base from `film-finish`). Its frame N must be composition frame N.
@@ -43,22 +44,17 @@ it in the skill's `scripts/` folder otherwise). `scripts/export-cut.sh --help` l
   that undoes an upscaler's shift).
 - `FRAMES=first-last`: a preview clip in `WORK` and nothing else.
 - `REUSE=1`: composite the PNGs already in `WORK/png`.
-- `CHECK`: a command that must pass before a full export renders anything.
+- `CHECK`: set this command for a full export. The script skips it when unset or making a range preview.
 
-Film 1's full-size line, as a worked example (about ten minutes for 5,847 frames; `WORK` needed 4 GB):
-
-```bash
-SCALE=1 BASE=<the 1920x1080 base film> BASE_FILTER="lutyuv=y='(val+6.608)/1.00333+0.5'" \
-PROPS='{"picture":false,"canvasOffset":false}' <its own export-cut.sh> vfx-v4
-```
-
-(Film 1 predates the numbered layout and named its cuts `vfx-vN`; under the layout the name is `cut-vNN`.)
+Film 1 needed about ten minutes and 4 GB of scratch for 5,847 frames. Use its method for
+a new delivery only with the correction measured on the current base. Copying another
+film's levels changes the picture.
 
 ## 3. What the script does, in order
 
 1. Refuses if any of the four output names exists. **Never export over a name someone has watched: the earlier
    cut is the only way back.**
-2. Runs `CHECK`; stops if it fails.
+2. Runs the supplied `CHECK` before a full render and stops on failure.
 3. `remotion render ENTRY ID WORK/png --props=PROPS --sequence --image-format=png --scale=SCALE --gl=swangle`
    (`GL` changes the backend; keep the software renderer unless the composition needs the GPU). Remotion pads
    frame numbers to the width of the largest one; the script renames every file to `fNNNNN.png`.
@@ -101,24 +97,20 @@ preview still of frame N; a second run under the same name is refused.
 ## 5. Lighter cuts and caption copies
 
 - The lighter cut is the same command with more props and the next name
-  (film 1: `"ticker":false,"counters":false,"picksLevel":"lite"` as `vfx-v4-lite`).
+  (film 1: `"ticker":false,"counters":false,"picksLevel":"lite"` in the lighter cut).
 - A copy to watch with the caption track instead of the styled words: add the word layers' switches as `false`.
 - A layer whose pixel step depends on the delivery size (a ticker) must be set for the size being exported
   (`references/traps.md`).
 
 ## 6. Heavy renders
 
-- Put `WORK` on a disk with room (film 1: 4 GB at 1920x1080; film 2: about 2 GB at 1280x720 and 4.5 GB at
-  1920x1080 for two passes), outside the repository and not on a RAM-backed `/tmp` (the script's default is
-  `~/.cache/export-cut/NAME`), and delete it afterwards.
-- Run under a memory cap: `systemd-run --user --scope -p MemoryMax=12G env BASE=... scripts/export-cut.sh NAME`.
-- Keep the machine awake for the job and restore it afterwards (`film-workflows`).
-- Measured on film 2: a browser composites on one GPU process shared by all its tabs. A frame with a blurred,
-  tracked insert took up to 11.5 s at 1920x1080, a frame of cards and text 0.05 to 0.7 s. More tabs made the heavy
-  pass slower (two tabs: 2 h 5 min against 1 h 35 min for one). Separate browsers do add up: two renders of
-  disjoint halves at once, one tab each, took 45 min. So render halves with `FRAMES=0-K` and `FRAMES=K+1-LAST`,
-  each with its own `WORK` and `CONCURRENCY=1`, move both PNG sets into one `WORK/png`, and export with `REUSE=1`.
-  (`FRAMES` makes a preview clip per half, which you discard; the PNGs are what you keep.)
+- Use an unused disk folder for `WORK`. The script clears its PNG folder before a fresh render.
+  Film 2 needed 2 GB at 720p and 4.5 GB at 1080p for two passes. Clean scratch after verification.
+- Follow `film-workflows` §7 for the lock, memory cap and long jobs. Film 2 took 2 h 5 min at
+  two tabs and 1 h 35 min at one. Keep `CONCURRENCY=1`. For a split render run disjoint
+  inclusive `FRAMES` ranges **in sequence** with separate scratch folders. Keep their PNGs,
+  check each seam, combine in `WORK/png` and run the full export with `REUSE=1` and identical
+  props. The preview clips are disposable.
 - Bound every filter to its element's box. Film 2's defocus ran over the whole plate until it was bounded to each
   insert's box: a full render went from about 6 h 15 min to 1 h 35 min.
 
@@ -128,7 +120,7 @@ preview still of frame N; a second run under the same name is refused.
 2. Change the data or a component.
 3. Look at stills over the delivered picture (`references/preview.md`).
 4. Run the data checks and the type check.
-5. Export under the next unused name (`vfx-v5`, `vfx-v5-lite`).
+5. Export under the next unused name (`cut-v05`, `cut-v05-lite`).
 6. Update `11-cut/README.md` (which cuts are current, what each was made from) and `HANDOFF.md`.
 
 ## 8. Changing the ending without touching the body (film 1)
@@ -154,13 +146,25 @@ The lesson: a base film is itself data; change one part of it with a recorded, r
 
 ## Rendering the overlay in ranges (film 3)
 
+Export `BASE`, `ID`, `PROPS`, `WORK`, `CHECK` and the other cut settings from §2.
+Set `ENTRY` and `SCALE` explicitly. Give each range its own empty folder so the renderer
+cannot clear an earlier range. The example uses an inclusive end.
+
 ```bash
-# each range into the same folder, named by film frame; one browser tab, a bounded video cache
-npx remotion render <entry> <Composition> --sequence --image-format=png --frames=0-1199 \
-    --offthreadvideo-cache-size-in-bytes=1000000000 --concurrency=1 --gl=swangle --scale=<SCALE> <WORK>/png/
-# ... further ranges ...
-# rename element-N.png to f%05d.png (five digits, the film frame), as export-cut.sh does after its own render
-REUSE=1 WORK=<WORK> scripts/export-cut.sh <name>        # composite the frames already there
+set -euo pipefail
+part="$WORK/range-0-1199"
+mkdir -p "$WORK/png" && mkdir "$part"
+npx --no-install remotion render "$ENTRY" "$ID" "$part" --props="$PROPS" \
+    --sequence --image-format=png --frames=0-1199 --scale="$SCALE" \
+    --offthreadvideo-cache-size-in-bytes=1000000000 --concurrency=1 --gl=swangle \
+    --chromium-flags='{"disable-partial-raster":true}'
+# Check numbering, then collect each range as in export-cut.sh.
+for png in "$part"/element-*.png; do
+  n=${png##*element-}; n=${n%.png}
+  mv -n "$png" "$WORK/png/$(printf 'f%05d.png' "$((10#$n))")"
+done
+# Run once all ranges are present.
+REUSE=1 bash "$GRAPHICS/scripts/export-cut.sh" cut-v01
 ```
 
 - Why: a whole-film render was killed at an 8 GB memory cap. Ranges under a cap finish, and a failed range is

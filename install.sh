@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# install.sh: copy the film skills into Claude Code's user skills folder.
+# install.sh: copy the film skills into an agent's user skills folder (Claude Code by default).
 #
 #   ./install.sh                 install or update every skill into ~/.claude/skills/<name>/
 #   ./install.sh --dry-run       say what would happen, change nothing
 #   ./install.sh --only film-flow --only film-takes     just these
+#   ./install.sh --agents        into ~/.agents/skills/<name>/, the shared folder Codex, Gemini CLI and Antigravity read
 #   ./install.sh --dest DIR      another skills folder (for example <project>/.claude/skills)
 #   ./install.sh --uninstall     remove the skills this script installed, and nothing else
 #
@@ -23,9 +24,10 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRY=1 ;;
     --uninstall) UNINSTALL=1 ;;
+    --agents) DEST="$HOME/.agents/skills" ;;
     --dest) [ $# -ge 2 ] || { echo "install.sh: --dest needs a folder" >&2; exit 2; }; DEST="$2"; shift ;;
     --only) [ $# -ge 2 ] || { echo "install.sh: --only needs a skill name" >&2; exit 2; }; ONLY+=("$2"); shift ;;
-    -h|--help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "install.sh: unknown option $1 (see --help)" >&2; exit 2 ;;
   esac
   shift

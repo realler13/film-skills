@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Build the lip-sync pick page: every sung take with the master song cut at its measured lag, for the director to
-keep or drop by eye and ear, frame by frame. Nothing is rejected before he has seen it.
+"""Build the lip-sync pick page: each kept sung candidate with the master song cut at its measured lag, for the director to
+keep or drop by eye and ear, frame by frame. Use a pre-screened list. Failed takes stay in the log.
 
   python3 build_lipsync_pick.py TAKES.json --out 09-takes/pages/lipsync-pick.html \
       --media 09-takes/seedance/out/pick [--words WORDS.json] [--title "Lip-sync pick"] [--key film-lipsync-r01]
@@ -31,7 +31,10 @@ import json
 import os
 import subprocess
 import sys
+sys.dont_write_bytecode = True   # importing pagekit must not leave __pycache__ in the skill folder
 from pathlib import Path
+
+import pagekit as K
 
 ROOT = Path(".").resolve()
 MEDIA = None
@@ -110,7 +113,7 @@ def main():
     ap.add_argument("--title", default="Lip-sync pick")
     ap.add_argument("--key", default="film-lipsync-pick", help="the browser storage key (one per round)")
     ap.add_argument("--root", help="project root the paths are relative to (default: the current folder)")
-    ap.add_argument("--dry-run", action="store_true", help="list the takes and their offsets, write nothing")
+    ap.add_argument("--dry-run", "--check", action="store_true", help="list the takes and their offsets, write nothing")
     args = ap.parse_args()
     ROOT = Path(args.root or os.environ.get("FILM_ROOT") or ".").resolve()
     MEDIA = (ROOT / args.media).resolve()
@@ -118,6 +121,14 @@ def main():
     spec = json.loads(Path(args.takes).read_text(encoding="utf-8"))
     FPS = int(spec.get("fps", 30))
     master = spec["master"]
+    if not (ROOT / master).is_file():
+        sys.exit("missing master song")
+    spec["takes"] = [t for t in spec["takes"] if not K.failed(t) and
+                     str(t.get("verdict", "")).lower() not in {"not judged", "unreviewed", "pending"}]
+    if not spec["takes"]:
+        sys.exit("no kept candidates")
+    if len({t["take"] for t in spec["takes"]}) != len(spec["takes"]):
+        sys.exit("duplicate take id")
     toks = load_words(args.words)
     spaced = any(w != w.strip() for w, _ in toks)
 
@@ -154,7 +165,7 @@ def main():
                           r=t.get("r"), w0=w0, off=round(off, 3), a=round(a, 2), b=round(b, 2), dur=dur,
                           start=slot[0], end=slot[1], words=(sung(off, off + dur) if toks else "") or "(no words)",
                           action=t.get("action", ""), verdict=t.get("verdict"), reason=t.get("reason", ""),
-                          used=t.get("usedSeconds")))
+                          default=t.get("recommend", "keep"), used=t.get("usedSeconds")))
     if args.dry_run:
         print(f"dry run: {len(spec['takes'])} takes, nothing written")
         return
@@ -164,36 +175,31 @@ def main():
     used_line = f" The current cut uses {sum(used):.1f} s of these." if used else ""
     sections = list(dict.fromkeys(c["sec"] for c in cards))
     cards.sort(key=lambda c: (sections.index(c["sec"]), c["start"], c["id"]))
-    css = """:root{color-scheme:light dark;--bg:#f6f8fb;--fg:#1c2330;--card:#fff;--mut:#556;--line:#d6dae3;--keep:#1d7a46;--drop:#b3261e;--pre:#f1f3f7}
-@media (prefers-color-scheme:dark){:root{--bg:#15161d;--fg:#ebebf2;--card:#1f212b;--mut:#a3a6b8;--line:#343747;--keep:#4cc47f;--drop:#ff6b60;--pre:#181a22}}
-*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;margin:0;background:var(--bg);color:var(--fg)}
-header{padding:18px;border-bottom:3px solid #c0264a;position:sticky;top:0;background:var(--bg);z-index:2}h1{margin:0 0 4px;font-size:21px}
-main{max-width:1150px;margin:0 auto;padding:12px}h2{font-size:18px;margin:26px 0 6px}.meta{color:var(--mut);font-size:13px}
+    css = """header{padding:18px;border-bottom:3px solid #c0264a;position:sticky;top:0;background:var(--bg);z-index:2}h1{margin:0 0 4px;font-size:21px}
+h2{font-size:18px;margin:26px 0 6px}.meta{color:var(--mute);font-size:13px}
 .card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;
-display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:14px}.card.keep{border-left-color:var(--keep)}.card.drop{border-left-color:var(--drop);opacity:.7}
+display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:14px}.card.keep{border-left-color:var(--ok)}.card.drop{border-left-color:var(--bad);opacity:.7}
 video{width:100%;border-radius:6px;background:#000;display:block;aspect-ratio:16/9}h3{margin:0 0 4px;font-size:17px}
-.words{background:var(--pre);border-radius:6px;padding:6px 8px;margin:6px 0;font-size:14px}
-button{font:inherit;font-size:14px;padding:5px 12px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
-.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.k.on{background:var(--keep);color:#fff;border-color:var(--keep)}
-.d.on{background:var(--drop);color:#fff;border-color:var(--drop)}textarea{width:100%;font:inherit;font-size:14px;min-height:54px;border-radius:7px;
-border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:6px}.bar{position:relative;height:10px;background:var(--line);border-radius:5px;margin:6px 0}
-.bar i{position:absolute;top:0;bottom:0;background:#c0264a;border-radius:5px;opacity:.8}.bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg)}
+.words{background:var(--chip);border-radius:6px;padding:6px 8px;margin:6px 0;font-size:14px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.k.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.d.on{background:var(--bad);color:#fff;border-color:var(--bad)}textarea{width:100%;font:inherit;font-size:14px;min-height:54px;border-radius:7px;
+border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px}.meter{position:relative;height:10px;background:var(--line);border-radius:5px;margin:6px 0}
+.meter i{position:absolute;top:0;bottom:0;background:#c0264a;border-radius:5px;opacity:.8}.meter b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
 .sy.on{background:#3a5bd9;color:#fff;border-color:#3a5bd9}#sum{font-weight:600}
 .vid{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:14px}.card{display:block}
-.fc{font:600 15px/1.4 ui-monospace,monospace;background:var(--pre);border-radius:6px;padding:5px 8px;margin:6px 0}
-.fc span{color:var(--mut);font-weight:400}.st button{min-width:44px;padding:5px 8px;font-family:ui-monospace,monospace}
-.io input{width:74px;font:inherit;font-size:14px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
-.io .ff{color:var(--mut);font-size:13px;min-width:74px}.io .g{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}.lp.on{background:#c0264a;color:#fff;border-color:#c0264a}
-.bar u{position:absolute;top:-5px;bottom:-5px;width:3px;background:#1d7a46}.bar u.o{background:#b3261e}
+.fc{font:600 15px/1.4 ui-monospace,monospace;background:var(--chip);border-radius:6px;padding:5px 8px;margin:6px 0}
+.fc span{color:var(--mute);font-weight:400}.st button{min-width:44px;padding:5px 8px;font-family:ui-monospace,monospace}
+.io input{width:74px;font:inherit;font-size:14px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.io .ff{color:var(--mute);font-size:13px;min-width:74px}.io .g{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}.lp.on{background:#c0264a;color:#fff;border-color:#c0264a}
+.meter u{position:absolute;top:-5px;bottom:-5px;width:3px;background:#1d7a46}.meter u.o{background:#b3261e}
 .strip{overflow-x:auto;margin:8px 0 2px;border-radius:6px;border:1px solid var(--line);background:#000}
 .sw{position:relative;height:108px;background-repeat:no-repeat;cursor:pointer}
 .sw .cur{position:absolute;top:0;bottom:0;width:192px;outline:3px solid #ffd400;outline-offset:-3px;pointer-events:none}
 .sw .rng{position:absolute;top:0;bottom:0;background:rgba(29,122,70,.28);border-left:3px solid #4cc47f;border-right:3px solid #ff6b60;pointer-events:none}
 video:focus{outline:3px solid #3a5bd9}.keys{font-size:12px}
 @media (max-width:760px){.vid{grid-template-columns:1fr}header{position:static}}"""
-    H = ["<!-- Generated by build_lipsync_pick.py (film-books); do not edit by hand. -->", "<!doctype html><html lang=en>",
-         "<meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>",
-         f"<title>{html.escape(args.title)}</title>", f"<style>{css}</style>",
+    H = [
          f"<header><h1>{html.escape(args.title)}: {len(cards)} sung takes, {tot:.0f} s of singing</h1><div class=meta>Each take "
          "plays with the master song, moved by the lag measured on that take, so her mouth should land on the words. "
          "If it looks early or late, say so with the sync buttons. Frames: step with -1/+1 (or , and .), mark the "
@@ -201,7 +207,7 @@ video:focus{outline:3px solid #3a5bd9}.keys{font-size:12px}
          "<b>Keep</b> or <b>Drop</b> each take and add a note (which words, which seconds). The red band is the part of "
          "the take that sits in its shot's own slot. Nothing plays by itself." + used_line + "</div>"
          "<div class=row><span id=sum></span><button id=copy>Copy picks</button><span class=meta id=cm></span></div>"
-         "</header><main>"]
+         "</header>"]
     sec = None
     for c in cards:
         if c["sec"] != sec:
@@ -211,8 +217,9 @@ video:focus{outline:3px solid #3a5bd9}.keys{font-size:12px}
         a, b = max(0, c["a"]), min(c["dur"], c["b"])
         left, width = 100 * a / c["dur"], max(0, 100 * (b - a) / c["dur"])
         mm, ss = divmod(c["start"] / FPS, 60)
+        default = "drop" if c["default"] == "drop" else "keep"
         H.append(
-            f"<div class=card id={c['id']} data-fps={c['fps']:g} data-n={c['n']} data-off={c['off']}><div class=vid><div>"
+            f"<div class=card id='{html.escape(c['id'])}' data-default='{default}' data-fps={c['fps']:g} data-n={c['n']} data-off={c['off']}><div class=vid><div>"
             f"<video preload=metadata playsinline tabindex=0 "
             f"src='{html.escape(c['file'])}' controls></video>"
             f"<div class=fc>take <b class=tf>0</b> / {c['n'] - 1} <span>({c['fps']:g} fps)</span> · film <b class=ff0>"
@@ -224,9 +231,9 @@ video:focus{outline:3px solid #3a5bd9}.keys{font-size:12px}
             f"class=so>Set OUT</button><input class=out type=number step=1 min=0 max={c['n']} placeholder=OUT "
             f"aria-label='OUT take frame'><span class=ff></span></span>"
             f"<button class=lp>Play IN to OUT</button></div>"
-            f"<div class=bar title='the shot slot in this take'><i "
+            f"<div class=meter title='the shot slot in this take'><i "
             f"style='left:{left:.1f}%;width:{width:.1f}%'></i><u class=i hidden></u><u class=o hidden></u>"
-            f"<b style='left:0'></b></div><div class=meta>Slot {c['shot']} "
+            f"<b style='left:0'></b></div><div class=meta>Slot {html.escape(str(c['shot']))} "
             f"at {int(mm)}:{ss:04.1f} (frames {c['start']}-{c['end']}) is take {a:.1f}-{b:.1f} s of {c['dur']:.1f} s. "
             f"Measured lag {c['lag']:+.2f} s" + (f" (r {c['r']:.2f})" if c['r'] is not None else "") +
             f". The lag is a starting point, not a verdict.</div></div><div><h3>{html.escape(c['id'])}</h3>"
@@ -234,7 +241,7 @@ video:focus{outline:3px solid #3a5bd9}.keys{font-size:12px}
             + (f"<div class=meta>In the current cut: {c['used']:.1f} s.</div>" if c['used'] is not None else "")
             + (f"<div class=meta>Earlier review (a hint): {html.escape(str(c['verdict']))}, "
                f"{html.escape(c['reason'])}</div>" if c['verdict'] else "") +
-            f"<div class=row><button class=k>Keep</button><button class=d>Drop</button><span class=meta>Sync:</span>"
+            f"<div class=row><button class=k>Keep</button><button class=d>Drop</button> <span class=meta>Suggested: {default}</span><span class=meta>Sync:</span>"
             f"<button class=sy data-v=right>right</button><button class=sy data-v=early>mouth early</button>"
             f"<button class=sy data-v=late>mouth late</button></div>"
             f"<textarea placeholder='Notes: which words or frames to keep, what is wrong'></textarea></div></div>"
@@ -243,20 +250,24 @@ video:focus{outline:3px solid #3a5bd9}.keys{font-size:12px}
             f"<div class=meta>Every 3rd frame, numbered in take frames; click a frame to go there. Yellow: where the "
             f"video is. Green to red: IN to OUT (OUT is the first frame not used).</div></div>")
     H.append("<p class=meta>Picks are kept in this browser. &ldquo;Copy picks&rdquo; puts them on the clipboard as "
-             "JSON; send that to the producer. What you keep is placed in the lip-sync timeline and locked.</p></main>")
+             "JSON; send that to the lead (or the producer, where the studio has one). What you keep is placed in the lip-sync timeline and locked.</p>")
     H.append("""<script>
-const K=__KEY__;let S=JSON.parse(localStorage.getItem(K)||'{}');
+const K=__KEY__;let S={};
+try{S=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
+const shown=new Set([...document.querySelectorAll('.card')].map(c=>c.id));
+Object.keys(S).forEach(id=>{if(!shown.has(id))delete S[id]});
 const FPSF=__FPS__,TW=192,EV=3,mtc=f=>{const t=f/FPSF,m=Math.floor(t/60),s=(t-60*m);return m+':'+(s<10?'0':'')+s.toFixed(2)};
-const save=()=>{localStorage.setItem(K,JSON.stringify(S));sum()};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}sum()};
 function sum(){const v=Object.values(S);document.getElementById('sum').textContent=
  v.filter(x=>x.pick=='keep').length+' kept · '+v.filter(x=>x.pick=='drop').length+' dropped · '+
  (document.querySelectorAll('.card').length-v.filter(x=>x.pick).length)+' to judge'}
 const FR={};
 document.querySelectorAll('.card').forEach(c=>{const v=c.querySelector('video'),s=()=>S[c.id]||(S[c.id]={});
+ if(!S[c.id])S[c.id]={pick:c.dataset.default};
  const fps=+c.dataset.fps,n=+c.dataset.n,off=+c.dataset.off,film=f=>Math.round(off*FPSF)+Math.ceil(f*FPSF/fps-1e-9);
  const tf=c.querySelector('.tf'),ff0=c.querySelector('.ff0'),tc=c.querySelector('.tc'),cur=c.querySelector('.cur'),
   rng=c.querySelector('.rng'),stp=c.querySelector('.strip'),iI=c.querySelector('input.in'),iO=c.querySelector('input.out'),
-  fI=c.querySelectorAll('.io .ff')[0],fO=c.querySelectorAll('.io .ff')[1],uI=c.querySelector('.bar u.i'),uO=c.querySelector('.bar u.o'),
+  fI=c.querySelectorAll('.io .ff')[0],fO=c.querySelectorAll('.io .ff')[1],uI=c.querySelector('.meter u.i'),uO=c.querySelector('.meter u.o'),
   lp=c.querySelector('.lp');
  let f=0,loop=false;
  const clamp=x=>Math.max(0,Math.min(n-1,x));
@@ -300,7 +311,7 @@ document.querySelectorAll('.card').forEach(c=>{const v=c.querySelector('video'),
  c.querySelector('.d').onclick=()=>{s().pick=S[c.id].pick=='drop'?null:'drop';save();paint()};
  c.querySelectorAll('.sy').forEach(b=>b.onclick=()=>{s().sync=S[c.id].sync==b.dataset.v?null:b.dataset.v;save();paint()});
  c.querySelector('textarea').oninput=e=>{s().note=e.target.value;save()};
- const pos=c.querySelector('.bar b');
+ const pos=c.querySelector('.meter b');
  v.addEventListener('play',()=>document.querySelectorAll('video').forEach(o=>{if(o!==v)o.pause()}));
  v.addEventListener('timeupdate',()=>{pos.style.left=(100*v.currentTime/(v.duration||1))+'%'});
 });
@@ -308,11 +319,17 @@ sum();
 document.getElementById('copy').onclick=()=>{const o={};document.querySelectorAll('.card').forEach(c=>{if(S[c.id])
  o[c.id]={pick:S[c.id].pick||null,sync:S[c.id].sync||null,note:S[c.id].note||'',
   fps:+c.dataset.fps,in:S[c.id].in??null,out:S[c.id].out??null,inFilm:S[c.id].inFilm??null,outFilm:S[c.id].outFilm??null}});
- navigator.clipboard.writeText(JSON.stringify({page:__PAGE__,frames:'in/out are take frames at the take fps, out exclusive; inFilm/outFilm are master frames at '+FPSF+' fps',picks:o},null,1)).then(
- ()=>{document.getElementById('cm').textContent='copied'},()=>{document.getElementById('cm').textContent='copy failed'})};
+ const txt=JSON.stringify({page:__PAGE__,pageBuilt:__BUILT__,frames:'in/out are take frames at the take fps, out exclusive; inFilm/outFilm are master frames at '+FPSF+' fps',picks:o},null,1);
+ const ok=()=>{document.getElementById('cm').textContent='copied'};
+ const old=()=>{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();   // no clipboard API (insecure context)
+  try{document.execCommand('copy');ok()}catch(e){document.getElementById('cm').textContent='copy failed: select the text by hand'}t.remove()};
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).then(ok,old);else old()};
 </script>""")
     page = "\n".join(H).replace("__KEY__", json.dumps(args.key)).replace("__FPS__", str(FPS)).replace(
         "__PAGE__", json.dumps(os.path.relpath(out_page, ROOT)))
+    built = K.stamp()   # one stamp: shown at the top and exported as pageBuilt
+    page = page.replace("__BUILT__", json.dumps(built))
+    page = K.page(args.title, page, store=args.key, styles=css, generated_by="build_lipsync_pick.py", built=built)
     out_page.parent.mkdir(parents=True, exist_ok=True)
     tmp = out_page.with_suffix(".html.part")
     tmp.write_text(page, encoding="utf-8")

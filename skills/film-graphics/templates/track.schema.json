@@ -31,6 +31,6 @@
      "keys": [{"f": 681, "box": [914.3, 407.9, 263.1, 302.6]}], "repeats": 0,
      "boxes": [[914.3, 407.9, 263.1, 302.6], [911.0, 407.5, 263.4, 302.9]], "hex": ["#c8743a", "#c8743a"],
      "plate": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
-     "make": "uv run --script track.py s07-wheel --frames 11-cut/out/base-v01-frames --in 681 --out 683 --key 681:914.3,407.9,263.1,302.6 --colour vivid"}
+     "make": "python3 track.py s07-wheel --frames \"$BASE_FRAMES\" --in 681 --out 683 --key 681:914.3,407.9,263.1,302.6 --colour vivid"}
   ]
 }

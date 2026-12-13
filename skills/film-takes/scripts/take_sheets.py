@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Review sheets for video takes: a strip per take, and a sheet per shot with the frames
-the edit uses lit and the rest dimmed. Reviewers (people or agents) read these instead of
-playing video; every tile carries its source frame number, so a finding can name frames.
+the edit uses lit and the rest dimmed. Reviewers (people or agents) read takes as frames,
+never by playing them (film-takes/references/strict-review.md); every tile carries its source frame number, so a finding can name frames.
 
   take_sheets.py strip TAKE.mp4 OUT.jpg                      # the whole take, 5 x 3 tiles
   take_sheets.py strip TAKE.mp4 OUT.jpg --used 20:65         # frames 20-64 lit, the rest dimmed
@@ -139,7 +139,7 @@ def shot_sheet(shot, root, takes_dir, outdir, o):
     row = plate_row(shot, root, W, d, o)
     if row: parts.append(row)
     files = {}
-    for g in shot.get('segments', []): files.setdefault(g['file'], []).append((int(g['in']), int(g['out'])))
+    for g in shot.get('segments', []): files.setdefault(g.get('file') or g['take'], []).append((int(g['in']), int(g['out'])))
     for i, (f, rg) in enumerate(files.items()):
         p = f if os.path.isabs(f) else os.path.join(takes_dir, f)
         if not os.path.exists(p):
@@ -181,11 +181,12 @@ def main():
     rows = rows.get('shots', rows) if isinstance(rows, dict) else rows
     root = o.root or os.path.dirname(os.path.abspath(o.table)); takes_dir = o.takes_dir or root
     os.makedirs(o.outdir, exist_ok=True)
+    all_rows = rows   # --spares counts takes used by any shot, not only the --only ones
     if o.only: rows = [r for r in rows if str(r['id']) in o.only]
     with ThreadPoolExecutor(max_workers=o.jobs) as pool:
         done = list(pool.map(lambda r: shot_sheet(r, root, takes_dir, o.outdir, o), rows))
         if o.spares:
-            usedf = {os.path.basename(g['file']) for r in rows for g in r.get('segments', [])}
+            usedf = {os.path.basename(g.get('file') or g['take']) for r in all_rows for g in r.get('segments', [])}
             sp = sorted(f for f in os.listdir(takes_dir) if f.lower().endswith(VID) and f not in usedf)
             done += list(pool.map(lambda f: strip(os.path.join(takes_dir, f), os.path.join(o.outdir, 'spare-' + os.path.splitext(f)[0] + '.jpg'), o), sp))
     print(f'{len(done)} sheets in {o.outdir}')

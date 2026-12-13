@@ -30,6 +30,7 @@ import os
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True   # read-only runs leave no __pycache__ in the skill folder
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import film_layout  # noqa: E402
 

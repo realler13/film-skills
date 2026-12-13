@@ -4,8 +4,8 @@
   python3 diff_exports.py OLD.mp4 NEW.mp4 [--tolerance 2.0] [--expect A:B ...] [--json OUT.json]
 
 Verifies a fix "by what changed": it decodes both films in step at 64x36 grey, lists the film-frame ranges whose
-mean absolute difference is above --tolerance (levels, 0 to 255; re-encoding the same picture stays well under 2),
-and compares a SHA-256 of each film's decoded sound (16-bit PCM), so "the sound is untouched" is a fact.
+mean absolute difference is above --tolerance (levels, 0 to 255), and compares hashes of decoded 16-bit
+PCM. Inspect the audio result separately. A reduced grey comparison can miss fine or colour-only changes.
 
   --expect A:B   film frames [A, B) that are meant to differ; repeatable. With it, the exit code is 1 when any
                  differing frame falls outside the expected ranges, or when the frame counts differ.
@@ -86,7 +86,13 @@ def main():
     ha, la = audio_hash(a.old)
     hb, lb = audio_hash(a.new)
     same_sound = ha == hb
-    outside = [r for r in ranges if not any(lo <= r[0] and r[1] <= hi for lo, hi in expect)] if expect else []
+    merged = []                      # adjacent or overlapping --expect ranges count as one
+    for lo, hi in sorted(expect or []):
+        if merged and lo <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], hi)
+        else:
+            merged.append([lo, hi])
+    outside = [r for r in ranges if not any(lo <= r[0] and r[1] <= hi for lo, hi in merged)] if expect else []
     print(f"frames: old {na}, new {nb}" + ("" if na == nb else "  DIFFERENT COUNT"))
     if ranges:
         for lo, hi in ranges:

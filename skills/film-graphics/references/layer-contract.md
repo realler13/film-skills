@@ -17,7 +17,7 @@ Give this page to anyone, person or agent, who writes a layer.
    - no CSS transitions or animations: compute the value from the frame (`ramp`, `easeOut` in `film.ts`).
 5. **Fonts.** Only the families `fonts.ts` loads. Call `loadVfxFonts()` at the top of your dev entry. Never name a
    system font: it resolves differently on another machine.
-6. **Colour and type** only from the theme file. One accent; data never names a colour (film 1: the accent was a
+6. **Colour and type** only from the shared theme constants in `film.ts`. One accent; data never names a colour (film 1: the accent was a
    function of the film frame, `accentAt(frame)`, so one change moved the whole film).
 7. **Text widths are constants.** If a layout depends on how wide a string is, measure it offline with the shaper
    the browser uses (film 1: HarfBuzz through a small script that prints constants to paste in, and a `--check`
@@ -43,9 +43,9 @@ Give this page to anyone, person or agent, who writes a layer.
 ## Checking your own work
 
 ```bash
-BASE_FRAMES=11-cut/out/base-v01-frames scripts/preview.sh 11-cut/motion/out/<layer> 208-232 2611 \
-    --entry=src/vfx/dev/<layer>.entry.tsx --scale=<base width / canvas width>
-npx tsc --noEmit
+BASE_FRAMES="$SCRATCH/base-v01-frames" bash "$GRAPHICS/scripts/preview.sh" 11-cut/motion/out/layer 208-232 2611 \
+    --entry=src/vfx/dev/layer.entry.tsx --id=Dev --scale="$SCALE"
+npx --no-install tsc --noEmit
 ```
 
 Look at the first and last frame of every element, every phase of its motion, and a bright frame as well as a dark

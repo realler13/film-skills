@@ -1,1 +1,1 @@
-Turn takes and code pieces into a cut: lip-sync placement in Kdenlive, rough cut as data, labelled versions, the notes loop, export checks. Use for "assemble the rough cut".
+Build and check a rough cut from takes, archive and code. Place sung takes, prepare labelled reviews, answer notes, protect approved versions and verify delivery.

@@ -15,11 +15,11 @@ Adapted from film 2's picture-cut script, with film 1's exact join.
    something other than black (film 1 faded to a very dark blue, `#090a10`).
 4. **Join without re-encoding** through the concat demuxer, then stamp frame N at exactly N/fps (the demuxer
    rounds each boundary to microseconds; `references/clocks.md`).
-5. **Add the sound in a second pass**: picture copied, sound encoded to AAC (320k by default), a caption file
+5. **Add the sound in a second pass**: picture copied, sound encoded to AAC (320k by default), an optional caption file
    attached as a track that is off by default. The claudia.gallery method records the reason for the second
    pass: muxing the song during the picture encode once lost the last two seconds.
 6. **Check the result**: one picture stream of the right size and format, the right time base, every packet
-   timestamp on the clock, one sound stream, the caption track present and off.
+   timestamp on the clock, one sound stream, any requested caption track present and off.
 7. **Publish by rename** and write the cut record (`--record 11-cut/cut-vNN.json` in the folder standard, otherwise
    `NAME-cut.json` beside the film). An existing name is refused.
 
@@ -41,12 +41,12 @@ Early in a film most shots have a still and no take. Film 2's cut played a shot'
   is a working cut. Before a final export, each one is either a deliberate choice (a photograph moved in code,
   a short insert with no living person) or replaced by a plate.
 - A deliberate code move is better made as its own clip and conformed like a take, so the selects file records
-  it (**film-motion**). Film 2 replaced a shot the video model failed three times with an 18-frame push made
+  it (film-motion section 3). Film 2 replaced a shot the video model failed three times with an 18-frame push made
   that way.
 
 ### Opener, closing clip, sound that is longer than the song
 
-Film 1 was opener + 53 plates + closing clip, with a soundtrack on the film clock (music from frame 0) and a
+Film 1 was opener + 53 plates + closing clip, with a soundtrack on the film clock (song from frame 57) and a
 song file on the song clock. The simplest way to get the same result with these tools: make the opener and
 the closing clip rows of the shots file with their own plates, and build one soundtrack file as long as the
 film. Then there is one clock.
@@ -78,7 +78,7 @@ What to take from it:
 - Decide early whether you will want pickups, because the first full render must already be encoded that way.
   `render_cut.py` encodes every shot with no B-frames and a keyframe at its first frame, and stamps an exact
   clock, so its output has the shape a pickups step needs.
-- A render from another tool (film 1: a native Remotion render, which has B-frames) cannot be a pickups master.
+- Reject B-frames for this method. One native Remotion render had them, so decode order differed from display order.
 - Intervals are film frames, half-open. Film 1 kept them in a small JSON list next to the revision, which is
   also the record of what changed between R3 and R4.
 - After a pickup, prove it: the video packets outside the widened intervals are byte-identical to the

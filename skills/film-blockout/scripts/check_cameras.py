@@ -13,12 +13,12 @@ row's "set" and every catalog set whose "shots" list names it) and the locations
   no camera      a set of the shot has a blockout but no cameras.json holds the shot (or a variant of it, such
                  as S070-ALT)
   not approved   the shot is bound for a still ("stillPlanned" is not false) and none of its cameras has a review
-                 with verdict "right" whose cameraApproved equals the camera now in the file (apply_review.py
+                 with verdict "right" for this angle whose cameraApproved equals the camera now in the file (apply_review.py
                  writes both); a camera edited after approval needs approving again
   open question  the approved camera has a "decision" for the director and the review has neither an answer nor
-                 a note
+                 a note (Other needs a note)
   stale render   the approved camera's guide render is missing, or layout.json's sceneHash differs from the scene
-                 (render.mjs <L##> --shot <ID>)
+                 (bash scripts/blockout.sh render <L##> --shot <ID>)
   shared camera  a shot with "sameCameraAs" whose camera differs from that shot's
   duplicate      a shot id in two cameras.json files
 Warnings, which do not fail: a shot whose sets have no blockout (with --require-all they fail), a person whose
@@ -33,6 +33,7 @@ import json
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True   # read-only runs leave no __pycache__ in the skill folder
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blockout_data as B  # noqa: E402
 
@@ -40,11 +41,6 @@ import blockout_data as B  # noqa: E402
 def tag(sid, sh):
     """The camera's id before a reason, only when it differs from the shot's (a variant such as S070-ALT)."""
     return "" if sh["id"] == sid else f"{sh['id']}: "
-
-
-def approved(sh):
-    rv = sh.get("review") or {}
-    return rv.get("verdict") == "right" and B.cam_same(rv.get("cameraApproved"), sh.get("camera"))
 
 
 def main():
@@ -103,7 +99,7 @@ def main():
                     if p.get("id") and p["id"] not in cast_ids:
                         warnings.append({"shot": sh["id"], "kind": "cast", "why": f"person {p['id']} is not in the catalog cast"})
     for st in catalog.get("sets") or []:
-        if st.get("shots") and not st.get("retired") and st.get("id") not in loc_of_set:
+        if st.get("shots") and not st.get("retired") and not st.get("noBlockout") and st.get("id") not in loc_of_set:
             warnings.append({"shot": "", "kind": "set", "why": f"catalog set {st.get('id')} has {len(st['shots'])} shots and no location lists it"})
 
     want = set(a.ids) if a.ids else None
@@ -116,6 +112,9 @@ def main():
         sets = ([r["set"]] if r.get("set") else []) + [s for s in sets_of.get(sid, []) if s != r.get("set")]
         covered = sorted({k for s in sets for k in loc_of_set.get(s, [])})
         mine = cams.get(sid, [])
+        excused = {st.get("id") for st in catalog.get("sets") or [] if st.get("noBlockout")}
+        if not covered and not mine and sets and all(x in excused for x in sets):
+            continue   # a one-shot insert the catalog excuses ("noBlockout": "<reason>", schema.md)
         if not covered and not mine:
             (problems if a.require_all else warnings).append(
                 {"shot": sid, "kind": "no blockout", "why": f"sets {', '.join(sets) or 'unknown'} have no blockout"})
@@ -124,19 +123,21 @@ def main():
         if not mine:
             problems.append({"shot": sid, "kind": "no camera", "why": f"location {', '.join(covered)} has no camera for it"})
             continue
+        if not any(sh.get("camera") for _, sh in mine):
+            problems.append({"shot": sid, "kind": "no camera", "why": "camera entry has no camera data"})
+            continue
         if r.get("stillPlanned") is False:
             continue
-        ok = [(L, sh) for L, sh in mine if approved(sh)]
+        ok = [(L, sh) for L, sh in mine if B.approved(sh, where)]
         if not ok:
             seen = "; ".join(tag(sid, sh) + (
-                "verdict " + str((sh.get('review') or {}).get('verdict')) + ", camera changed since approval"
+                "verdict " + str((sh.get('review') or {}).get('verdict')) + ", camera changed or another angle selected"
                 if (sh.get("review") or {}).get("verdict") == "right" else
                 f"verdict {(sh.get('review') or {}).get('verdict') or 'none'}") for _, sh in mine)
             problems.append({"shot": sid, "kind": "not approved", "why": seen})
             continue
         for L, sh in ok:
-            rv = sh.get("review") or {}
-            if sh.get("decision") and not rv.get("answer") and not rv.get("note"):
+            if B.open_question(sh):
                 problems.append({"shot": sid, "kind": "open question", "why": tag(sid, sh) + sh['decision'][:140]})
             if a.no_renders:
                 continue
@@ -146,9 +147,9 @@ def main():
                 layouts[L.key] = json.loads(lf.read_text(encoding="utf-8")) if lf.is_file() else {}
             got = (layouts[L.key].get(sh["id"]) or {}).get("sceneHash")
             if not (out / f"{sh['id']}-guide.png").is_file():
-                problems.append({"shot": sid, "kind": "stale render", "why": f"no guide render for {sh['id']}: render.mjs {L.key} --shot {sh['id']}"})
+                problems.append({"shot": sid, "kind": "stale render", "why": f"no guide render for {sh['id']}: bash scripts/blockout.sh render {L.key} --shot {sh['id']}"})
             elif got != B.shot_hash(L.geo, sh):
-                problems.append({"shot": sid, "kind": "stale render", "why": f"{sh['id']} guide made from an older scene: render.mjs {L.key} --shot {sh['id']}"})
+                problems.append({"shot": sid, "kind": "stale render", "why": f"{sh['id']} guide made from an older scene: bash scripts/blockout.sh render {L.key} --shot {sh['id']}"})
     if want:
         for sid in sorted(want - {r["id"] for r in rows}):
             problems.append({"shot": sid, "kind": "unknown", "why": "not in shot-inputs.json or shots.json"})

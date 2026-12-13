@@ -1,50 +1,42 @@
-# Suno round {{R}}: {{FILM_TITLE}}, lyric draft {{NN}}
+# Suno round {{R}} for {{FILM_TITLE}}, lyric draft {{NN}}
 
-<!-- Saved as 01-song/tasks/suno-brief-r{{R}}.md. -->
+Run this round only? {{GENERATION_COUNT}} requests, {{EXPECTED_TAKES}} takes, {{TOTAL_AND_UNIT}} from
+{{ALLOWANCE_OR_APPROVED_BUDGET}}. Recommended default {{ANSWER_AND_WHY}}.
 
-Written by Claude after C1. Nothing is generated until the director says yes to the spend line below.
+- Account terms read on {{DATE}} · {{UNIT_AND_RATE}}. Hold if unknown.
+- Director's dated answer {{VERBATIM}}. Separate download approval {{PENDING_OR_TERMS}}.
+- Route {{CURRENT_OPERATION_AND_PARAMETERS_OR_MANUAL_ENTRY}}. See `film-ideation/references/sound-stage.md` sections 4-6.
+  Send fresh lyrics and style text only. Leave length controls unset.
 
-## The spend (asked before any generation)
+The three fenced blocks are what is pasted into Suno; `film-hook/scripts/hook_lint.py --request` reads them.
 
-- Generations this round: {{N}} (each returns {{TAKES_PER_GENERATION}} takes; two in every round so far, Nov 2026).
-- Billing: {{CREDITS_PER_GENERATION_OR "on the plan"}}, read from the account on {{DATE}}. If unknown: "not
-  recorded, check the account".
-- Director's answer, verbatim and dated: {{ANSWER}}
+## Lyrics
 
-## The route
+```text
+{{THE_LYRICS_FROM_THE_APPROVED_SONG_DRAFT_INCLUDING_SECTION_TAGS}}
+```
 
-- Suno through its MCP. Tool names and parameters as listed by the MCP on {{DATE}}: {{TOOL_NAMES}}.
-  (Not recorded in the skills; never guessed.)
-- Or the website, by the director, pasting the two fields below.
+## Style field
 
-## Lyrics (paste as is)
+```text
+{{GENRE_AND_LEAD_INSTRUMENT}}, {{BPM}} BPM in {{METRE}}. {{VOICE_AND_FIRST_ENTRY}}.
+{{PER_SECTION_CHANGES_IN_PLAIN_WORDS}}. {{HOOK}}. {{ENDING_AND_WHAT_MUST_STAY_AUDIBLE}}.
+```
 
-The fenced block from `01-song/SONG.md` draft {{NN}} (`02-treatment/words/lyrics-v{{NN}}.md`), unchanged, bracketed
-section tags included.
+## Exclude styles
 
-## Style field (one paragraph, paste as is)
+```text
+{{EXCLUDE_LIST_OR_NONE}}
+```
 
-{{GENRE_AND_LEAD_INSTRUMENT}}, {{BPM}} BPM in {{METRE}}, about {{LENGTH}}. {{VOICE}}. {{HOW_THE_FIRST_ENTRY_LANDS}}.
-{{PER_SECTION: what changes, naming the lyric words it happens on}}. {{THE_ENDING_AND_WHAT_MUST_STAY_AUDIBLE}}.
+## Optional comparison
 
-Shape checks before sending:
-- every instruction names a section or a lyric word, not a mood alone;
-- the hook's treatment is stated once, plainly;
-- the ending is stated (hard stop, near silence, fade) and the last words' audibility.
-
-## Variants in this round (optional)
-
-If the round tests two directions (film 7 round 1: a clean lead against one scream), name them A and B and state
-the one difference:
-
-| Variant | Difference from the field above |
+| Variant | One difference from the style field |
 |---|---|
 | A | {{...}} |
 | B | {{...}} |
 
-## After the round
+## Return
 
-For each candidate: round, take, the service's song id, duration, and the checks in
-`references/sound-stage.md` section 7 (`song_intake.py --json`, `lyric_diff.py`, the listening checks that could
-not be made). Then the listening page (`01-song/auditions/auditions.html`), then the director's ear pick (C2); the
-WAV goes into `01-song/media/`.
+{{ACTUAL_TAKES_AND_BALANCE_CHANGE}}. Follow `film-ideation/references/sound-stage.md` sections 7-10 for the checks,
+embed page, C2, picked WAV and intake.

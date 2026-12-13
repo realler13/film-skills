@@ -1,4 +1,4 @@
-#!/usr/bin/env -S uv run --script
+#!/usr/bin/env python3
 # /// script
 # requires-python = "==3.12.*"
 # dependencies = ["numpy<2.2", "opencv-python-headless"]
@@ -6,7 +6,7 @@
 """Move sides of a set's glass outline onto the plate's own glass, where the misfit is larger than an edge search sees
 (cut v3i: K044's top row, whose tubes are seen from below and show 15-20 px more glass above the fitted outline).
 
-    uv run --script snap-glass.py --at 59.48 --sets s2 s4 s5 --sides top [--reach 45] [--inside] [--write] [--look OUT.jpg]
+    python3 snap-glass.py --at 59.48 --sets s2 s4 s5 --sides top [--reach 45] [--inside] [--write] [--look OUT.jpg]
 
 Per side, at eleven places in its middle 70 %: from 12 px inside the outline outward along the normal, the glass ends
 where the plate turns to the dark surround (luma under 45 % of the set's own blank-glass median for three samples) or
@@ -20,6 +20,7 @@ snapped (they are carried from another set): name the set they are made from, or
 import argparse
 import json
 import sys
+sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 from pathlib import Path
 
 import cv2

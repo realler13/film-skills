@@ -1,7 +1,7 @@
 """Shared code of the screens pass: the glass shape, the wall track, the one look, the composite, and the project
 settings every tool of this folder reads (below the imports).
 
-Imported by the tools beside it (uv scripts with numpy and OpenCV); it is not run on its own. Written for film 4's
+Imported by the tools beside it (Python scripts with numpy and OpenCV); it is not run on its own. Written for film 4's
 cut v3 (version names such as v3e in the comments are that film's history of each rule). The plan it reads is the
 screens plan (--screens, default 11-cut/motion/screens-plan.json):
 
@@ -86,6 +86,7 @@ import numpy as np
 # Relative paths are taken from the project root. Paths in the plan and the edit are relative to the project root.
 
 import sys as _sys
+_sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 
 PROJECT_OPTIONS = {"--project": "SCREENS_PROJECT", "--edit": "SCREENS_EDIT", "--screens": "SCREENS_PLAN",
                    "--rough": "SCREENS_ROUGH", "--cache": "SCREENS_CACHE", "--fps": "SCREENS_FPS",

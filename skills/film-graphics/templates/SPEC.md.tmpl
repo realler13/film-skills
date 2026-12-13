@@ -2,14 +2,17 @@
 
 <!-- This file lives at 11-cut/motion/SPEC.md (film-project's numbered layout). -->
 
-Code-drawn graphics for {{FILM}}, rendered as a separate transparent overlay over the finished picture.
-Everything is hand-written React and SVG; Remotion only supplies the frame clock and the renderer.
-Where this file and an earlier treatment disagree, this file wins. Addenda are separate files that say the same
-of themselves.
+**Decision needed** {{question, proposed answer and evidence}}.
+List the agreed changes to the treatment and their dated approvals. Flag conflicts for the director.
+Record the owner of each picture, overlay and CGI pass.
 
 <!-- Fill every {{...}}. Delete a section only by writing "none" under it, so a reader knows it was considered. -->
 
 ## 1. What the cut is
+
+| Register ID and shot | Post note | Layer or approved omission | Owner | Decision date |
+|---|---|---|---|---|
+| {{id}} | {{note}} | {{result}} | {{owner}} | {{date}} |
 
 {{One paragraph: what the pass adds, in the viewer's terms. What it must never do. The reference it takes its
 grammar from, if any: take the grammar, never the content, wording, typeface or jokes.}}
@@ -31,13 +34,12 @@ Which tool owns which pixels: {{what is baked into the picture by the picture pi
   `ShotSpan`.
 - **Deterministic.** Every pixel is a pure function of the frame: no `Math.random()` (use `random(seed)`), no
   `Date`, no state, no effects that measure the DOM, no `backdrop-filter`.
-- **Type and colour** only from `theme.ts`; fonts only through `fonts.ts`.
+- **Type and colour** only from `film.ts`; fonts only through `fonts.ts`.
 - **Cuts.** Nothing crosses a cut unless its data row says so. The overlay fades exactly as the picture does.
 - **Restraint.** These stay legible on every frame: {{faces, hands at work, screens, the prop the story needs}}.
 - **Facts.** Every factual line on screen has its source in the data and was checked against it on a recorded date.
-- **People.** No likeness of a real person without consent on file. Every generated or reconstructed shot carries
-  its label, drawn from the provenance column of the shot data. No generated material is styled as archive.
-- **Owners.** One owner per layer folder (section 9). Shared files are read-only for layer authors: ask for a
+- **Provenance.** {{shot data, label position and result of the film-director §6 check}}.
+- **Owners.** One owner per layer folder (folders in section 7, owners in section 9). Shared files are read-only for layer authors: ask for a
   change in your result, never make it.
 
 ## 3. Zones (plate pixels; constants in `film.ts`)
@@ -61,12 +63,12 @@ Smallest type that must be read at normal speed: {{N}} px cap height at delivery
 
 ## 5. Colour
 
-Tokens in `theme.ts`: {{name: value, ...}}. One accent: {{...}}. Colours that carry meaning, and nothing else may
+Tokens in `film.ts`: {{name: value, ...}}. One accent: {{...}}. Colours that carry meaning, and nothing else may
 use them: {{...}}. On type: {{no glows, shadows, blur or gradients; a plain dark under-stroke on bright picture}}.
 
 ## 6. Motion, in frames at {{FPS}} fps
 
-One line per motion, each a pure function in `motion.ts` or the layer:
+One line per motion, each a pure function in `film.ts` or the layer:
 
 - **{{An element}} arrives** {{how, over N frames, with which easing}}.
 - **{{It leaves}}** {{by fading over N frames, or on the cut}}.
@@ -106,7 +108,7 @@ Generated files are never edited by hand. Owners: {{layer: owner, ...}}; shared 
 ## 10. Checking
 
 ```bash
-export BASE_FRAMES={{folder of fNNNNN.jpg frames of the base film, 11-cut/out/base-vNN-frames}}
+export BASE_FRAMES={{scratch folder from film-conform/scripts/base_frames.sh, e.g. $SCRATCH/base-vNN-frames}}
 {{preview.sh line for a bench}}
 {{the data checks}}
 npm run check
@@ -116,7 +118,7 @@ Judge every frame over the delivered picture, never in Studio. Look at the first
 every phase of its motion, a bright frame and a dark one; tile strips to read motion. Each layer has its own dev
 entry (`src/vfx/dev/<layer>.entry.tsx`, one composition `Dev`, film-clock, transparent).
 
-Export: {{the export-cut.sh line}}, under the next unused name.
+Export: {{the export-cut.sh line}}, with CHECK set, under the next unused name.
 
 ## 11. Out of scope
 

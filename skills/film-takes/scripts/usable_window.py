@@ -7,7 +7,7 @@ each one and writes the verdict (USE, PART, ALT or FAIL) and the usable window.
 
   usable_window.py TAKE.mp4 [TAKE.mp4 ...] [--json OUT.json]
 
-Method (standard library + ffmpeg): every frame at 96x54 grey; the step of a frame is its
+Method (standard library + ffmpeg and ffprobe): every frame at 96x54 grey; the step of a frame is its
 mean absolute difference from the frame before, in levels (0-255).
   cut   a frame whose step passes max(12 levels, 5 x the take's median step) and is the
         largest within three frames either side.

@@ -1,16 +1,16 @@
-#!/usr/bin/env -S uv run --script
+#!/usr/bin/env python3
 # /// script
 # requires-python = "==3.12.*"
 # dependencies = ["numpy<2.2", "opencv-python-headless"]
 # ///
 """The screens pass of cut v3: plate, then the tapes in the glass, then the foreground matte on top.
 
-    uv run --script comp-screens.py --pilot DIR --only 11.4 20.69
+    python3 comp-screens.py --pilot DIR --only 11.4 20.69
         each of those moments of the screens plan, built from its take: DIR/<n>-<take>/
         first.png, mid.png, last.png (1280x720), edge-<frame>-<k>.png (2x crops of every place where the cast
         meets a lit glass), clip.mp4, and a line of timings
-    uv run --script comp-screens.py --at 11.4 --indices 0,1,2,... < frames.yuv > out.yuv
-        the filter a cut renderer calls (film 4's render-raw-cut.py, not part of this skill): raw 1280x720 yuv420p frames in, as many out; --indices are the take
+    python3 comp-screens.py --at 11.4 --indices 0,1,2,... < frames.yuv > out.yuv
+        the filter a cut renderer calls: raw 1280x720 yuv420p frames in, as many out; --indices are the take
         frames shown (for the matte and the track)
 
 For each frame and each set that a play names:
@@ -37,6 +37,7 @@ import argparse
 import json
 import subprocess
 import sys
+sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 import time
 from pathlib import Path
 
@@ -105,6 +106,7 @@ def tape_bars(path):
         box = [box[0] + (0.004 if x0 else 0), box[1] + (0.006 if y0 else 0), box[2] - (0.004 if x1 < 320 else 0),
                box[3] - (0.006 if y1 < 240 else 0)]          # a hair inside the bar's soft edge
         table[key] = [round(b, 4) for b in box]
+        cache.parent.mkdir(parents=True, exist_ok=True)   # runs before tape_stats() makes the folder
         cache.write_text(json.dumps(table, indent=0))
     return table[key]
 

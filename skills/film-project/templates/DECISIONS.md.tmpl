@@ -4,8 +4,9 @@ Dated, verbatim. A later decision is added as a new row that says which one it s
 edited. A change made after an approval makes that approval stale: ask again.
 
 The second column names the checkpoint (`C1` to `C12`) or the topic. `check_gates.py` reads this table: a gate
-from G1 to G12 passes only when a row for its checkpoint has an answer. Spending rows name the supplier and the
-number ("Suno: 2 rounds of 4", "Flow: 912 credits", "Topaz: MAX_CREDITS 140"), and come before the spend.
+from G1 to G12 needs an answer in the latest row for its checkpoint. The checker cannot interpret
+a refusal. Check the actual words, the version shown and the source of the answer. For spending
+include the job, model, length, supplier, cost and scope before submission. A plan cannot approve a job.
 
 | Date | Checkpoint or topic | Shown | Asked | The director's answer, verbatim | Supersedes |
 |---|---|---|---|---|---|

@@ -2,7 +2,7 @@
 //
 // Loaded by a headless render page (render.html) and by the live preview. The render tool calls
 //   await window.renderFrame(n)    -> draws frame n into window.renderCanvas, sets window.frameInfo = {frame, id}
-// then reads the canvas as PNG. Frame n shows master time t = n / FPS. Nothing here reads the wall clock or calls
+// then reads the canvas as PNG. Frame n shows master time t = (MASTER_IN + n) / FPS. Nothing here reads the wall clock or calls
 // Math.random(); every random choice comes from a seeded generator, so frame n is the same bytes from any entry
 // path, in any order, in a fresh browser.
 //
@@ -31,7 +31,8 @@ export function hash(i, seed = SEED) { // stable value in [0, 1) for an index: n
 }
 
 // --- clocks -----------------------------------------------------------------------------------------------
-export const frameToTime = n => n / FPS;
+export const MASTER_IN = 0;   // film frame of file frame 0: 0 for a whole film, the piece's in-point inside a cut
+export const frameToTime = n => (MASTER_IN + n) / FPS;
 export function shotAt(timeline, n) {
   const s = timeline.find(s => s.inFrame <= n && n < s.outFrame);   // IN inclusive, OUT exclusive
   if (!s) throw new Error('No shot at frame ' + n);
@@ -50,16 +51,29 @@ export async function createFilm(canvas, { timeline, beats, pixelScale = 1 }) {
   const width = BASE_W * pixelScale, height = BASE_H * pixelScale;
   await document.fonts.ready;          // fonts before frame 0, or the first frame paints in a fallback font
 
+  let lost = false;
+  // The renderer also registers a capture-phase window listener as an init script (references/rendering.md).
+  canvas.addEventListener('webglcontextlost', () => { lost = true; });
   const renderer = new THREE.WebGLRenderer({
     canvas, alpha: false, antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power',
   });
   renderer.setPixelRatio(1);           // the canvas is the output size; never the device's ratio
   renderer.setSize(width, height, false);
 
-  // Draw-order ties broken by an authored rule (layer, then depth, then id), never by material ids that
-  // depend on which set was built first.
+  // Assign a stable, unique drawId to each mesh within a set. Runtime ids depend on build order.
+  const drawId = item => {
+    const value = item.object.userData.drawId;
+    if (!Number.isSafeInteger(value)) throw new Error('Set a numeric drawId on each mesh');
+    return value;
+  };
   renderer.setOpaqueSort((a, b) =>
-    (a.object.userData.layer ?? 0) - (b.object.userData.layer ?? 0) || a.z - b.z || a.object.id - b.object.id);
+    (a.object.userData.layer ?? 0) - (b.object.userData.layer ?? 0) || a.z - b.z || drawId(a) - drawId(b));
+  renderer.setTransparentSort((a, b) =>   // back to front; ties by the authored id, never by build order
+    (a.object.userData.layer ?? 0) - (b.object.userData.layer ?? 0) || b.z - a.z || drawId(a) - drawId(b));
+
+  function assertContext(n) {
+    if (lost || renderer.getContext().isContextLost()) throw new Error('Lost context at frame ' + n);
+  }
 
   const sets = new Map();              // built once per set, reposed every frame
   function setFor(shot) {
@@ -68,22 +82,25 @@ export async function createFilm(canvas, { timeline, beats, pixelScale = 1 }) {
   }
 
   function renderAt(n) {
+    assertContext(n);
     const t = frameToTime(n);
-    const shot = shotAt(timeline, n);
-    const p = (n - shot.inFrame) / (shot.outFrame - shot.inFrame);      // shot-local progress
+    const f = MASTER_IN + n;                                           // film frame: the timeline is on the film clock
+    const shot = shotAt(timeline, f);
+    const p = (f - shot.inFrame) / (shot.outFrame - shot.inFrame);      // shot-local progress
     const set = setFor(shot);
     poseSet(set, { t, p, beat: beatAt(beats.beats, t), shot });           // sets EVERYTHING that can move
     renderer.render(set.scene, set.camera);
+    assertContext(n);
     return { frame: n, id: shot.id };
   }
-  return { renderAt, width, height };
+  return { renderAt, assertContext, width, height };
 }
 
 // --- per film: build and pose -----------------------------------------------------------------------------
 function buildSet(setting, { pixelScale }) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, BASE_W / BASE_H, 0.05, 200);
-  const rand = seeded(SEED + setting.length);                           // per-set seed: placement is stable
+  const rand = seeded(SEED + [...setting].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7)); // per-set seed from the name
   // ... geometry, materials, lights. Anything sized in pixels (line widths, canvas textures, scan lines)
   // is multiplied by pixelScale so the 4K frame is the same picture with more detail.
   // Scatter with rand() here, once, at build time (e.g. crowd marks); per-frame variation uses hash(i).
@@ -108,5 +125,10 @@ function poseSet(set, { t, p, beat, shot }) {
 //   const [timeline, beats] = await Promise.all(['data/timeline.json', 'data/beats.json'].map(u => fetch(u).then(r => r.json())));
 //   window.renderCanvas = document.getElementById('output');
 //   const film = await createFilm(window.renderCanvas, {timeline, beats, pixelScale: Number(params.get('pixelScale') || 1)});
-//   window.renderFrame = async n => { window.frameInfo = film.renderAt(n); };
+//   window.renderFrame = async n => (window.frameInfo = film.renderAt(n));
+//   window.readPng = () => {
+//     const png = window.renderCanvas.toDataURL('image/png');
+//     film.assertContext(window.frameInfo.frame); // discard on loss, restart the page
+//     return png;
+//   };
 // </script>

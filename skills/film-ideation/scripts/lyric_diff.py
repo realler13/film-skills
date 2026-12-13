@@ -19,7 +19,7 @@ page: "N/M sheet words heard, D dropped, A added, C changed".
 
 Read it as a pointer to where to listen, not as a verdict. A recogniser mishears sung words, misses
 words in another language entirely (a Japanese line under an English model shows as dropped), and
-hears backing vocals as additions. Every flagged line is checked by ear before it goes on the page.
+hears backing vocals as additions. Mark unconfirmed differences as listening checks on the page.
 
 --strict   exit 1 when anything differs (for scripted checks). Default: exit 0 and report.
 Standard library only.
@@ -57,11 +57,12 @@ def heard_words(path):
         return [w for w in (norm(x) for x in txt.split()) if w]
     d = json.loads(txt)
     items = []
-    if isinstance(d, dict) and d.get('heard'):
-        items = [h[2] if isinstance(h, list) else h for h in d['heard']]
+    if isinstance(d, dict) and isinstance(d.get('heard'), list):   # word_times.py: what the recogniser heard,
+        items = [h[2] if isinstance(h, list) else h for h in d['heard']]   # even when that is nothing
     elif isinstance(d, dict) and d.get('lines'):
-        for L in d['lines']:
-            items += [w.get('text') or w.get('word') or '' for w in L.get('words', [])] or [L.get('text', '')]
+        for L in d['lines']:   # 'w' is the lyric word: it counts as heard only when it was timed on the stem
+            items += [w.get('w') or w.get('text') or w.get('word') or '' for w in L.get('words', [])
+                      if 'onset' not in w or w.get('onset') is not None]
     elif isinstance(d, list):
         for x in d:
             items.append(x if isinstance(x, str) else (x.get('word') or x.get('text') or ''))
@@ -85,6 +86,8 @@ def main():
             sys.exit(f'not a file: {p}')
     lines = sheet_lines(a.sheet)
     sheet = [(li, w) for li, (_, ws) in enumerate(lines) for w in ws]
+    if not sheet:
+        sys.exit('no lyric words found in the supplied sheet')
     heard = heard_words(a.heard)
     sm = difflib.SequenceMatcher(None, [w for _, w in sheet], heard, autojunk=False)
     per = [{'line': i + 1, 'text': t, 'dropped': [], 'added': [], 'changed': []} for i, (t, _) in enumerate(lines)]

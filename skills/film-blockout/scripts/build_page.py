@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""build_page: build the interactive location review page, 06-production/pages/locations.html.
+"""Build the location review page, a live camera editor: 06-production/pages/locations.html by default, or --out.
+It follows the pagekit rules (each question beside its view, the recommended answer pre-ticked) without pagekit.
 
 One self-contained file: every location (geometry and cameras merged), three.js r187 from vendor/ (SHA-256
 checked against vendor/three-0.187.0/SHA256SUMS; it stops on a mismatch), blockout.js and review/app.js are
 embedded, so the page opens straight from file:// (module scripts cannot load from file://, so a small loader
 turns the embedded blocks into blob modules). The first frames stay external, linked relative to the page from
 the film's firstFramePattern (08-frames/out/current/<ID>-start.png). The same file works through
-`node render.mjs --serve`. The page never writes scene files: the director's marks, answers, notes and saved
+`bash scripts/blockout.sh render --serve`. The page never writes scene files: the director's marks, answers, notes and saved
 cameras live in the browser and leave it through Export (schema film-blockout-review/1), which apply_review.py
 writes back.
 
-  build_page.py [PROJECT]                      writes 06-production/pages/locations.html
-  build_page.py [PROJECT] --check              checks the inputs and review-choices.json, writes nothing
-  build_page.py --scenes DIR --out FILE.html   one-file scenes (film 7's form), outside a film project
+  python3 scripts/build_page.py [PROJECT]                       writes <productionPages>/locations.html
+  python3 scripts/build_page.py [PROJECT] --check              checks the inputs and review-choices.json, writes nothing
+  python3 scripts/build_page.py --scenes DIR --out FILE.html   one-file scenes, outside a film project
 
 Inputs, all read-only: <blockouts>/<L##>/<L##>.json and cameras.json; <blockouts>/review-choices.json (quick
 answers, optional); shot-inputs.json (the "place" line per shot); project.json "title", "slug" and an optional
@@ -34,8 +35,10 @@ import os
 import re
 import sys
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve().parent
+sys.dont_write_bytecode = True   # read-only runs leave no __pycache__ in the skill folder
 sys.path.insert(0, str(HERE))
 import blockout_data as B  # noqa: E402
 
@@ -123,7 +126,7 @@ def load(a, proj):
                     th = proj.root / a.thumbs.format(id=base)
                     if th.exists():
                         meta["thumb"] = rel_url(page_dir, th)
-                out_dir = Path(a.blockouts) / "out" / L.key
+                out_dir = Path(a.blockouts or a.scenes) / "out" / L.key
                 meta["guide"] = rel_url(page_dir, out_dir / f"{sid}-guide.png")
             shots[sid] = meta
             ids.append(sid)
@@ -144,10 +147,12 @@ def load(a, proj):
             problems.append(f"review-choices.json: {k} needs a list of {{id, label}}")
         elif len(v) > 8:
             problems.append(f"review-choices.json: {k} has more than 8 answers (keys 1 to 9 include Other)")
+        elif sum(1 for c in v if c.get("default")) != 1:
+            warnings.append(f"review-choices.json: {k} should mark exactly one answer \"default\": true (the recommendation)")
     for sid, m in shots.items():
         partner = m["group"] if sid != m["group"] else sid + "-ALT"
-        if partner in shots and (sid in choices) != (partner in choices):
-            warnings.append(f"{sid} and {partner} share one answer; give both the same choices")
+        if partner in shots and sid < partner and choices.get(sid) != choices.get(partner):
+            warnings.append(f"{sid} and {partner} share one answer. Give both the same choices")
     return scenes, sets, shots, choices, problems, warnings
 
 
@@ -220,9 +225,12 @@ def build(scenes, sets, shots, choices, config, sources):
     blockout = (HERE / "blockout.js").read_text(encoding="utf-8")
     app = (HERE / "review" / "app.js").read_text(encoding="utf-8")
     css = (HERE / "review" / "app.css").read_text(encoding="utf-8")
-    skeleton = SKELETON.read_text(encoding="utf-8").replace("{{TITLE}}", esc(config["title"]))
     built = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-    data = clean({"built": built, "page": "locations.html", "config": config, "scenes": scenes, "sets": sets,
+    # shown at the top and exported as pageBuilt, on the director's clock (director, 12 Dec 2026, every page)
+    page_built = datetime.datetime.now(ZoneInfo("America/Los_Angeles")).strftime("%Y-%m-%d %H:%M PT")
+    skeleton = (SKELETON.read_text(encoding="utf-8").replace("{{TITLE}}", esc(config["title"]))
+                .replace("{{BUILT}}", page_built))
+    data = clean({"built": built, "pageBuilt": page_built, "page": "locations.html", "config": config, "scenes": scenes, "sets": sets,
                   "shots": shots, "choices": choices})
     modules = "".join(
         f'<script type="text/plain" data-module="{name}">{embed_text(text, name)}</script>\n'
@@ -290,7 +298,7 @@ def main():
     vendor_files()
     if a.check:
         return
-    src = (proj.relpath(a.blockouts) if proj else a.scenes or a.blockouts) + "/L##/L##.json and cameras.json"
+    src = (proj.relpath(a.blockouts) if proj and a.blockouts else a.scenes or a.blockouts) + "/L##/L##.json and cameras.json"
     html = build(scenes, sets, shots, choices, config, src)
     if EM_DASH in html:
         i = html.index(EM_DASH)

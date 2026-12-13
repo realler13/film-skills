@@ -1,21 +1,12 @@
-# Text in a documentary: names, dates, quotes, sources, labels
+# Documentary text
 
-In a documentary every word on screen is a statement the film makes. This page is about text that is read, not
-sung: who is speaking, when and where, what was said, where material comes from, and what is not a recording.
-
-Fact-checking the copy belongs to `film-ideation` (a source for every dated fact); transcripts to the installed
-`transcript` skill; the sources log to `archive-footage`; how layers are drawn to `film-graphics`. This skill owns
-the data for the text, its timing, its wording rules and its checks. Read `real-people.md` first.
+Read [The four rules](real-people.md#the-four-rules). Use film-ideation section 1 for facts,
+film-director section 6 for the source log and film-graphics section 4 for layers.
 
 ## One data file
 
-All read text is rows in one hand-edited file (`templates/lower-third.json.tmpl`), on the film clock, checked by
-`scripts/check_text_cards.mjs` and drawn by one layer (`templates/LabelLayer.outline.tsx`).
-
-```bash
-node scripts/check_text_cards.mjs src/vfx/data/text-cards.json --shots 06-production/shots.json
-node scripts/check_text_cards.mjs src/vfx/data/text-cards.json --shots 06-production/shots.json --label-hold 4 --strict
-```
+Start `src/vfx/data/text-cards.json` from [the card template](../templates/lower-third.json.tmpl).
+Use a unique id and absolute film frames `[in,out)`. Recheck all rows when the cut moves.
 
 | Kind | Needs | For |
 |---|---|---|
@@ -29,116 +20,58 @@ node scripts/check_text_cards.mjs src/vfx/data/text-cards.json --shots 06-produc
 Optional on any row: `tier` (A: read at speed; B: read on pause), `slot` (two rows in one slot may not overlap),
 `crossesCut`, `arrive` (frames a typed-on row takes to complete), `note`.
 
-Why data and not text typed into components: a row is checked on every build, moves with a shot when the edit
-changes, and can be listed for the director and for a subject who must approve how they are named.
-
 ## Lower thirds
 
-- **The name and the role are the person's to approve.** Spell the name from their own message, not from a
-  transcript. Ask how they want to be described. Record the answer, dated, with the consent record
-  (`real-people.md`), and put only the approved text in the row.
-- A person who must not be named is not named in a lower third, a caption speaker, a file name or a source tag.
-  Use a role ("a former neighbour") in all four.
-- Two lines at most: the name in the line face, the role smaller in the mono face.
-- Up when the person first speaks on camera; again only after a long absence. Tier A hold: at least max(0.75 s, 0.25 s a
-  word). It usually leaves once it has been read; the check warns past 8 s.
-- One fixed slot for the whole film (bottom left is the convention), inside the safe area, never over the face.
-  Captions default to the bottom too: see `captions.md` section 6.
-- A lower third does not cross a cut to another person. The check fails a row that crosses a cut without
-  `crossesCut`.
+- Record the person's spelling and agreed role with their dated consent. A recogniser can misname them.
+  For anonymity use a role throughout, including captions, source ids, tags and filenames. Use hands,
+  silhouettes or a clearly labelled fictional stand-in. Alter a voice only with consent.
+- Set the name and smaller mono role in two lines at most. Use one safe slot clear of faces and
+  [captions](captions.md). Identify on first speech and after long absences. Avoid carrying a name onto
+  another face. A lower third past eight seconds triggers a warning.
 
 ## Dates, places and slugs
 
-- A date or place on screen is a fact: `"fact": true` and a `source` id from the sources log or the fact file
-  (`film-ideation`'s copy check). An unverified date stays off screen, or is worded as what it is ("early 1990s").
-- Keep the form fixed across the film: one date format, one separator. Film 1's ticker held only dated facts, each
-  checked against the page in its `source` field on a recorded day; the lines that were dropped, and why, were
-  kept in a file beside it.
-- Do not add a date stamp, a channel bug or period styling to generated material: that is fabricating archive.
+Mark factual slugs `"fact": true`. Give a source for the exact claim. Use a range only when supported.
+Log the check date and why any lines were dropped. Agree typography once, including dates, separators,
+minus signs, thousands and clock formats. False precision can make an invented prop look like archive.
 
 ## Quotes
 
-- **Word for word.** A quote on screen matches its source exactly, including what is awkward. An omission is
-  marked with an ellipsis, an insertion with square brackets.
-- **A source for each.** The row's `source` is the id in the sources log plus a timecode or page. The quote's
-  attribution on screen names the speaker, the occasion and the date.
-- Check the words against the best available source, and say which in the note. Worked example, film 1's closing
-  clip of a public figure at a conference keynote: the record keeps the URL, the exact seconds used, the word
-  times from a recogniser on the excerpt, the levels that show the excerpt starts and ends in silence, and the
-  fact that the publisher's own captions carry the line as spoken where automatic captions dropped a word.
-- **Never generate a real person saying something**, in type or in sound. A quote is text the person produced.
-  No synthetic voice reads it in their voice (`real-people.md`).
-- A translated quote is labelled as translated, with the translator.
-- A quote card needs time: tier A holds apply to the whole text, so a 20-word quote stays at least 5 s.
+- Match the source word for word, marking omissions with an ellipsis and insertions in brackets.
+  Attribute the speaker, occasion and date. Cite the log id plus timecode or page. Mark translations
+  and name the translator. A 20-word tier A quote needs at least five seconds.
+- Keep the URL, excerpt bounds, speech timings and evidence for clean edges. In a keynote clip the
+  automatic transcript lost a word that the publisher's captions and the recording preserved.
 
 ## Source tags
 
-A source tag says where the picture or sound on screen comes from, while it plays.
+- Show holder or publisher, item and date or timecode on the real clip. Use a mono chip with an opaque
+  backing. Use tier B for evidence, tier A when the source is the point. Keep attribution in the description.
+- A programme lower third belongs on its screen. Put the film's own tag and subtitles outside the glass.
+  Check props throughout. A project-specific `clearOfProps` flag is no proof. Avoid a fictional brand or
+  notice next to a real source tag or number card.
+- End tags with the footage. A keynote swap changed the year and required a new tag, ticker, caption
+  and credit. Mark previews that still show the old clip.
+- For generated shots use [From shots to labels](credits-and-labels.md#from-shots-to-labels).
 
-- Form: holder or publisher · item · date or timecode. Film 1 tagged its closing clip with the event, the session
-  and the timecode into the session, in the mono face on an opaque chip, typed on over a few frames.
-- Every clip of real material from someone else carries one, or is listed in the credits, as the rights and the
-  director decide. Rights are not this skill's subject: the licence column of the sources log records what an
-  uploader declared and is not a clearance (`archive-footage`).
-- A tag is tier B unless it is the point of the shot: at least max(1.5 s, 1/16 s a character).
-- When a clip is replaced, its tag, its caption and its credit line change together. Film 1's ending changed from
-  one year's keynote to the next: the tag, the closing caption and the ticker line were all updated, and the cut
-  notes say which previews still show the old clip.
-- Keep a real person's clip out of a promo where, alone, it would read as an endorsement they never gave.
+## Burned subtitles for a premise line
 
-## Labels on generated and reconstructed shots
-
-Full rules: `credits-and-labels.md`. In short: the shot data's provenance column says what every shot is; each
-`reconstruction` and (unless the director moved it to the credits) each `generated-broll` shot has a `label` row
-with the shot data's own wording, up from the shot's first frame; the check fails the build when one is missing,
-late, short or worded differently.
-
-## Reading sizes
-
-For a 720-high plate (scale for others): tier A text has a cap height of at least 16 px (type of about 22 px),
-tier B at least 9 px (about 12 px). Anything a viewer must read to understand the film is tier A. Evidence a
-viewer may pause on (a source tag, a footer) is tier B. Render at delivery size; never upscale type with the
-picture. Check on a phone-sized view: film 2's spec asks for every tier A string to be spot-checked at 360 px wide.
-
-## Typing rules worth fixing early
-
-Film 2's copy rules, as an example of the kind of decisions to write down once: a real minus sign for negative
-numbers; a comma in thousands; no exclamation marks; one clock format per kind of surface. A documentary's list
-will differ. Having one is what matters.
-
-## Anonymity
-
-A subject who must stay anonymous can be represented by a silhouette, hands, an empty room, or a clearly fictional
-designed stand-in, labelled as such on screen (for example "Not the person described"). Their voice is altered only with their
-consent, and the caption does not name them. Check file names, source ids and the caption's speaker field as
-carefully as the picture.
+A viewer on a quiet phone needed to understand a quote. Align the known words against the clip sound,
+check by ear and compare the displayed words to the caption cue. Keep attribution beside the speaker.
+In film 3, successive cards could not fit 96 characters in six seconds. Building a block phrase by
+phrase and holding it to the end gave each phrase time. That film applied the rule to all speech.
 
 ## Before export
 
-1. `check_text_cards.mjs --shots` passes.
-2. `film-director`'s provenance check passes and writes the cue sheet.
-3. Every name, role, date and quote has been read by the director against its source, and each named person has
-   seen how they are named.
-4. Stills of every text row over the delivered picture have been looked at, with captions on for at least one.
-5. The credits (`templates/credits.md`) state what was generated and with which tools.
+```bash
+bash "$text/text.sh" check_text_cards "$data/text-cards.json" --shots 06-production/shots.json --strict
+```
 
-## Subtitles burned in for the premise line (film 3)
+Use integer film frames for `startFrame` and `endFrame` on labelled shots. If the source lists starts only, derive
+ends in a check copy from the next start and film length. For different cut boundaries supply `--cuts FILE`.
+The check covers fields, tier holds, slots, cuts and label timing. Strict mode also rejects warnings,
+including a reconstruction marked credits only. It cannot verify evidence, visual clearance or font size.
 
-When the story depends on something a real person says from a screen, a viewer on a phone with the sound low must
-still get it. The director asked for the words on the picture.
-
-- **Word for word as the caption file has it.** One source; a check compares the drawn text with the caption cue.
-- **Timed from the clip's own sound** by forced alignment of the known words, then checked by ear.
-- **Phrases build up and stay.** Shown one after another, 96 characters in six seconds could not hold the reading
-  floor; shown as a block that grows phrase by phrase and stays until the quote ends, each phrase is on screen long
-  enough.
-- **Beside the screen that speaks**, in a zone clear of props, never on its glass.
-- **Attributed**: the speaker and the source stay visible with it.
-- The rule this produced for the film: no speech is heard without its words on screen.
-
-## Tags over takes
-
-- A tag's zone is clear of props on every frame it shows (film 3 kept a `clearOfProps` flag per row that the check
-  reads).
-- A tag belongs to its footage: it never runs on over the next, fictional shot.
-- A fictional notice or brand never shares a frame with a source tag or a number card.
+Have the director compare names, roles, dates and quotes with the sources. Inspect every row over
+delivered frames and test with captions. Check essential text at 360 px wide. Draw at delivery size.
+See [reading sizes and holds](lyric-design.md#8-reading-sizes-and-holds).

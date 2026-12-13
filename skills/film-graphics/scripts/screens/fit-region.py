@@ -1,12 +1,12 @@
-#!/usr/bin/env -S uv run --script
+#!/usr/bin/env python3
 # /// script
 # requires-python = "==3.12.*"
 # dependencies = ["numpy<2.2", "opencv-python-headless"]
 # ///
 """Cut v3c: each set's glass fitted as a REGION, not as an edge ("screens need to feel whole screen space").
 
-    uv run --script fit-region.py --fit 90.65 [--sets c2r2 ...] [--frame F] [--dry]
-    uv run --script fit-region.py --report 90.65        the score of every set as it stands, nothing written
+    python3 fit-region.py --fit 90.65 [--sets c2r2 ...] [--frame F] [--dry]
+    python3 fit-region.py --report 90.65        the score of every set as it stands, nothing written
 
 The fitters of fit-glass.py look for a brightness step along the outline. On the deep CRT walls that step is
 shared by the bright reflection at the top of the glass, the black tube surround and the brass, so outlines leaned,
@@ -20,7 +20,7 @@ than 40 % visible, or whose patch is not a clean blob (it leaks into a neighbour
 named, to be placed from neighbours or by eye. After the fit, a wall's sets share one corner radius and bow (the
 median of the whole ones; "one wall, one look") and their corners are fitted once more with that shape held.
 
-Every result is LOOKED AT afterwards (CACHE/v3c/look.py draws the outline on the plate at
+Every result is LOOKED AT afterwards (fit-glass.py --overlay AT draws the outline on the plate at
 3x and the four corners at 4x). Written sets carry "from": "region" and "iou".
 """
 
@@ -28,6 +28,7 @@ import argparse
 import importlib.util
 import json
 import sys
+sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 from pathlib import Path
 
 import cv2

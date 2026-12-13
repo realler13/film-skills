@@ -1,4 +1,5 @@
 {
+  "_template": "Replace the example people and shots, then delete this key.",
   "_about": "The shot data: one row per shot, in film order. Hand-edited. Frames are zero-based, endFrame is exclusive. The edit fields (takes, in and out points, speed, crop) belong in the edit decisions file described by the film-conform skill; this file says what each shot is and where it came from. Used by the documentary variant (film-director/references/documentary.md); check it with film-director/scripts/check_provenance.py.",
   "title": "{{TITLE}}",
   "fps": {{FPS}},
@@ -37,8 +38,8 @@
       "labelWhere": "screen",
       "people": ["P1"],
       "tool": "the video model and its version",
-      "promptFile": "prompts/02.md",
-      "references": ["refs/P1-sheet.png", "stills/02-first.png"],
+      "promptFile": "09-takes/flow/prompts/02.md",
+      "references": ["07-sheets/out/cast/P1.png", "08-frames/out/current/02-start.png"],
       "note": ""
     },
     {
@@ -61,8 +62,8 @@
       "labelWhere": "credits",
       "people": [],
       "tool": "the video model and its version",
-      "promptFile": "prompts/04.md",
-      "references": ["stills/04-first.png"],
+      "promptFile": "09-takes/flow/prompts/04.md",
+      "references": ["08-frames/out/current/04-start.png"],
       "note": ""
     }
   ]

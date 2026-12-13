@@ -1,5 +1,5 @@
 {
-  "_about": "The shots file (06-production/shots.json): one row per shot, in film order. Hand-edited. CLOCK: zero-based film frames at {{FPS}} fps; out points are exclusive; seconds become frames with ceil. Only startFrame is authoritative: a shot's length is the next row's startFrame minus its own, and the last shot ends at totalFrames. An endFrame on a row is optional and must equal the next start (the checks refuse a disagreement). Which frames of which take fill a shot is in the selects file. title and prompt are the plan; what is on screen is the selects file's onScreen. provenance, label, people and sourceId are defined by the film-director skill. Check with: check_plate.py --shots THIS --plates 11-cut/out/plates ; render_cut.py --shots THIS --plates 11-cut/out/plates --sound 01-song/media/MASTER.wav --check",
+  "_about": "The shots file (06-production/shots.json): one row per shot, in film order. Hand-edited. CLOCK: zero-based film frames at {{FPS}} fps; out points are exclusive; use film frames directly. The selects example uses 432 total frames at 24 fps and a still for shot 03. Only startFrame is authoritative: a shot's length is the next row's startFrame minus its own, and the last shot ends at totalFrames. An endFrame on a row is optional and must equal the next start (the checks refuse a disagreement). Which frames of which take fill a shot is in the selects file. title and prompt are the plan; what is on screen is the selects file's onScreen. provenance, label, people and sourceId are from film-project shot data, checked by film-director. Check with: check_plate.py --shots THIS --plates 11-cut/out/plates ; render_cut.py --shots THIS --plates 11-cut/out/plates --sound 01-song/media/MASTER.wav --check",
   "title": "{{TITLE}}",
   "fps": {{FPS}},
   "width": {{WIDTH}},
@@ -11,6 +11,7 @@
       "id": "01",
       "title": "what the shot is, in a few words",
       "startFrame": 0,
+      "endFrame": 96,
       "provenance": "archive",
       "sourceId": "the id of the clip in the sources log",
       "note": "why this shot is here"
@@ -19,7 +20,9 @@
       "id": "02",
       "title": "the subject at the desk",
       "startFrame": 96,
+      "endFrame": 216,
       "provenance": "reconstruction",
+      "labelWhere": "screen",
       "label": "Reconstruction · AI-generated",
       "note": ""
     },
@@ -27,6 +30,7 @@
       "id": "03",
       "title": "a photograph, slow push to the face",
       "startFrame": 216,
+      "endFrame": 336,
       "provenance": "photo-move",
       "sourceId": "the photograph's id in the sources log",
       "still": "03-photograph.png",
@@ -38,7 +42,9 @@
       "id": "04",
       "title": "rain on a window",
       "startFrame": 336,
+      "endFrame": {{TOTAL_FRAMES}},
       "provenance": "generated-broll",
+      "labelWhere": "screen",
       "label": "AI-generated images",
       "note": ""
     }

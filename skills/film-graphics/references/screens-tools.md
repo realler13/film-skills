@@ -10,14 +10,14 @@ rule, kept so the reason stays with the code. Nothing in the code depends on the
 
 ## 1. Setup
 
-- **uv** runs every tool (`uv run --script <tool>.py`); each tool's header pins Python 3.12 and its packages, and uv
-  installs them on the first run. `qc-report.py` is plain Python 3 (standard library).
-- **ffmpeg** on the PATH (the tools decode takes through it).
-- Packages, as pinned in the headers: `numpy<2.2`, `opencv-python-headless` (every tool); `scipy` (`track-wall.py`);
+- Use `python3` in a prepared Python 3.12 environment. The dependency headers document the
+  original environment. Plain Python does not install packages. `qc-report.py` needs only the standard library.
+- **ffmpeg** and **ffprobe** on the PATH (the tools decode takes through ffmpeg; `comp-screens.py` reads sizes with ffprobe).
+- Packages, as pinned in the headers: `numpy<2.2`, `opencv-python-headless` (image tools); `scipy` (`track-wall.py`);
   `torch==2.5.1`, `torchvision==0.20.1`, `transformers==4.46.3`, `timm==1.0.11`, `kornia==0.7.4`, `einops`,
   `pillow` (`make-mattes.py` only).
-- **Model weights** (`make-mattes.py`): BiRefNet by ZhengPeng7 (MIT licence), downloaded from Hugging Face on the
-  first use of each variant into the Hugging Face cache. Sizes on disk (Dec 2026): `lite` (BiRefNet_lite) 170 MB,
+- **Model weights** (`make-mattes.py`): BiRefNet by ZhengPeng7 (all five model cards list MIT, checked 12 Dec 2026), downloaded from Hugging Face on the
+  first uncached use of each variant. Review the remote model code before enabling a download. Sizes on disk (Dec 2026): `lite` (BiRefNet_lite) 170 MB,
   `general` (BiRefNet) 425 MB, `matting` and `portrait` 845 MB each; `hr-matting` (2048 px square) was not used.
   No GPU is used: the tool hides CUDA before torch loads.
 - **CPU times** (1280x720, 8 threads unless said): `lite` about 6.5 s a frame (6.6 s measured with 6 threads on
@@ -27,7 +27,7 @@ rule, kept so the reason stays with the code. Nothing in the code depends on the
 - The other tools are light: a fit about a second a set, a track about 0.05 s a frame, the composite about 0.1 to
   0.3 s a frame.
 
-## 2. Project options (every tool)
+## 2. Project options (every screenkit tool; not qc-report.py or inset-tape.py)
 
 Read once by `screenkit.py` when a tool starts, from the command line or the environment, and taken off the command
 line before the tool's own options are parsed. Relative paths are taken from the project root.
@@ -73,17 +73,17 @@ at the top of `screenkit.py`; the shape:
             "crop": [0.0, 0.0, 1.0, 0.88], "zoom": 1.0, "focus": [0.5, 0.5], "fit": "contain"}
  },
  "moments": [
-  {"at": 11.4, "out": 13.26, "take": "S12-take1", "ref": 0, "aspect": 1.3333,
+  {"at": 11.4, "out": 13.26, "take": "S12-t01", "ref": 0, "aspect": 1.3333,
    "camera": "static",
    "sets": {
      "s1": {"c": [[88, 76], [520, 76], [520, 375], [89, 375]], "r": 0.32, "b": [0.15, 0.16]},
-     "s2": {"like": "s1", "via": ["s1", "s3"], "d": [0, 0]}
+     "s2": {"c": [[540, 76], [972, 76], [972, 375], [541, 375]], "r": 0.32, "b": [0.15, 0.16]}
    },
    "matte": {"model": "lite", "levels": [0.06, 0.9], "grow": 2, "soft": 1.5,
              "drop": [], "add": [], "override": [{"frames": [20, 31], "model": "general"}],
              "dark": {"polys": [[[600, 80], [700, 80], [700, 200], [600, 200]]], "near": 4, "glass": 0.19}},
    "plays": [{"sets": ["s1"], "tape": "NEWS1", "in": 0.0}],
-   "dark": {"s3": "the treatment line that says this set is off at this beat"}}
+   "dark": {"s2": "the treatment line that says this set is off at this beat"}}
  ]
 }
 ```
@@ -128,22 +128,22 @@ quads into the plan by hand, then run `--fit`.
 ## 7. The QC files
 
 - `qc-geom.py OUT` writes `OUT/geom.json` (per segment: `frames`, per set and side the `off` readings, `flags` with
-  `kind` FIT, JITTER, DRIFT, UNCOVERED, OVERRUN, SLIDE, ZOOM or MISMATCH) and `OUT/<segment>-outline.jpg`.
+  `kind` FIT, JITTER, DRIFT, SLIDE, ZOOM or MISMATCH; blank glass and overrun are recorded per set as `cover`, not flagged) and `OUT/<segment>-outline.jpg`.
 - `qc-bleed.py OUT` writes `OUT/bleed.json` (per segment: `frames`, `rows` per film frame with the area per witness
   A to D and `flag`) and a 3x crop pair per flagged frame in `OUT/<segment>/`.
 - `--frames DIR` on both reads the export's own frames, `fNNNNN.jpg` or `.png` by film frame (extract them from the
   export with ffmpeg), so the check is of what the director plays.
 - The answers file for `qc-report.py` (`11-cut/motion/reviews/qc-review.json`):
-  `{"about": {RUN: "what this run is"}, "runs": {RUN: [{"tool": "geom", "seg": "006-S12-take1", "kind": "FIT",
+  `{"about": {RUN: "what this run is"}, "runs": {RUN: [{"tool": "geom", "seg": "006-S12-t01", "kind": "FIT",
   "set": "s1.left", "answer": "FIXED: ..."}, {"tool": "bleed", "seg": "...", "kind": "BLEED", "frames": [a, b],
-  "answer": "SEEN: ..."}]}}`. Under `--strict` a rule without its segment, kind, set (geom) or frames (bleed), or
+  "answer": "SEEN: ..."}]}}`. Under `--strict` missing or empty measurements fail. A rule without its segment, kind, set (geom) or frames (bleed), or
   any wildcard, is an error; a flag no rule answers fails the run; a rule that answers nothing is listed as stale.
   `qc-report.py` also reads a `logos.json` (film 4's station-mark check, not part of this skill) when a run has one.
 
 ## 8. What is not here
 
-- Film 4's cut renderer (`render-raw-cut.py`) is not part of the skill. `comp-screens.py --at AT --indices ...` is
+- The project supplies its own cut renderer. `comp-screens.py --at AT --indices ...` is
   the filter it called: raw yuv420p frames at the cut size on stdin, as many out on stdout. A film's own renderer
   (or `film-conform`'s) pipes the segment's frames through it the same way; that wiring was not tested outside
   film 4.
-- Film 4's station-mark check (`qc-logos.py`) and its screens board builder are film-specific and were not copied.
+- Film 4's station-mark check and its screens board builder are film-specific and were not copied.

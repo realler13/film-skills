@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-13: all 22 skills made leaner and brought up to date
+
+- Every skill rewritten shorter (SKILL.md and references about 38% fewer lines), facts checked to 12 Dec 2026, and
+  reviewed in seven adversarial rounds; scripts fixed where the review found edge cases.
+- New standing rules: a world book for every new film, started at G0; every page shows "built YYYY-MM-DD HH:MM PT"
+  (printed on documents that leave the studio too); drawn storyboard panels checked at G4; every long film is a
+  YouTube Premiere with a pinned comment (`PINNED-COMMENT.txt`), Shorts neither.
+- Setup asks which services the director uses; direct posting is the default and Buffer only when the director has
+  it; the director's decision files go in each stage's `reviews/`; agents search the project before asking for a
+  file.
+- Real people: a generated likeness is allowed only with written consent, labelled, within what the consent covers.
+
 ## 2026-12-12: film-launch, the skills credit in every description
 
 - `film-launch`: the YouTube description's credits block ends with one line on its own, on every new film:

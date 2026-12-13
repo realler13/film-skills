@@ -27,7 +27,7 @@ import argparse, io, pathlib, re, shutil, sys, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHIP_DIRS = ["skills", "shared", "tools"]
-SHIP_FILES = ["install.sh", "README.md", "CHANGELOG.md", "LICENSE-PROPOSAL.md", "LICENSE", "LICENSE-TEXT.md", "MEDIA.md",
+SHIP_FILES = ["install.sh", "AGENTS.md", "README.md", "CHANGELOG.md", "LICENSE-PROPOSAL.md", "LICENSE", "LICENSE-TEXT.md", "MEDIA.md",
               ".gitignore"]
 # Skills published in their own repository (director, 12 Dec 2026: the festival pack gets its own repo). They stay
 # in this private working copy and are left out of the film-skills tree; --skill NAME writes their own tree.
@@ -48,7 +48,7 @@ PRIVATE = [
 # The repository's own public address, Anthropic's public skills repository and HeyGen's public HyperFrames
 # repository (named in film-code) are let through by PUBLIC_URLS.
 ALLOW = [("scripts/kit/README-UPSTREAM.md", "anabology"), ("scripts/kit/README-UPSTREAM.md", "github.com/")]
-PUBLIC_URLS = ("github.com/realler13/film-skills", "github.com/anthropics/skills", "github.com/heygen-com/hyperframes")
+PUBLIC_URLS = ("github.com/realler13/film-skills", "github.com/realler13/film-festivals", "github.com/remotion-dev/remotion", "github.com/anthropics/skills", "github.com/heygen-com/hyperframes")
 
 
 def scan_text(label, text, pats):

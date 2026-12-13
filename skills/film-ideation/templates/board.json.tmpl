@@ -2,13 +2,14 @@
   "_help": [
     "The board: one row per shot, in order. Copy this file to 06-production/board.json and replace the example rows.",
     "Times are seconds on the sound's clock. Shots tile [0, duration): each t0 is the previous t1.",
-    "motion_tier: still (a picture moved in code), parallax (a still split by depth), motion (a paid silent take), sung (a paid take lip-synced to the real voice; also spoken), graphic (drawn in code, no plate), footage (real material: archive, interview).",
+    "motion_tier: still (a picture moved in code), parallax (a still split by depth), motion (a generated silent take), sung (a generated take lip-synced to the real voice; also spoken), graphic (drawn in code, no plate), footage (real material: archive, interview).",
     "take_seconds: what the generated take runs (not what the cut shows). Sung takes: whole seconds, take_t0 before first_word, lines listed.",
     "plate: the key of the first frame. Two takes never start on one plate unless the later shot says continues: <shot id>.",
-    "provenance (documentary): archive, interview, photo-move, generated-broll, reconstruction, graphic. Archive, interview and photo-move rows carry sourceId, the id in the sources log. generated-broll and reconstruction rows carry label, the words the viewer will see. These are the field names of film-director's shot data (its check_provenance.py reads the same rows); when the board is approved, people, tool and promptFile are added there.",
+    "For motion without a start frame only, omit plate, set stillPlanned to false and give ingredients as an ordered list of reference IDs.",
+    "provenance (documentary): archive, interview, photo-move, generated-broll, reconstruction, graphic. Archive, interview and photo-move rows carry sourceId, the id in the sources log. generated-broll and reconstruction rows carry label, the words the viewer will see. These are the field names of film-director's shot data (transfer them to the project shot data before running check_provenance.py); when the board is approved, people, tool and promptFile are added there.",
     "cut_note: the reason for a cut that is off the beat grid. hit: a declared musical hit the shot starts on. run: true for one of 3-4 fast images on the beat.",
     "notes: the director's notes on this shot, verbatim. Ids are stable once the director has seen them.",
-    "Audit: scripts/check_board.py 06-production/board.json --beats 03-review/analysis/beats.json. Field list adapted from the Claudia kit's board format (MIT, claudia.gallery)."
+    "Audit: python3 \"$SKILLS/film-ideation/scripts/check_board.py\" 06-production/board.json --beats 03-review/analysis/beats.json. Field list adapted from the Claudia kit's board format (MIT, claudia.gallery)."
   ],
   "version": 1,
   "title": "EXAMPLE",

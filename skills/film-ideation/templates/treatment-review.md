@@ -3,7 +3,7 @@
 <!-- Saved as 03-review/review-memo.md. -->
 
 Reviewer: <who; did not write the treatment>. Date: <date>. Read: the brief, the treatment, the lyric or script,
-the sound map, the rules for real people.
+the rules for real people and, after C2, the measured sound map.
 
 ## The strongest objection
 
@@ -15,7 +15,7 @@ the sound map, the rules for real people.
 |---|---|---|---|
 | 1 | | | |
 
-## The sound, measured
+## The sound, measured after C2 (pending before the pick)
 
 | The treatment says | The measurement says | Correction |
 |---|---|---|

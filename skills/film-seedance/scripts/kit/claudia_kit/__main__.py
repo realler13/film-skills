@@ -1,4 +1,4 @@
-"""python -m claudia_kit <stage> ...: hand the arguments to one stage's own command line."""
+"""python3 -m claudia_kit <stage> ...: hand the arguments to one stage's own command line."""
 import importlib, sys
 from . import STAGES, __doc__ as DOC
 

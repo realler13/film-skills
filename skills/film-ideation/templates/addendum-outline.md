@@ -10,7 +10,7 @@ It was judged from <two> designs made in parallel: <angle 1> (<one line>), <angl
 This pass measured both on <the frames or the track> and checked every real-world statement against primary
 sources on <date>. Everything a builder needs is written here; the designers' folders are scratch.
 
-**Where this file disagrees with the spec, an earlier addendum or either design, this file wins.**
+**After the director approves it, this addendum supersedes only the affected sections.**
 
 **Conventions** are the spec's, with these additions: <new coordinate space, how sizes are quoted, metrics>.
 
@@ -19,11 +19,11 @@ sources on <date>. Everything a builder needs is written here; the designers' fo
 <Three to six bullets: the decision in plain words, what the viewer reads at speed and what waits for a pause,
 what does not change.>
 
-### 0.1 The conflicts, decided
+### 0.1 Conflicts and open decisions
 
 | Question | <Design A> | <Design B> | Decision | Why |
 | --- | --- | --- | --- | --- |
-| <one row per disagreement> | | | **<the decision>** | <the measurement or rule that decided it> |
+| <one row per disagreement> | | | **<decision or pending default>** | <measurement, rule or director answer> |
 
 ## 1. What this changes in the spec
 

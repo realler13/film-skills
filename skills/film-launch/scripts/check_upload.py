@@ -16,7 +16,7 @@ Checks (each only when its option is given, except the colour tags, which are al
               FAIL: one television played two oddly tagged films wrong in November 2026).
   sha256      the file's SHA-256 equals --sha256 (the hash FINAL.md records), so the pack describes the file
               that was approved.
-  bytes       the file is at most --max-bytes (a platform's size limit on the day; X's is not recorded).
+  bytes       the file is at most --max-bytes (the channel's size limit on the day).
   length      the duration is at most --max-seconds (a platform's length limit on the day).
 
 Prints one line per check, then a summary. --json writes the probe and the results beside its final name, then

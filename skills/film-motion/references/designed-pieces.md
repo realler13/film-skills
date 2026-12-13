@@ -1,90 +1,59 @@
-# Designed pieces: the evidence
+# Designed pieces
 
-The rules of section 3a of the skill, with the versions, numbers and notes that produced them. All come from the
-motion package of a documentary in production in November 2026: eighteen code-drawn pieces (title, a television
-set for archive, article rebuilds, quote cards, name tags, infographics and others), built in Remotion in 16:9 and
-9:16, reviewed by two directors on one page. Paths are relative to that project and are given so a claim can be
-traced; the project's files are not part of this skill.
+A title, a television for archive footage and a quote lifted off a page were among 18
+coded pieces reviewed in both aspects. Keep source in `src/pieces/<piece>/`, specs and
+reviews in `10-code/<piece>/` and renders in `10-code/out/<piece>-vNN/`.
 
-## The set stays still, one object moves
+## One object moves
 
-A code-drawn television and recorder in which 4:3 archive plays. Frame counts at 24000/1001 fps.
+On a 4:3 archive insert, camera travel, background drift and cassette movement together
+made the whole television seem to move. Lock the set and camera from frame 0 and move the
+cassette. At 24000/1001 fps an insertion over 16 frames went unnoticed and 24 was still
+too fast. The accepted sequence used 48 frames in, 8 seated, 143 of picture and 36 out.
+The first 14-frame exit looked like a blink.
 
-| Version | What moved | The director |
-|---|---|---|
-| v2 to v4 | a 3D to 2.5D camera move, a 1 % drift of the background, a camera move on the eject, the cassette (16 frames) | "what buggs me with the tv is that the whole thing moves and there's this strange line" |
-| v4 r2 | one camera move kept, drift and eject move removed; cassette 24 frames, power 2.5 ease-out | "vhs is good, but still too [f]ast" |
-| v4 r3 | cassette travel 48 or 60 frames (ease-out, cubic), camera ease-in-out over the same frames, an 8-frame seated beat before the picture | chose 48 ("2x slower") |
-| v4 r4 | no side wall, the set raised 36 px off the bottom edge | "let's not move tv, let it just stay on the shelf and the vhs be the moving element" |
-| v4 r5 | camera locked from frame 0; the cassette slides in and pushes into the slot (48), seated beat (8), the clip (143), eject (36, was 14) | final |
-
-Source: `motion/03-archive-tv/README.md` and `v4-r2/` to `v4-r5/NOTES.md`; `DECISIONS.md`, 2026-11-29 (two
-entries, the second superseding the first).
-
-- **True proportions.** The cassette was 372 x 36 px (10.3:1): "now it looks like a cartridge, not a vhs". A real
-  one is 187 x 103 x 25 mm; the entering face is the 187 x 25 mm spine, 7.48:1; redrawn at 372 x 50 px (7.44:1).
-- **The stray slab and line.** The slab was the set's hard offset shadow on the bright background, drawn since v2
-  and never asked for; the line was a shelf plane. Both removed in r2. They showed most against the bright back.
-- **The label from data.** In the colour of the background's rings, written per clip by a function of the beat id
-  and the credit's year ("ARCHIVE 37", a ticked SP box, "1992"); readable while the tape goes in.
-- **Edge distance.** "move it a bit higher, it's too close to the frame edge in the bottom": 113 px clear at 1080.
-- **The archive picture fills the tube's shape** (a cover scale cut by the tube's outline, about 94 % of the
-  picture visible) and is never treated: no scan lines, no grain (`RULES.md`, 2026-11-25 and 2026-11-28).
+- Check proportions from the object. A 372 × 36 px tape looked like a cartridge. The
+  187 × 25 mm spine suggested 7.48:1, so it became 372 × 50 px.
+- Inspect the brightest background and account for every shape. A hard offset shadow
+  looked like a slab and a shelf plane like a stray line for three versions. Remove both.
+  Check edge clearance too. This set needed 113 px below it at 1080.
+- Set the label from each clip's beat id and credit year so reusing the object cannot
+  leave a previous date. Read it in motion. Check the tube mask against the original.
+  It kept about 94% of the image. See [documentary motion](documentary-motion.md#interviews-and-footage).
 
 ## Pace as numbers
 
-- **An article lift** (camera eases to a passage, the words lift out): the director called the first lift "too
-  fast moving". Largest scale step per frame: v2 4.9 %, v4 2.5 % (his answer: "a bit faster"), v5 3.3 %, two
-  thirds of v2. Each version's table of frames and top speeds is what made the notes
-  answerable (`motion/05-article-rebuilds/v5/NOTES.md`, 2026-11-28).
-- **A title, slower.** "Everything happens too fast": 90 frames became 136 by a time map from the approved
-  version's frames; a flicker stayed hashed on the output frame so it did not freeze into steps; one ease was
-  re-timed by hand (`motion/01-title/v9/NOTES.md`, 2026-11-28).
-- **A new version is a new folder, new constants and a new composition id.** The earlier version's numbers never
-  change, so "go back to v4's timing" is one prop and an old clip stays a record of what was shown.
+Ease a moving object out into its rest. Ease a camera in and out. Log the maximum
+step per frame. On an article lift 4.9% scale change was too fast and 2.5% too slow.
+The next version used 3.3%.
+
+Stretch approved motion with a time map. A 90-frame title became 136 frames this way.
+Keep flicker keyed to the output frame so it does not repeat in steps. Adjust only
+eases that still feel wrong. Give each version its own folder, constants and composition
+id so a request for an earlier timing can be met exactly.
 
 ## The hole, the floating faces, the veil
 
-A magazine cover rebuilt as a traced "negative" whose real picture develops in. The production's rule: traced
-frames never draw a real person's face.
+A traced cover excluded real faces. The empty 230 × 290 px area looked like a redaction
+for 2.5 s. Showing faces alone on black looked worse. The accepted version put the
+whole real cover under the drawing at about 30% from frame 0. Read the entire image
+after excluding a detail.
 
-| Version | What the frame showed | Verdict |
-|---|---|---|
-| v4 | the untraced face as a video-black hole, about 230 x 290 px, for about 2.5 s | a verifier: it "reads less like a negative than like a redaction" |
-| v5 | the real faces shown from frame 0, the rest black | "the three faces floating alone on black read worse than the hole did" |
-| v5 r2 | one even veil over the whole cover, faces included, about 30 % from frame 0 (measured 30.5 % and 30.7 %) | the director: yes |
+## Light and sound
 
-Source: `motion/05-article-rebuilds/v5/NOTES.md`; the project story file, lessons, 2026-11-28.
-
-## Real 3D in a path tracer
-
-A neon title: glass tubes, gas that emits light, reflections, a camera push. Five versions in a browser 3D library
-under a software renderer were slow and flat. Once the director liked a version's timing ("the video was actually
-cool"), the tube paths and per-frame levels were exported from the code and the same film was rebuilt in Blender
-(Cycles on a second machine's GPU, about 7 to 36 s a frame). The camera matched to 0 px.
-
-- **Check every frame written.** The first run wrote 17 frames entirely black with exit code 0; a black-frame scan
-  found them and a resume re-rendered only those.
-- **Measure on the renderer's frames, not the encode.** Thin red lines measured 3 to 4.6 % uneven in the H.264
-  file and 0.3 to 0.6 % in the source frames: 4:2:0 chroma, not the render.
-- One job at a time on the render machine, behind a lock.
-- Running Blender and other code-made pictures (determinism, resume, frame checks, native 4K): `film-code`.
-
-Source: `motion/01-title/v8/NOTES.md`, 2026-11-27; the project's `CLAUDE.md` ("once we align on what needs to be
-done"); `DECISIONS.md`, 2026-11-27.
-
-## Sound from the object's own sources
-
-The title's first sound was thirteen generated effect takes. A director: "Now it sounds like radio waves." The
-replacement was synthesized so that nothing in it can behave like a radio: every tone a fixed harmonic of mains
-hum, no sweep, glide or tremolo, everything that moves made of noise, a buzz that drops out in whole cycles, a
-relay clunk on the sample where the layer dies. Only one paid take, a bus passing, was kept. When a complaint is about
-character, find the property that causes it and design that property out (`motion/01-title/v9/NOTES.md`,
-2026-11-28).
+- Five attempts at browser-rendered neon were flat and slow. Export the agreed tube
+  paths, per-frame levels and camera to a path tracer for glass and reflections.
+  Keep flat type and compositing in code. For locks and resume see `film-code` sections 4 and 8.
+- Inspect source frames. A successful run wrote 17 black frames and needed a selective
+  rerender. Thin red lines varied by 3 to 4.6% in H.264 but only 0.3 to 0.6% in the
+  originals because of 4:2:0 colour sampling.
+- A drifting hum sounded like radio. Use fixed mains harmonics (no sweep, glide or tremolo), noise for moving
+  parts, buzz dropouts in whole cycles and a relay clunk on the exact sample where power cuts. Only a passing bus
+  survived from the generated effects. When a complaint is about character, find the property that causes it
+  and design that property out.
 
 ## Review as clips
 
-The title's look development went to the director as stills ("film after your pick"); one option sat unseen. "I'm
-not able to check anything if it's not moving, I can't approve stills for a moving thing." Since then every option
-is a clip in both aspects, at 720p first if full size is slow, with sound where it has sound (`DECISIONS.md`,
-2026-11-27).
+A director could not judge the timing from stills. Show each viable option playing in
+both aspects with sound where applicable. Start at 720p if rendering takes time.
+Use `film-director` section 3 for the review page.

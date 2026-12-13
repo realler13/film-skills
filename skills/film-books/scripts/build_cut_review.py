@@ -14,13 +14,14 @@ Run from the film root (the numbered folder standard of film-project, references
 cuts are in 11-cut/, takes and verdicts in 09-takes/, the notes files in 12-notes/, and the page goes to
 12-notes/pages/review-<version>.html (the default).
 
-Every input except the edit and the film is optional; a section whose file is not given says so on the page.
+Every input except the edit and the film is optional (--verdicts is required once the edit uses a take); a section
+whose file is not given says so on the page.
 The page computes no fact of its own: it shows what the other skills wrote.
 
   EDIT          film-conform's edit-decisions JSON (segments with n, in, out, section, lyric, source, reason;
                 optional top-level "acts": [{"name", "in", "out", "what"}], "archive", "open")
   --film        the clean cut (relative to --root). --labelled defaults to <film>-labelled.<ext> when it exists
-  --takes       film-takes' 09-takes/takes.json ({"takes": {"S030-take2": {"shot", "file", "seconds", ...}}})
+  --takes       film-takes' 09-takes/takes.json ({"takes": {"S030-t02": {"shot", "file", "seconds", ...}}})
   --verdicts    film-takes' 09-takes/verdicts.json ({"takes": {name: {"verdict", "windows", "why", ...}}})
   --lip         film-takes' lip table, 12-notes/lip-table-<ver>.json ({"cut", "rows": [{"segment", "master", "line", "take", "speed",
                 "residualMs", "verdict", "strip", "note"}]}); strip paths are relative to that file
@@ -42,8 +43,12 @@ import argparse
 import html
 import json
 import os
+import re
 import sys
+sys.dont_write_bytecode = True   # importing pagekit must not leave __pycache__ in the skill folder
 from pathlib import Path
+
+import pagekit as K
 
 E = html.escape
 
@@ -91,11 +96,22 @@ def source_id(src, archive):
     return "BLACK"
 
 
+def shot_of(stem):
+    """The shot part of a take file name: S030-t02 (numbered-v1) or S030-take2 (older films) -> S030."""
+    return re.sub(r"-t(?:ake)?\d+$", "", stem)
+
+
+def take_names(src):
+    """'S030 t1' as check_edit.py writes it -> the file names that take can have."""
+    m = re.fullmatch(r"(.+) t(\d+)", src)
+    return [f"{m[1]}-t{int(m[2]):02d}", f"{m[1]}-take{m[2]}"] if m else []
+
+
 def shot_key(src):
     """What a segment's history is grouped by: the clip (shot) of a take, the piece of code, the archive id."""
     kind = src.get("kind")
     if kind in ("take", "freeze"):
-        return src.get("clip") or Path(src.get("file", "?")).stem.split("-take")[0]
+        return src.get("clip") or shot_of(Path(src.get("file", "?")).stem)
     if kind == "code":
         return src.get("piece", "?")
     if kind == "archive":
@@ -107,8 +123,15 @@ def take_name(src):
     if src.get("kind") in ("take", "freeze") and src.get("file"):
         return Path(src["file"]).stem
     if src.get("clip") and src.get("take") is not None:
-        return f"{src['clip']}-take{src['take']}"
+        return f"{src['clip']}-t{int(src['take']):02d}"
     return None
+
+
+def take_keys(src):
+    """take_name and, for a clip and take number, the older -takeN name too (films before numbered-v1)."""
+    n = take_name(src)
+    old = f"{src['clip']}-take{src['take']}" if src.get("clip") and src.get("take") is not None and not src.get("file") else None
+    return [k for k in (n, old) if k]
 
 
 class Page:
@@ -139,18 +162,12 @@ class Page:
 
 
 STYLE = """
-:root{color-scheme:light dark;--bg:#14161b;--fg:#ece7da;--mut:#9c978a;--acc:#d97757;--line:#333a44;--raise:#22262e;
---ok:#1d2a20;--mid:#3a3520;--bad:#3a2420;--link:#7fd3e6}
-@media (prefers-color-scheme:light){:root{--bg:#f6f3ec;--fg:#1d1d1d;--mut:#5f5b52;--acc:#a4472e;--line:#c9c3b3;--raise:#e8e3d6;
---ok:#dcebd9;--mid:#f4ecc8;--bad:#f4d9d2;--link:#1f5d8c}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
-main{max-width:1280px;margin:auto;padding:16px 16px 64px}h1{font-size:clamp(24px,4vw,36px);margin:.2em 0}h2{margin-top:32px}
 .player{position:sticky;top:0;z-index:3;background:var(--bg);padding:6px 0}video{display:block;width:100%;max-height:62vh;background:#000}
-button{font:inherit;font-size:13px;background:var(--raise);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:4px 9px;margin:3px 3px 0 0;cursor:pointer}
-button.on{background:var(--acc);color:#000}button small{color:var(--mut)}#now{font:600 13px ui-monospace,monospace;margin-left:8px}
+button{font:inherit;font-size:13px;background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:4px 9px;margin:3px 3px 0 0;cursor:pointer}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent)}button small{color:var(--mute)}#now{font:600 13px ui-monospace,monospace;margin-left:8px}
 table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0 20px}td,th{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
-tr.ok td{background:var(--ok)}tr.mid td{background:var(--mid)}tr.bad td{background:var(--bad)}tr.jump{cursor:pointer}tr.here td{outline:2px solid var(--acc)}
-.scroll{max-height:380px;overflow:auto}.wide{overflow-x:auto}img{max-width:100%}.pool img{width:420px}small,.mut{color:var(--mut)}a{color:var(--link)}
+tr.ok td{background:color-mix(in srgb,var(--ok) 15%,var(--card))}tr.mid td{background:color-mix(in srgb,var(--warn) 15%,var(--card))}tr.bad td{background:color-mix(in srgb,var(--bad) 15%,var(--card))}tr.jump{cursor:pointer}tr.here td{outline:2px solid var(--accent)}
+.scroll{max-height:380px;overflow:auto}.wide{overflow-x:auto}img{max-width:100%}.pool img{width:420px}small,.mut{color:var(--mute)}a{color:var(--accent)}
 details{margin:4px 0}summary{cursor:pointer}code{font-size:12px}.sheets img{display:block;margin:6px 0}
 @media (max-width:700px){.player{position:static}td,th{font-size:12px}}
 """
@@ -205,8 +222,41 @@ def main():
     iters = load(a.iterations, "iterations")
     reuse = load(a.reuse, "reuse")
     archive = edit.get("archive", {}) or {}
+    # Index both project ids and filenames. Logs sometimes include an extension and sometimes omit it.
+    allowed = {"USE", "PART", "ALT", "KEEP", "PARTIAL", "USABLE", "PASS"}
+    blocked = set()
+    decisions = {Path(name).stem: row for name, row in verdicts.items()}
+    for name, row in takes.items():
+        ids = {Path(name).stem}
+        if row.get("file"):
+            ids.add(Path(row["file"]).stem)
+        if K.failed(row) or any(K.failed(decisions.get(i)) for i in ids):
+            blocked.update(ids)
+        verdict = decisions.get(Path(name).stem) or next((decisions[i] for i in ids if i in decisions), row)
+        for i in ids:
+            decisions.setdefault(i, verdict)
+    blocked.update(i for i, row in decisions.items() if K.failed(row))
+
+    def removed(name):
+        return bool(name and Path(str(name)).stem in blocked)
+
     segs = edit["segments"]
+    if not segs:
+        fails.append("no segments")
+    if K.failed(edit):
+        fails.append("the selected cut is not kept")
     for s in segs:
+        src = s.get("source") or {}
+        if (K.failed(s) or K.failed(src) or any(removed(k) for k in take_keys(src))
+                or K.failed(archive.get(src.get("archive")))):
+            fails.append(f"segment {s.get('n', '?')} uses rejected material, resolve it in the edit")
+        elif not a.verdicts and src.get("kind") in ("take", "freeze"):   # cut-review.md: an unjudged take stops the build
+            if "pass --verdicts: the edit uses takes" not in fails:
+                fails.append("pass --verdicts: the edit uses takes")
+        elif a.verdicts and src.get("kind") in ("take", "freeze"):
+            vd = next((decisions[k] for k in take_keys(src) if k in decisions), {})
+            if str(vd.get("verdict", "")).upper() not in allowed:
+                fails.append(f"segment {s.get('n', '?')} has no usable take verdict")
         for k in ("n", "in", "out", "source"):
             if k not in s:
                 fails.append(f"segment {s.get('n', '?')}: no '{k}'")
@@ -306,8 +356,7 @@ def main():
              "<tr><th>#<th>at<th>source<th>layer<th>lyric<th>note<th>take verdict</tr>")
     for s in segs:
         src = s["source"]
-        tn = take_name(src)
-        vd = verdicts.get(tn, {}) if tn else {}
+        vd = next((decisions[k] for k in take_keys(src) if k in decisions), {})
         verdict = vd.get("verdict", "")
         cls = {"USE": "ok", "PART": "ok", "ALT": "mid", "FAIL": "bad"}.get(verdict, "")
         if src.get("kind") in ("slate", "black"):
@@ -326,12 +375,14 @@ def main():
         for b in builds:
             for g in b.get("segments", []):
                 src = str(g.get("source", ""))
+                if K.failed(b) or K.failed(g) or removed(g.get("file")) or removed(src) or any(removed(n) for n in take_names(src)):
+                    continue
                 if g.get("kind") in ("take", "freeze"):
                     # check_edit.py writes "<clip> t<take>", or the source's label when it has one: match on
                     # that text and on the file name's shot part, so a labelled take keeps its history.
                     keys = {src.rsplit(" t", 1)[0]}
                     if g.get("file"):
-                        keys.add(Path(g["file"]).stem.split("-take")[0])
+                        keys.add(shot_of(Path(g["file"]).stem))
                 else:
                     keys = {src.split(" ")[0]}
                 for key in keys:
@@ -365,6 +416,8 @@ def main():
                  "The verdict is given by eye on the mouth strip; the residual is kept for reference.</p>"
                  "<div class='wide'><table><tr><th>seg<th>master<th>line<th>take<th>speed<th>residual ms<th>verdict<th>note</tr>")
         for r in lip["rows"]:
+            if K.failed(r) or removed(r.get("take")):
+                continue
             v = str(r.get("verdict", "not judged"))
             cls = {"pass": "ok", "marginal": "mid"}.get(v, "bad")
             m = r.get("master") or [0, 0]
@@ -408,7 +461,7 @@ def main():
         P.append("<p class='mut'>None: every segment has its real source.</p>")
 
     # pool
-    P.append("<h2 id='pool'>Pool: every clip available</h2><p class='mut'>Say \"swap segment 23 for S040-take2\": the ids below. "
+    P.append("<h2 id='pool'>Kept clips</h2><p class='mut'>Say \"swap segment 23 for S040-t02\": the ids below. "
              "Green rows are in this cut.</p>")
     used = {}
     for s in segs:
@@ -418,9 +471,14 @@ def main():
             used.setdefault(Path(f).name, []).append(s["n"])
     pool = []
     for name, t in sorted(takes.items()):
-        pool.append((name, "take", t.get("file", ""), t.get("seconds"), (verdicts.get(name) or {}).get("verdict", "not judged"),
-                     (verdicts.get(name) or {}).get("why", "")))
+        vd = decisions.get(Path(name).stem, t)
+        if removed(name) or removed(t.get("file")) or str(vd.get("verdict", "")).upper() not in allowed:
+            continue
+        pool.append((name, "take", t.get("file", ""), t.get("seconds"), vd["verdict"],
+                     vd.get("why", "")))
     for aid, x in sorted(archive.items()):
+        if K.failed(x):
+            continue
         pool.append((aid, "archive", x.get("file", ""), None, "", f"{x.get('what', '')} ({x.get('credit', 'credit not recorded')})"))
     seen = set()
     for s in segs:
@@ -461,11 +519,10 @@ def main():
         P.append("<p class='mut'>No sheets folder given (cut_sheets.py makes both).</p>")
 
     seg_js = json.dumps([[s["n"], s["in"], s["out"], source_id(s["source"], archive)] for s in segs]).replace("</", "<\\/")
-    page = (f"<!doctype html>\n<!-- generated by film-books scripts/build_cut_review.py from the edit, takes, verdicts, lip table, response and iterations files; do not edit -->\n<html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
-            f"<title>{E(title)}</title><style>{STYLE}</style></head><body><main>" + "".join(P)
-            + "<p class='mut'><small>Generated by film-books build_cut_review.py from the edit, takes, verdicts, lip table, response and "
-              "iterations files. Never edit this page: change the data and build again.</small></p></main>"
-            + f"<script type='application/json' id='segs'>{seg_js}</script><script>{SCRIPT}</script></body></html>")
+    content = "".join(P) + K.sources("Change the source files and rebuild the review.")
+    content += f"<script type='application/json' id='segs'>{seg_js}</script>"
+    page = K.page(title, content, store=out.stem, generated_by="build_cut_review.py",
+                  styles=STYLE, script=SCRIPT)
 
     for m in pg.missing:
         fails.append(f"a linked file is not on disk: {m}")

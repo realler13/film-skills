@@ -11,7 +11,7 @@ again on films 1, 3, 4 and 5. Three files carry the same facts in the same order
 ```
 
 Start from `templates/production-journal.html.tmpl` and `templates/PRODUCTION-JOURNAL.md.tmpl` (film 2's
-structure and CSS, no film content).
+structure and CSS, no film content). Fill `{{BUILT}}` as for the recipe.
 
 ## The parts, in order
 
@@ -44,22 +44,8 @@ but does not fail it. It fails a Markdown journal without the tools table (film 
 
 Image paths in the Markdown are relative to the journal's own folder, `13-final/` (`recipe/img/cover.jpg`).
 
-## Rules
+## Rules and checks
 
-The recipe's rules hold here too (`references/recipe-format.md`): plain factual English, no em-dashes, only facts
-from the project's files, "not recorded" where missing, no keys, emails or paths outside the repository, JPEG at
-most 1200 px wide. The journal is short: film 2's printed to 0.34 MB, films 1, 3, 4 and 5 to between 0.16 and
-0.19 MB, against a limit of 7.9 MB.
-
-Facts come from the project's own record: `DECISIONS.md` (the director's answers), `FINAL.md`, the job records
-(credits), the review files, the edit data and the git log. A count that cannot be found is "not recorded", never
-an estimate written as a fact.
-
-## Building it
-
-```bash
-scripts/build_pdf.sh 13-final/recipe/<slug>-production-journal.html 13-final/recipe/<slug>-production-journal.pdf --pages <scratch>/journal-pages
-python3 scripts/check_recipe.py 13-final/recipe --slug <slug> --journal-md 13-final/PRODUCTION-JOURNAL.md
-```
-
-Look at every page image before anyone else sees it.
+Use `references/recipe-format.md` under “Rules” for evidence, credit and publication checks.
+Reconcile steps with `DECISIONS.md`, `FINAL.md`, job records, review notes, edit data and git history.
+Follow `film-finish` section 6 to print and check all three versions together.

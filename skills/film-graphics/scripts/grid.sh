@@ -3,7 +3,7 @@
 #
 #   BASE_FRAMES=DIR grid.sh F OUT.jpg [X Y W H ...]
 #
-#   export BASE_FRAMES=11-cut/out/base-v01-frames             (film-project's layout; images go in 11-cut/motion/out/)
+#   export BASE_FRAMES="$SCRATCH/base-v01-frames"             (film-project's layout; images go in 11-cut/motion/out/)
 #   grid.sh 620 11-cut/motion/out/grid-620.jpg                       the grid alone
 #   grid.sh 620 11-cut/motion/out/grid-620.jpg 500 200 300 160       a key box, to check before track.py
 #   STEP=40 grid.sh 620 11-cut/motion/out/grid-620.jpg               a finer grid (default 80 px)

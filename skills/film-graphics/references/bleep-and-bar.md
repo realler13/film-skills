@@ -15,9 +15,9 @@ Contents: 1 when · 2 the data · 3 word times · 4 tracking the mouth · 5 draw
 
 ## 1. When it may be used
 
-- **Only on footage the director owns or has cleared**: his own recording, or a clip whose clearance is written
-  down. The data file names the owner, and the checker fails anything else. Never on a real person's archive clip
-  that has not been cleared, and never to make a real person seem to say something they did not
+- **Only on footage the director owns or has written permission for**: his own recording, or a clip whose
+  permission is written down (`footage.owner` `director` or `written-permission`; the checker fails anything else).
+  Never on a real person's archive clip without that permission, and never to make a real person seem to say something they did not
   ([real-people.md](real-people.md)).
 - It belongs to the real-footage branch of `film-shorts` (the director talking to camera) and to teasers. It is a
   graphics layer and an audio edit; the cut itself (which words, which range) is `film-shorts`'.
@@ -59,12 +59,12 @@ A tilted bar is a line through two tracked points, so it needs no new tool. Trac
 `scripts/track.py` over the word's frames plus the padding (references/tracking.md):
 
 ```bash
-F=11-cut/out/clip-frames; mkdir -p $F      # git-ignored; CLIP is the cleared footage (04-archive/<source-id>/media/)
-ffmpeg -i CLIP.mp4 -start_number 0 -fps_mode passthrough -q:v 3 $F/f%05d.jpg
-BASE_FRAMES=$F scripts/grid.sh 367 11-cut/motion/out/grid-367.jpg   # read the two corner boxes off a pixel grid
-uv run --script scripts/track.py hw01-mouth-l --frames $F --in 360 --out 392 \
+F="$SCRATCH/clip-v01-frames"  # CLIP is footage with written permission in this example
+bash "$SKILLS/film-conform/scripts/base_frames.sh" "$CLIP" "$F"
+BASE_FRAMES="$F" bash "$GRAPHICS/scripts/grid.sh" 367 11-cut/motion/out/grid-367.jpg   # read the two corner boxes off a pixel grid
+python3 "$GRAPHICS/scripts/track.py" hw01-mouth-l --frames "$F" --in 360 --out 392 \
     --key 367:598,402,14,12 --key 391:602,398,14,12 --outdir src/vfx/data/tracks --debug 11-cut/motion/out/tracks
-uv run --script scripts/track.py hw01-mouth-r --frames $F --in 360 --out 392 \
+python3 "$GRAPHICS/scripts/track.py" hw01-mouth-r --frames "$F" --in 360 --out 392 \
     --key 367:676,404,14,12 --key 391:680,396,14,12 --outdir src/vfx/data/tracks --debug 11-cut/motion/out/tracks
 ```
 
@@ -134,12 +134,12 @@ the original; the original recording is never overwritten.
 ## 7. The check
 
 ```bash
-python3 scripts/check_hidden_words.py src/vfx/data/hide.json --tracks src/vfx/data/tracks --report 11-cut/motion/reviews/hide-check.json
+python3 "$GRAPHICS/scripts/check_hidden_words.py" src/vfx/data/hide.json --tracks src/vfx/data/tracks --report 11-cut/motion/reviews/hide-check.json
 ```
 
 It fails when a word's bleep does not cover the word plus padding, when either bar track is missing or misses a
 frame of the padded span, when the two tracks were measured on different frame sizes, or when the footage owner is
-not the director or a written clearance. It reports the largest tilt per word, so a bar that should tilt and does
+not the director or written permission. It reports the largest tilt per word, so a bar that should tilt and does
 not stands out. Put it in the export's `CHECK` line so a cut cannot ship with a word heard or seen.
 
 What it cannot see: whether the bar really covers the lips. Look at it (8).

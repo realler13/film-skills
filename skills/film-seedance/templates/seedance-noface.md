@@ -1,4 +1,4 @@
-# Template: no person in the shot (Seedance 2.5, image-to-video)
+# Template: no person in the shot (Seedance, image-to-video)
 
 The filled prompt is saved as `09-takes/seedance/prompts/<ID>.md`, the take plan's `promptFile`.
 

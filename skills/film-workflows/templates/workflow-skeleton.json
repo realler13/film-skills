@@ -1,0 +1,4 @@
+[
+  {"name": "silent", "items": ["S010", "S020"], "note": "Check both sides of the cut."},
+  {"name": "sung", "items": ["S030"], "note": "Measure closures against the vocal."}
+]

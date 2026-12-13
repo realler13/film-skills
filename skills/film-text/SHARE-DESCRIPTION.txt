@@ -1,1 +1,1 @@
-Words on screen and caption files: titles, labels, lower thirds, timed lyrics, credits, SRT captions, reading times. Use when adding text or captions to a video.
+Score lyrics, time words to the recording, set hooks and lower thirds, check source labels and reading time, credit the tools used and deliver WebVTT captions.

@@ -65,7 +65,9 @@ function writeStore(now) {
 const S = (id) => (store.shots[id] ||= {});
 const peek = (id) => store.shots[id] || {};
 const groupOf = (id) => SHOTS[id].group;
-const answerOf = (id) => peek(groupOf(id)).answer || null;
+// An unanswered question means its marked default (the lead's recommendation), shown pre-ticked.
+const defaultOf = (id) => { const d = (CHOICES[id] || []).find((c) => c.default); return d ? { id: d.id, label: d.label, byDefault: true } : null; };
+const answerOf = (id) => peek(groupOf(id)).answer || defaultOf(id);
 
 // ---------------------------------------------------------------- camera model
 // The working camera is { pos, target, focal, roll, up? } like the scene file. Angles derive from it.
@@ -377,6 +379,12 @@ function planOverlay(b, w, h) {
     if (r.label) labels.push({ x: +X((r.x[0] + r.x[1]) / 2), y: +Y(r.y[0]) - 9, text: r.label, cls: 'room-l', prio: 7, size: 11.5 });
   }
   for (const o of s.objects) {
+    if (o.kind === 'mark' && o.size && o.plan !== false) {   // a mark is plan only, never built: draw its outline here
+      const [sx, sy] = o.size;
+      base += `<g transform="translate(${X(o.pos[0])} ${Y(o.pos[1])}) rotate(${o.yaw || 0})"><rect x="${n1(-sx * k / 2)}" y="${n1(-sy * k / 2)}" width="${n1(sx * k)}" height="${n1(sy * k)}" fill="none" stroke="currentColor" stroke-dasharray="4 3" opacity="0.7"/></g>`;
+      if (o.tag) { const [lx, ly] = o.tagAt || [0, 0]; labels.push({ x: +X(o.pos[0] + lx), y: +Y(o.pos[1] + ly) + 4, text: o.tag, prio: 4 }); }
+      continue;
+    }
     if (o.plan === false || !o.size || o.kind === 'light' || o.kind === 'mark') continue;
     const z0 = o.pos[2] || 0;
     if (z0 > CUT) {
@@ -484,7 +492,7 @@ function hitThing(wx, wy) {
     }
   }
   for (const o of s.objects) {
-    if (!o.size || o.kind === 'light' || o.kind === 'mark') continue;
+    if (!o.size || o.kind === 'light') continue;   // a mark answers a hover too
     if ((o.pos[2] || 0) > CUT && o.plan === false) continue;
     const yaw = (o.yaw || 0) * RAD, dx = wx - o.pos[0], dy = wy - o.pos[1];
     const lx = dx * Math.cos(yaw) - dy * Math.sin(yaw), ly = dx * Math.sin(yaw) + dy * Math.cos(yaw);
@@ -987,7 +995,7 @@ function renderBand() {
   const q = sh.decision || '';
   const choices = CHOICES[cur] || null;
   const ans = answerOf(cur);
-  const fault = m.prior ? `${CONFIG.priorLabel}${m.alt ? ` (${m.base})` : ''}: ${m.prior[2] || 'no fault noted'}` : (m.applied ? `applied review: ${m.applied}` : `no ${CONFIG.priorLabel} verdict`);
+  const fault = m.prior ? `${CONFIG.priorLabel}${m.alt ? ` (${m.base})` : ''}: ${m.prior[2] || 'no fault noted'}` : (m.applied ? `applied review: ${m.applied}` : '');
   let answers = '';
   if (choices) {
     const all = [...choices, { id: 'other', label: 'Other (write a note)' }];
@@ -1264,13 +1272,13 @@ function exportJSON() {
     const st = peek(id), ans = CHOICES[id] ? answerOf(id) : null;
     const note = (st.note || '').trim();
     if (!st.verdict && !note && !ans && !st.camera) continue;
-    const entry = { shot: id, set: SHOTS[id].set, verdict: st.verdict || null, answer: ans ? { id: ans.id, label: ans.label } : null, note };
+    const entry = { shot: id, set: SHOTS[id].set, verdict: st.verdict || null, answer: ans ? { id: ans.id, label: ans.label, ...(ans.byDefault ? { byDefault: true } : {}) } : null, note };
     if (st.camera) entry.camera = exportCam(st.camera);
     entry.cameraFrom = sceneCam(id);
     entry.at = st.at || peek(groupOf(id)).at || null;
     shots.push(entry);
   }
-  return { schema: SCHEMA, page: DATA.page, built: DATA.built, exported: nowISO(), shots };
+  return { schema: SCHEMA, page: DATA.page, built: DATA.built, pageBuilt: DATA.pageBuilt, exported: nowISO(), shots };
 }
 function openExport() {
   const data = exportJSON();

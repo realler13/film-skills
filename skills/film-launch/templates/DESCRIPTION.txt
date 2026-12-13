@@ -2,18 +2,19 @@
 
 <The hook line, alone.>
 
-0:00 <The sung or spoken line that opens the film>
-0:16 <The line that opens the next section>
-0:30 <...each chapter at least 10 seconds, each a line from the caption track>
+00:00 <The sung or spoken line that opens the film>
+00:16 <The line that opens the next section>
+00:30 <...each chapter at least 10 seconds, each a line from the caption track>
 
 <Creative direction by ... Graphics by ...>
-<Song made in ..., with ... lyrics. Stills: ... Video: ... ; <a second video tool and what it made, only where one was used, e.g. "Seedance 2.5 on Higgsfield for the sung shots";> upscaled with ... The edit is ...> <One sentence on what is real: the people in the real clips appear only in their own footage, each with its source on screen; nobody real is generated or imitated.> <One sentence on what is generated.>
+<State how the song, lyrics, stills, video and edit were made. Name each tool actually used and any upscale of this file.>
+<Describe the real footage, its on-screen credits and any generated material or voices.>
 Made with our open film skills: https://github.com/realler13/film-skills
 
 <The song's title on its service> → <link>
 
 <The open character's credit line, as its terms ask: link>
-Fan work. Not affiliated with or endorsed by <every company, publisher, person and artist shown, heard or named>.
+Fan work. Not affiliated with or endorsed by <each company, publisher, public figure and artist shown, heard or named>.
 
 Real footage, in order of appearance (short excerpts, each credited on screen)
 <Publisher>, <item> · <place> · <date> → <link at the second used>

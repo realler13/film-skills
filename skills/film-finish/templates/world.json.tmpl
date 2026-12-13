@@ -1,0 +1,49 @@
+{
+ "_about": "The world book's one source (film-finish, references/world-book.md). Copy to 06-production/world/world.json, fill from the project's files only, delete every example entry and this key, then run film-finish/scripts/build_world.py. Every canon line is 'path: \"words quoted exactly\"'. A gap the files leave goes in an entry's 'proposed' list, never in canon.",
+ "title": "<Film title>: the world book",
+ "film": "<Film title>, <a sung music video | a documentary | ...>, <fps> fps, <frames> frames, <seconds> s (from 13-final/FINAL.md)",
+ "updated": "<YYYY-MM-DD>",
+ "built_from": "<how it was assembled: which files were read, on which date>",
+ "opening": [
+  "<Two to five short paragraphs: who the film is about, the world they live in, what they want. Facts only from the files.>"
+ ],
+ "how_to_read": [
+  "Canon lines are quoted word for word, each with the file it comes from. When two files disagree, both are quoted and the disagreement is listed under Open questions.",
+  "Lines marked PROPOSED fill gaps the files leave. They are not canon until the director approves them on pages/world-proposed.html."
+ ],
+ "source_order": [
+  "DECISIONS.md (the director's words)",
+  "13-final/FINAL.md and the final cut's edit decisions",
+  "06-production/cast/, 06-production/locations/, 06-production/continuity/BIBLE.md",
+  "06-production/catalog.json and the model book",
+  "06-production/SHOT-LIST.md and the cards that produced keepers",
+  "02-treatment/ and 05-research/"
+ ],
+ "image_notes": [
+  "Lead every entry with the film's real pictures: the kept sheets and stills the cards attached, frames from keeper takes in the final cut, code pieces as they appear in the cut. Rejected or failed pictures stay in the review logs, never here."
+ ],
+ "sections": [
+  {"id": "lore", "title": "The world", "intro": "<what kind of world this is, in one or two lines>", "entries": [
+   {"id": "premise", "name": "<The premise>", "summary": "<one paragraph>",
+    "canon": ["02-treatment/treatment.md: \"<words quoted exactly>\""],
+    "details": ["Not recorded: <what no file says>"],
+    "identity_block": "<the paste-ready wording for a card, or 'not used on cards'>",
+    "images": [{"path": "13-final/recipe/img/<still>.jpg", "caption": "<what it shows, from which shot>"}],
+    "shots": ["<shot id>"], "sources": ["02-treatment/treatment.md"],
+    "proposed": [{"text": "<a line the world needs and no file holds>", "why": "<which gap it fills>"}]}
+  ]},
+  {"id": "institutions", "title": "Institutions and factions", "intro": "", "entries": []},
+  {"id": "characters", "title": "Characters", "intro": "", "entries": []},
+  {"id": "locations", "title": "Locations", "intro": "", "entries": []},
+  {"id": "props", "title": "Props", "intro": "", "entries": []},
+  {"id": "design", "title": "Design", "intro": "", "entries": []},
+  {"id": "timeline", "title": "Timeline", "intro": "", "entries": [
+   {"id": "film-timeline", "name": "The film, beat by beat", "summary": "<one line>", "canon": [], "details": [],
+    "identity_block": "not used on cards", "images": [], "shots": [], "sources": ["11-cut/edit-decisions.json"],
+    "fps": 30, "frames": 0,
+    "beats": [{"from": 0, "to": 0, "shots": "<ids>", "part": "<song part or act>", "text": "<what happens>"}]}
+  ]}
+ ],
+ "open_questions": [{"topic": "<short>", "text": "<where two files disagree, both quoted with their files>"}],
+ "not_recorded": ["<what the world would need and no file says>"]
+}

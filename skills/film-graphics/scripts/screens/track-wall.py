@@ -1,11 +1,11 @@
-#!/usr/bin/env -S uv run --script
+#!/usr/bin/env python3
 # /// script
 # requires-python = "==3.12.*"
 # dependencies = ["numpy<2.2", "opencv-python-headless", "scipy"]
 # ///
 """A wall's per-frame track from its RIGID features only (cut v3i; the director on v3h, K055: "the screens jump again").
 
-    uv run --script track-wall.py --at 81.5 --box 760,0,1280,720 [--smooth 9] [--features brass|all] [--write]
+    python3 track-wall.py --at 81.5 --box 760,0,1280,720 [--smooth 9] [--features brass|all] [--write]
 
 The v3e track aligned the whole wall box to the ref frame by ECC, glass included. The glass carries reflections of
 the room, which slide over it as the camera moves, and the cast's matte changes from frame to frame, so each frame's
@@ -23,7 +23,7 @@ own glass edges. Per frame, every lit set's four sides are measured against the 
 (brightness profiles across the edge, the cast left out); each side's reading, less its own median over the shot, is
 how far the wall has slipped along that side's normal on this frame. A robust least-squares shift (x, y) is solved
 per frame from all the sides that read, the track is moved by it, and the box's corners are smoothed over --smooth
-frames. Two passes. No box is needed (--box is then only the corners that are smoothed).
+frames. Two passes. --box gives the corners that are moved and smoothed.
 
 Prints the largest frame-to-frame acceleration of the box's corners before and after. --write saves the track to
 CACHE/tracks/ (the old file is kept beside it as before-v3i/). Check the result with
@@ -33,6 +33,7 @@ import argparse
 import json
 import shutil
 import sys
+sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 from pathlib import Path
 
 import cv2
@@ -150,6 +151,7 @@ def refine(a):
         for f in frames:
             dj["frames"][str(f)] = cur[f].tolist()
         dj["method"] = dj.get("method", "") + f" | v3i: track-wall.py --refine --at {a.at} --smooth {a.smooth} --passes {a.passes} (corrected by the sets' own glass edges, per frame)"
+        p.parent.mkdir(parents=True, exist_ok=True)
         part = p.with_name(p.name + ".part")
         part.write_text(json.dumps(dj))
         part.replace(p)
@@ -273,6 +275,7 @@ def main():
         d["frames"] = {str(f): track[f].tolist() for f in frames}
         d["method"] = (f"v3i: track-wall.py --at {a.at} --box {a.box} --features {a.features} --smooth {a.smooth}: ECC homography of the "
                        "wall's rigid features (brass, surrounds; no glass) to the ref frame, the cast left out, corners smoothed through time")
+        p.parent.mkdir(parents=True, exist_ok=True)
         part = p.with_name(p.name + ".part")
         part.write_text(json.dumps(d))
         part.replace(p)

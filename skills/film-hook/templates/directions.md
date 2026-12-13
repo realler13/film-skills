@@ -1,16 +1,12 @@
 # {{SONG_TITLE}}: three directions to try
 
-<!-- Saved as 01-song/reviews/HOOK-DIRECTIONS-r{{NN}}.md, the synthesis of the panel (references/panel.md).
-     Each direction's request is also written as 01-song/tasks/suno-brief-r{{R}}-<key>.md, in the shape of
-     film-ideation's templates/suno-brief.md, but with the lyric, the style and the exclude list each in a fenced
-     block under its own heading ("## Lyrics", "## Style", "## Exclude styles") so scripts/hook_lint.py --request
-     can read it; it is run through hook_lint.py before the director sees it. -->
-
-{{DATE}}. Nothing was generated or spent. The lyrics below have not been sung. Timings are bar-count estimates.
+**Try {{direction}} first** because {{reason}}. Then {{order}}. {{DATE and generation status}}.
+Timings are bar-count estimates. Save the synthesis as `01-song/reviews/HOOK-DIRECTIONS-rNN.md`
+and a separate `film-ideation` brief for each request, formatted per SKILL.md §4.
 
 ## 1. Why the current song does not hook
 
-Five bullets from `HOOK-DIAGNOSIS-r{{NN}}.md`, each with its evidence.
+Up to five findings from `HOOK-DIAGNOSIS-r{{NN}}.md`, each with its evidence.
 
 ## 2. What the canon songs and the director's hits teach
 
@@ -30,7 +26,7 @@ Changes made to all three (from the critics' points): {{list}}.
 - {{the answer to the title, and who sings it}}
 - {{the chorus's second tune}}
 - {{the signature sound}}
-- {{why the genre is new for this character}}
+- {{what changes within the approved genre or voice}}
 - Counts by script (`hook_lint.py`): {{words sung}}, title {{N}} times, {{lines}} lines, distinct line share {{S}}.
 
 **First 30 seconds** ({{BPM}} BPM, one bar is {{s}} s). {{0:00 ... 0:04 title ... 0:11 verse ... first chorus at
@@ -48,7 +44,7 @@ Changes made to all three (from the critics' points): {{list}}.
 [End]
 ```
 
-**Suno style** ({{N}} characters, at most 1000)
+**Suno style** ({{N}} characters, budget in SKILL.md §4)
 
 ```text
 {{era and genre, BPM, drums and bass. Minor-key verses, major-key chorus. The signature sound. The lead: voice,
@@ -66,12 +62,8 @@ gaps. Vocals start within five seconds. Bridge, last chorus up. The ending.}}
 
 **Main risks.** {{tempo halved, a word swallowed, the answer louder than the title, too near an earlier film}}
 
-## 4. Recommendation and cheap test
+## 4. Proposed test
 
-**Send Direction {{N}} first**, because {{reason}}. Then {{order}}.
-
-The test, per `templates/cheap-test.md`: one request per direction, two takes, about {{credits}} each (rate from
-`DECISIONS.md`, {{date}}); the first 45 seconds by ear with four questions; reject on the first no; measure the
-survivors (pass mark 7 semitones of lift). {{The fallback take}} stays the fallback until one beats it by ear.
+{{Scope, fallback and decision needed using templates/cheap-test.md}}.
 
 Credit: {{the character's credit line, where the character appears}}.

@@ -36,11 +36,13 @@
    {"key": "Language", "value": "English"},
    {"key": "Licence", "value": "Standard YouTube licence"},
    {"key": "Frame rate", "value": "30 fps", "note": "and the colour tags"},
-   {"key": "Visibility", "value": "Upload the day before; Schedule: public, the release day 08:30 PT"}
+   {"key": "Visibility", "value": "Upload the day before; Schedule as a Premiere: public, the calendar slot"}
   ],
+  "premiere": true,
+  "pinnedComment": "youtube/PINNED-COMMENT.txt",
   "disclosure": {"answer": "Yes", "reason": "what is AI-made, what is real footage"},
   "captions": [{"path": "../master/out/film.en.vtt", "language": "English", "note": "what the cues contain"}],
-  "thumbnailsNote": "Test & compare, 1280×720, under 2 MB",
+  "thumbnailsNote": "Local exports at 1280×720, under 2 MB",
   "thumbnails": [
    {"label": "A · the face", "path": "out/thumb-A-1280.jpg", "recommended": true, "note": "why"},
    {"label": "B · the place", "path": "out/thumb-B-1280.jpg"},
@@ -55,8 +57,8 @@
   "link": ""
  },
  "x": [
-  {"label": "The film post", "calendar": "x-film", "date": "2026-12-17", "time": "09:00", "account": "@handle",
-   "attach": "the film, native", "text": "the main post", "replies": ["Full video: [Film YouTube link]"]}
+  {"label": "The film post", "calendar": "x-film", "account": "@handle",
+   "attach": "the film, native", "text": "the main post", "replies": ["Full film on YouTube: the link\nthe tools, in the credit's wording\nMade with our open film skills: https://github.com/realler13/film-skills"]}
  ],
  "linkedin": [
   {"label": "The making-of post", "calendar": "li-film", "text": "the post", "firstComment": "the link"}
@@ -67,9 +69,9 @@
  ],
  "submissions": [{"site": "A chart site", "url": "https://example.com/submit", "fields": [["Post URL", "the X film post"]]}],
  "shorts": [
-  {"key": "film-s01", "title": "Working title", "status": "built", "file": "../../14-shorts/out/film-short-01-name-9x16-v01.mp4", "cover": "../../14-shorts/out/film-short-01-name-9x16-v01.png",
-   "youtube": {"date": "2026-12-18", "title": "The title", "description": "the description", "hashtags": "#one #two #three"},
-   "x": {"text": "the post", "replies": ["Full video: [Film YouTube link]"]}}
+  {"key": "film-s01", "title": "Working title", "status": "built", "file": "../../14-shorts/out/film-short-01-name-9x16-v01.mp4",
+   "youtube": {"title": "The title", "description": ["the description", "Made with our open film skills: https://github.com/realler13/film-skills", "#one #two #three"], "hashtags": "#one #two #three"},
+   "x": {"text": "the post", "replies": []}}
  ],
  "checklist": [
   {"id": "file", "text": "The uploaded file is the checked 4K upload file (film-finish), its frame count equal to the approved cut"},
@@ -79,13 +81,16 @@
   {"id": "buffer", "text": "The long film, the X post and the LinkedIn post are Buffer drafts, or marked as uploaded by hand"},
   {"id": "links", "text": "Every [... link] placeholder replaced"}
  ],
+ "afterRelease": [
+  {"id": "pin", "text": "The director posts and pins the comment on the watch page (⋮ → Pin): the words in PINNED-COMMENT.txt, unchanged"}
+ ],
  "decisions": [
   {"status": "decided", "text": "Release day", "who": "the director", "date": "27 Nov"},
-  {"status": "open", "text": "A question for the director, with a proposed answer"}
+  {"id": "end-screen", "status": "open", "media": "../master/out/film-4k-upload-v01.mp4", "text": "Keep the proposed end screen?", "options": ["Keep", "Revise"], "default": "Keep"}
  ],
  "missing": [],
  "timeline": [
-  {"date": "2026-12-16", "channel": "youtube", "what": "Upload, schedule public, captions, thumbnails"},
+  {"calendar": "yt-film", "channel": "youtube", "what": "Upload, schedule public, captions, thumbnails"},
   {"when": "when the render lands", "what": "check the master"}
  ],
  "calendar": {

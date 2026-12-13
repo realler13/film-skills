@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // render.mjs: headless renders of a film's location blockouts (film-blockout skill).
 //
-//   node render.mjs [L01 L02 ...] [--project DIR]     every shot of the named locations (default: all of them)
-//   node render.mjs L01 --shot S070                    one shot (the location's plan is redrawn too)
-//   node render.mjs --check                            no browser: list renders that are missing or stale
-//   node render.mjs --serve [--port 3141]              serve the viewer, the merged scenes and the project root
-//   node render.mjs --scenes DIR --out DIR             one-file scenes (shots inside), as film 7 kept them
+//   bash scripts/blockout.sh render [L01 L02 ...] [--project DIR]     every shot of the named locations (default: all of them)
+//   bash scripts/blockout.sh render L01 --shot S070                    one shot (the location's plan is redrawn too)
+//   bash scripts/blockout.sh render --check                            no browser: list renders that are missing or stale
+//   bash scripts/blockout.sh render --serve [--port 3141]              serve the viewer, the merged scenes and the project root
+//   bash scripts/blockout.sh render --scenes DIR --out DIR             one-file scenes (shots inside), as film 7 kept them
 //
 // Reads 06-production/blockouts/<L##>/<L##>.json (geometry) and <L##>/cameras.json (shots), found through the
 // film's project.json "paths.blockouts" (default 06-production/blockouts), and writes into
@@ -19,7 +19,7 @@
 // same way by check_cameras.py and codex_lines.py, so a render made before a scene edit is reported as stale.
 //
 // Options: --blockouts DIR, --out DIR, --shot ID, --w 1280 --h 720, --max-kb 300 (a larger PNG is re-saved as a
-// 256-colour PNG through Pillow under uv when uv is installed; still too big is listed, exit 2), --chromium PATH
+// 256-colour PNG through Pillow with python3 when available. Oversize files give exit 2), --chromium PATH
 // (a Chromium binary instead of Playwright's own build), --port N (with --serve).
 // Chromium runs on SwiftShader (--use-angle=swiftshader --use-gl=angle): the GPU is never used.
 // Needs Node 18+ and playwright-core (npm install playwright-core@1.65.1 in this folder or in the film; or set
@@ -146,7 +146,7 @@ function check() {
       }
     }
   }
-  console.log(`${n} shots checked, ${bad} to render again${bad ? `: node render.mjs <L##> [--shot ID]` : ''}`);
+  console.log(`${n} shots checked, ${bad} to render again${bad ? `: bash scripts/blockout.sh render <L##> [--shot ID]` : ''}`);
   process.exit(bad ? 1 : 0);
 }
 
@@ -190,7 +190,7 @@ else if (flags.has('--serve')) {
   const shrink = (f) => {
     let n = fs.statSync(f).size;
     if (n > MAX_BYTES) {
-      spawnSync('uv', ['run', '--no-project', '--with', 'pillow', 'python', '-I', '-c', 'import sys\nfrom PIL import Image\nim=Image.open(sys.argv[1]).convert("RGB")\nim.quantize(256, method=Image.Quantize.MEDIANCUT).save(sys.argv[1], optimize=True)', f], { stdio: 'ignore' });
+      spawnSync('python3', ['-c', 'import sys\nfrom PIL import Image\nim=Image.open(sys.argv[1]).convert("RGB")\nim.quantize(256, method=Image.Quantize.MEDIANCUT).save(sys.argv[1], optimize=True)', f], { stdio: ['ignore', 'ignore', 'inherit'] });   // show a missing Pillow
       n = fs.statSync(f).size;
     }
     if (n > MAX_BYTES) big.push(`${relRoot(f)} ${Math.round(n / 1024)} KB`);

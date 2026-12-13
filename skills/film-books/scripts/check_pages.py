@@ -13,6 +13,9 @@ Fails (exit 1) on:
   - an autoplay attribute on any element;
   - an image or script loaded from the network (pages are offline: a link to a web page is fine);
   - a base64 data: image (images are files; one film's board carried 105 MB of them);
+  - no build stamp 'built YYYY-MM-DD HH:MM PT' on the page, a date without the time, or a pageBuilt in the
+    decisions JSON that is not in that form (director, 12 Dec 2026: "please don't forget date-time stamp for all
+    the htmls");
   - a decision away from its picture (director, 11 Dec 2026: "when you want a decision, that decision needs to come
     next to picture, I can't go up and down and up and down to get the number which you've decided to give to a
     picture"): a question in a page's Decide list (id="decisions") that names a picture by number or letter
@@ -27,19 +30,48 @@ looked at. An interactive page (film-blockout's locations page) needs its own ac
 such as 06-production/out/page-shots. Use a folder on disk, not a RAM-backed /tmp. Standard library only. Exit 0 passed, 1 failed, 2 bad input.
 """
 import argparse
+import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+sys.dont_write_bytecode = True   # importing pagekit must not leave __pycache__ in the skill folder
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 
-PIC_BY_NUMBER = re.compile(   # the same pattern as pagekit._PIC_BY_NUMBER
-    r"\b(?i:pictures?|images?|pics?|stills?|frames?|tries|try|takes?|clips?|sheets?|versions?|options?|variants?|"
-    r"thumbnails?|candidates?)\s*(#|(?i:no)\.?\s*)?(\d+|[A-H])\b(?!\s*(s|sec|seconds|px|%))")
+from pagekit import STAMP_RE, _PIC_BY_NUMBER as PIC_BY_NUMBER
+
+
+def stamp_problems(text):
+    """Every page says when it was built, date and time (director, 12 Dec 2026: "please don't forget date-time stamp
+    for all the htmls"): a visible 'built YYYY-MM-DD HH:MM PT', and pageBuilt (or built) in the same form in the
+    decisions JSON. A date alone fails."""
+    out = []
+    visible = re.sub(r"<script\b.*?</script>|<style\b.*?</style>|<[^>]+>", " ", text, flags=re.S | re.I)
+    # a copy that leaves the studio (public) or a print document (recipe, journal, carousel, dialogue list) prints the
+    # stamp too since 13 Dec 2026; older ones kept it in their metadata only, which still passes
+    public = re.search(r'<meta name="audience" content="(public|print)">', text) and re.search(
+        r'<meta name="built" content="' + STAMP_RE.pattern + '">', text)   # a copy that leaves the studio
+    if not public and not re.search(r"\bbuilt\s+" + STAMP_RE.pattern, visible, re.I):
+        d = re.search(r"\bbuilt\s+\d{4}-\d{2}-\d{2}(?![\d ]*\d{2}:\d{2} PT)", visible, re.I)
+        out.append("the build stamp has a date but no time ('built YYYY-MM-DD HH:MM PT')" if d
+                   else "no build stamp at the top ('built YYYY-MM-DD HH:MM PT'; pagekit's page() adds it)")
+    m = re.search(r'<script type="application/json" id="pk-meta">(.*?)</script>', text, re.S)
+    if m:
+        try:
+            built = json.loads(m.group(1).replace("<\\/", "</")).get("built", "")
+        except ValueError:
+            built = ""
+        if not STAMP_RE.fullmatch(str(built)):
+            out.append(f"the exported pageBuilt is {built!r}, not 'YYYY-MM-DD HH:MM PT'")
+    # a page made without the kit (film-blockout's) carries pageBuilt in its own data or script
+    for v in re.findall(r'["\']?pageBuilt["\']?\s*[:=]\s*["\']([^"\']*)["\']', text):
+        if not STAMP_RE.fullmatch(v):
+            out.append(f"pageBuilt is {v!r}, not 'YYYY-MM-DD HH:MM PT'")
+    return out
 
 
 def far_decisions(text):
@@ -99,6 +131,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pages", nargs="+")
     ap.add_argument("--max-mb", type=float, default=8.0, help="warn above this page weight (default 8 MB)")
+    ap.add_argument("--suno", action="store_true", help="allow an HTTPS Suno embed iframe on a listening page")
     ap.add_argument("--render", help="folder for 1440 and 390 px screenshots, light and dark (headless Chromium), in the stage's out/, e.g. 06-production/out/page-shots")
     ap.add_argument("--height", type=int, default=3000, help="screenshot height in pixels (default 3000)")
     a = ap.parse_args()
@@ -117,6 +150,10 @@ def main():
                     fails.append(f"{name}: a base64 image in <{tag} {attr}>")
                 continue
             if u.scheme in ("http", "https") or ref.startswith("//"):
+                if (a.suno and tag == "iframe" and attr == "src" and u.scheme == "https"
+                        and u.hostname in {"suno.com", "www.suno.com", "embed.suno.com"}
+                        and (u.path.startswith("/embed/") or u.hostname == "embed.suno.com")):
+                    continue
                 if not (tag == "a" and attr == "href"):
                     fails.append(f"{name}: <{tag} {attr}> loads from the network: {ref[:80]}")
                 continue
@@ -140,7 +177,10 @@ def main():
                 videos += 1
         for t in s.autoplay:
             fails.append(f"{name}: <{t}> has autoplay")
-        for q in far_decisions(page.read_text(encoding="utf-8", errors="replace")):
+        text = page.read_text(encoding="utf-8", errors="replace")
+        for why in stamp_problems(text):
+            fails.append(f"{name}: {why}")
+        for q in far_decisions(text):
             fails.append(f"{name}: the Decide list names a picture by number: {q}; put the choice next to the picture")
         if s.preload_auto:
             warns.append(f"{name}: {s.preload_auto} element(s) with preload=auto (use metadata or none)")
@@ -152,19 +192,23 @@ def main():
         if a.render:
             b = browser()
             if not b:
-                warns.append("no chromium found; render the page by hand at 1440 and 390 px, light and dark")
+                fails.append("no working Chromium for requested screenshots")
             else:
                 d = Path(a.render)
                 d.mkdir(parents=True, exist_ok=True)
                 for w in (1440, 390):
                     for scheme, code in (("light", 1), ("dark", 0)):
                         shot = d / f"{page.stem}-{w}-{scheme}.png"
-                        subprocess.run([b, "--headless", "--disable-gpu", "--hide-scrollbars", "--mute-audio",
+                        previous = shot.stat().st_mtime_ns if shot.exists() else None
+                        result = subprocess.run([b, "--headless", "--disable-gpu", "--hide-scrollbars", "--mute-audio",
                                         f"--blink-settings=preferredColorScheme={code}",
                                         "--virtual-time-budget=8000",
                                         f"--window-size={w},{a.height}", f"--screenshot={shot}", page.as_uri()],
                                        capture_output=True, timeout=120)
-                        print(f"  rendered {shot}" if shot.exists() else f"  render failed at {w} px {scheme}")
+                        if result.returncode or not shot.is_file() or not shot.stat().st_size or shot.stat().st_mtime_ns == previous:
+                            fails.append(f"{name}: no new screenshot at {w} px {scheme}")
+                        else:
+                            print(f"  rendered {shot}")
     for w in warns:
         print("WARN " + w)
     for f in fails:

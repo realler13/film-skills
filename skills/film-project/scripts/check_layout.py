@@ -33,7 +33,7 @@ Exit 0 when there is no violation, 1 when there is at least one, 2 on a usage er
 
 Examples:
   check_layout.py .
-  check_layout.py ~/films/new-film --strict
+  check_layout.py new-film --strict
   check_layout.py . --json > layout-report.json
 """
 import argparse
@@ -44,13 +44,15 @@ import re
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True   # read-only runs leave no __pycache__ in the skill folder
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import film_layout  # noqa: E402
 
 VOCAB_DIRS = {"prompts", "tasks", "reviews", "pages", "out", "media"}
 ROOT_REQUIRED = ["AGENTS.md", "CLAUDE.md", "LAYOUT.md", "README.md", "HANDOFF.md", "DECISIONS.md", "project.json",
                  "MEDIA.md", ".gitignore"]
-NEVER_DESCEND = {".git", "node_modules", "checkpoints", "public", ".claude", ".github", "__pycache__"}
+NEVER_DESCEND = {".git", "node_modules", "checkpoints", "public", ".claude", ".agents", ".codex", ".gemini",
+                 ".github", "__pycache__"}   # each agent's own settings folder
 KEBAB = re.compile(r"^[a-z0-9]+(?:[-_.][a-z0-9]+)*$")
 CODE_ONLY_UNUSED = ("07-sheets", "08-frames", "09-takes")
 
@@ -171,7 +173,7 @@ def check(root):
             rel = f"{top}/{sub.name}"
             if sub.name in allowed or under(rel, dev):
                 continue
-            if wild and KEBAB.match(sub.name.lower()):
+            if wild and KEBAB.match(sub.name):
                 continue
             add("violation", "outside", rel + "/",
                 f"not a folder of {top} (allowed: {', '.join(sorted(allowed - {'*'}))}"

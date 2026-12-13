@@ -35,6 +35,7 @@ import re
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True   # read-only runs leave no __pycache__ in the skill folder
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import film_layout  # noqa: E402
 
@@ -61,7 +62,7 @@ def index(catalog, root=None):
             sheet = item.get("sheet") or DEFAULT_SHEET.format(group=group, id=item["id"])
             by_path[sheet] = (kind, item)
             if group == "sets":
-                for d in "NESW":
+                for d in dict.fromkeys([*"NESW", *(item.get("wallViews") or {})]):   # a fifth registered angle too
                     wp = (item.get("wallViews") or {}).get(d) or DEFAULT_WALL.format(id=item["id"], d=d)
                     by_path[wp] = ("place", item)
     return by_id, by_path
@@ -105,8 +106,11 @@ def resolve_all(root, catalog_rel=None, inputs_rel=None, require_files=False):
         if item.get("retired"):
             errors.append(f"{sid}: {ident} is retired")
             return []
-        if item.get("replacedBy") and depth < 5:
-            return entry_paths(sid, item["replacedBy"], None, depth + 1)
+        if item.get("replacedBy"):
+            if depth < 5:
+                return entry_paths(sid, item["replacedBy"], None, depth + 1)
+            errors.append(f"{sid}: {ident} ends a replacedBy chain longer than five or a loop")   # never the old sheet
+            return []
         if item.get("neverAttach"):
             if item.get("resolvesTo") and depth < 5:
                 out = []
@@ -148,10 +152,14 @@ def resolve_all(root, catalog_rel=None, inputs_rel=None, require_files=False):
                     errors.append(f"{sid}: set {row['set']} is not a set in the catalog")
                 else:
                     item = by_id[row["set"]][1]
+                    d = row.get("wall")
                     if item.get("retired"):
                         errors.append(f"{sid}: set {row['set']} is retired")
-                    d = row.get("wall")
-                    if d:
+                    elif item.get("neverAttach"):
+                        errors.append(f"{sid}: set {row['set']} is a never-attach entry")
+                    elif item.get("replacedBy"):
+                        errors.append(f"{sid}: set {row['set']} is superseded by {item['replacedBy']}")
+                    elif d:
                         paths.append((item.get("wallViews") or {}).get(d) or DEFAULT_WALL.format(id=item["id"], d=d))
                     else:
                         paths.append(item.get("sheet") or DEFAULT_SHEET.format(group="sets", id=item["id"]))
@@ -170,6 +178,9 @@ def resolve_all(root, catalog_rel=None, inputs_rel=None, require_files=False):
                 errors.append(f"{sid}: {p} is missing on disk")
         text = " ".join(s for k in PROMPT_KEYS if k in row for s in strings(row[k]))
         text += " " + " ".join(strings(row.get("take") or {}))
+        pf = (row.get("take") or {}).get("promptFile")
+        if isinstance(pf, str) and (root / pf).is_file():   # the video prompt as sent, not only its metadata
+            text += " " + (root / pf).read_text(encoding="utf-8", errors="replace")
         for n, ident in names:
             if re.search(r"(?<!\w)" + re.escape(n) + r"(?!\w)", text, re.I):
                 errors.append(f"{sid}: a prompt names {ident} by its story name {n!r}; describe by look")

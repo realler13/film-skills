@@ -1,11 +1,11 @@
-#!/usr/bin/env -S uv run --script
+#!/usr/bin/env python3
 # /// script
 # requires-python = "==3.12.*"
 # dependencies = ["numpy<2.2", "opencv-python-headless"]
 # ///
 """Cut v3d: a set's glass fitted on its own, its four corners free ("screens need to feel whole screen space").
 
-    uv run --script fit-free.py AT [--sets s1 s2] [--frame F] [--polarity light|dark] [--reach 1.2]
+    python3 fit-free.py AT [--sets s1 s2] [--frame F] [--polarity light|dark] [--reach 1.2]
                                          [--shape keep|free|wall] [--write] [--debug DIR]
 
 fit-region.py --joint puts every set of a wall on lines through the wall's two vanishing points. That is right
@@ -29,6 +29,7 @@ import argparse
 import importlib.util
 import json
 import sys
+sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 from pathlib import Path
 
 import cv2
@@ -103,7 +104,7 @@ def main():
     ap.add_argument("--debug")
     a = ap.parse_args()
     fr.REACH = a.reach
-    plan = sk.load_plan()
+    plan = fr.fg_mod.read_plan()      # keeps the look overrides that save_plan writes back (load_plan merges defaults)
     edit = json.loads(sk.EDIT.read_text())
     moment, seg = sk.find_moment(plan, a.at), sk.segment_at(edit, a.at)
     f = moment["ref"] if a.frame is None else a.frame

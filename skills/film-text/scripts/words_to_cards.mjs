@@ -19,9 +19,8 @@ film-takes skill's word_times.py (recogniser labels, stem onsets, hand fixes). A
                    hand after this first build.
 
 The frame rule: a word that starts at s seconds first shows on film frame ceil(fps x s) + offset. Never round:
-rounding puts the word on screen up to half a frame before it is sung. A word's out is the next word's in, or the
-frame after its measured end for the last word of a line; a card's in and out are its first word's in and its
-last word's out. Frames are zero-based and out is exclusive.
+rounding puts the word on screen up to half a frame before it is sung. Use the earlier of the measured end and the
+next onset where available. Check one-frame fallbacks and the cap at the next card. Frames are zero-based and out is exclusive.
 
 It refuses a table in which a word has no onset ("onset": null): that word was not heard, and a guessed time is
 worse than a missing one. Measure it (inspect_vocal.py), add it to the word clock's hand-fix file, rebuild the

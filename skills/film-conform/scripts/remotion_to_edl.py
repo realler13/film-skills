@@ -19,6 +19,7 @@ and the film still ends on the master's last frame. Nothing is written when the 
 import argparse
 import re
 import sys
+sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))

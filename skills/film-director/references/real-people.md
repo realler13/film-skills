@@ -50,14 +50,15 @@ not assumptions about your film.
   appeared on a generated vehicle and went on the director's list.)
 - **Provider prompt tools written for one character** (such as the Claudia MCP's prompt builders, which always write
   that character's identity) must not be used to describe a real person.
-- **When a provider's filter declines a scene, stop and ask.** A decline is free and final on that service. Never
+- **When a provider's filter declines a scene, stop and ask.** A decline is final on that service; check the provider record for any charge or refund. Never
   re-grade, blur or otherwise alter an image to get it past a filter.
 - **Keep provenance marks.** Do not remove SynthID, C2PA credentials or visible watermarks from generated takes.
 - **Every dated fact drawn on screen is checked against a primary source**, with the source kept beside the line; an
   unverified figure stays off screen (see the `film-ideation` and `film-text` skills).
 - **Publishing:** switch on each platform's AI-content disclosure and name the tools in the post.
-- **Real people appear only in their own real, attributed footage**, with a source tag visible while it plays.
-  They are never generated, never imitated and never given words they did not say. Check what an extract makes a
+- **Without consent, real people appear only in their own real, attributed footage**, with a source tag visible while
+  it plays. A generated likeness needs the written consent of rule 1 (director, 13 Dec 2026), is labelled as rule 2
+  says, and stays inside what the consent covers. No one is ever given words they did not say. Check what an extract makes a
   person seem to say: a quote cut after one qualifier and before another can reverse its emphasis.
 - **Take real material from its maker's own first post**, never from a reupload or a compilation, log every select
   (URL, seconds, licence field, basis, hash) and credit it on screen and in the description.

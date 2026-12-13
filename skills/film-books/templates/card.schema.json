@@ -8,7 +8,7 @@
     "title": {"type": "string", "description": "Page heading. Also the default name under which the browser keeps ticks and notes."},
     "label": {"type": "string", "description": "A small line above the heading: the film and what this page is."},
     "lead": {"type": "string", "description": "One or two sentences: what this round is and what to filter."},
-    "question": {"type": "string", "description": "The one numbered question this page exists to answer, with its default."},
+    "question": {"type": "string", "description": "A general question for the whole page only, with its default; a choice about a picture sits on that picture (pagekit choice/pick)."},
     "summary": {"type": "string", "description": "Board only: text added to the computed line, such as share on screen or a quoted cost with its date."},
     "fps": {"type": "number", "description": "Frames per second of the film clock. Needed for timecodes, seconds and the review page."},
     "takesDir": {"type": "string", "description": "Folder where takes are saved, shown before each save name and searched for takes."},
@@ -24,7 +24,7 @@
       "properties": {
         "total": {"type": "number", "description": "The allowance: seconds, credits or money."},
         "unit": {"type": "string", "description": "Shown after the numbers. Default \"s\"."},
-        "label": {"type": "string", "description": "What the allowance is, for example \"Free seconds on the video site\"."}
+        "label": {"type": "string", "description": "What the allowance is, for example \"Planned first-pass seconds\"."}
       }
     },
     "howto": {"type": "array", "items": {"type": "string"}, "description": "The steps for working through the page, in order."},
@@ -63,7 +63,7 @@
     },
     "video": {
       "type": "object",
-      "description": "The take to run. The alias \"veo\" is read the same way.",
+      "description": "The take to run. The legacy alias \"veo\" is read the same way.",
       "properties": {
         "tool": {"type": "string", "description": "Where it is run, for example \"Flow\"."},
         "mode": {"type": "string"},
@@ -75,7 +75,7 @@
         "first": {"type": "string", "description": "The first-frame file to upload."},
         "last": {"type": "string", "description": "The last-frame file, where one is used."},
         "prompt": {"type": "string"},
-        "saveAs": {"type": "string", "description": "File name for the downloaded take. Put the round in the name, so an earlier round's take does not mark this one made."},
+        "saveAs": {"type": "string", "description": "The take's name after ingest (the director saves under the supplier's name; film-takes ingest names it). Put the round in the name, so an earlier round's take does not mark this one made."},
         "useFrom": {"type": "string", "description": "Which part of the take the cut wants."},
         "check": {"type": "string"}
       }
@@ -112,7 +112,7 @@
         "line": {"type": "string", "description": "The sung or spoken line, or what the sound does here. \"lyric\" is read the same way."},
         "why": {"type": "string", "description": "Why this shot is on the page: the fault found, with its evidence."},
         "sung": {"type": "boolean", "description": "true when lips must match the sound."},
-        "provenance": {"type": "string", "description": "Where the picture comes from (archive, photo-move, reconstruction, generated-broll ...), as in the shot data file of film-director."},
+        "provenance": {"type": "string", "description": "Where the picture comes from (archive, photo-move, reconstruction, generated-broll ...), as in the shot data file (film-project templates/shots.json.tmpl)."},
         "label": {"type": "string", "description": "The on-screen or credit label a generated or reconstructed shot carries."},
         "frame": {"type": "string", "description": "A picked frame to show first (a board card's picture)."},
         "now": {"type": "string", "description": "A picture of the shot as it is cut now."},

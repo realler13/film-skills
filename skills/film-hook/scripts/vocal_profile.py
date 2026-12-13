@@ -1,4 +1,4 @@
-#!/usr/bin/env -S uv run --script
+#!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12,<3.14"
 # dependencies = ["numpy", "librosa", "matplotlib"]
@@ -6,7 +6,7 @@
 """Vocal profile: where the sung melody sits, how far the chorus lifts above the verse, how long notes are held.
 Compares one or more songs (a reference hit first, then the candidates) from their separated vocal stems.
 
-  uv run --script vocal_profile.py "Reference=ref-vocals.wav,ref-mix.wav" "R3 take 1=vocals.wav,mix.wav" \\
+  python3 vocal_profile.py "Reference=ref-vocals.wav,ref-mix.wav" "R3 take 1=vocals.wav,mix.wav" \\
       --spans "Reference=verse:11-34,chorus:35.7-57" --spans "R3 take 1=verse:10-40,chorus:48.3-62" [--tempo]
 
 Each song is LABEL=VOCALS.wav[,MIX.wav]. VOCALS is a vocal stem (film-takes/scripts/separate_stems.sh, Demucs
@@ -18,7 +18,7 @@ in semitones) and the pass mark (default 7). Run from the film root, the output 
 
 Writes, into the output folder (never into an existing non-empty one):
   profiles.json   every number below, per song
-  <label>.png     sung pitch (MIDI) over time, the five longest holds in yellow, the spans shaded, a line at each
+  NN-<label>.png  sung pitch (MIDI) over time, the five longest holds in yellow, the spans shaded, a line at each
                   section's median; loudness under it when a mix was given
   compare.png     every song stacked on the same pitch scale, the first song on top: the picture to read
 Prints a Markdown table for the diagnosis (or JSON with --json).
@@ -50,7 +50,7 @@ file.
 
 Exit 0; 1 when a file is missing or is not audio, or a stem is nearly unvoiced (under 5% voiced: check it with
 film-takes/scripts/stem_level.py); 2 on bad arguments or an output folder that is not empty. Heavy on memory for long songs: run under a cap
-(systemd-run --user --scope -p MemoryMax=8G ...). Needs uv; the first run installs librosa and matplotlib.
+(systemd-run --user --scope -p MemoryMax=8G ...). Needs NumPy, librosa and Matplotlib in the Python environment.
 """
 import argparse, json, os, re, sys, time
 
@@ -315,7 +315,7 @@ def main():
         plt.close(fig)
         os.replace(tmp, path)
 
-    for r, d in zip(rows, datas):
+    for n, (r, d) in enumerate(zip(rows, datas), 1):
         mix = d[4] is not None
         fig, ax = plt.subplots(2 if mix else 1, 1, figsize=(16, 6 if mix else 3.5), sharex=True, squeeze=False)
         draw(ax[0][0], r, d, ylim)
@@ -325,7 +325,7 @@ def main():
             ax[1][0].grid(alpha=0.3)
         ax[-1][0].set_xlabel("seconds")
         fig.tight_layout()
-        save(fig, re.sub(r"[^A-Za-z0-9._-]+", "_", r["label"]) + ".png")
+        save(fig, f"{n:02d}-" + re.sub(r"[^A-Za-z0-9._-]+", "_", r["label"]) + ".png")   # numbered: no two labels collide
     fig, ax = plt.subplots(len(rows), 1, figsize=(16, 3.2 * len(rows)), squeeze=False)
     for i, (r, d) in enumerate(zip(rows, datas)):
         draw(ax[i][0], r, d, ylim)

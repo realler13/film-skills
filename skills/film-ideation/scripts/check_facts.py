@@ -73,7 +73,7 @@ def main(argv=None):
                     help="a text or JSON file holding the copy that is drawn; each on-screen "
                          "row's text must occur in at least one (repeatable)")
     ap.add_argument("--allow-low", action="store_true",
-                    help="let a row with confidence 'low' stay on screen (a warning, not an error)")
+                    help="let a row with confidence 'low' or 'medium' stay on screen (a warning, not an error)")
     args = ap.parse_args(argv)
 
     try:
@@ -168,9 +168,9 @@ def main(argv=None):
             n_on += 1
             if verdict != "verified":
                 errors.append(f"{rid}: on screen with verdict {verdict!r}: {text!r}")
-            if conf == "low":
+            if conf in ("low", "medium"):   # screen-copy.md: a secondary-only fact stays off screen
                 (warnings if args.allow_low else errors).append(
-                    f"{rid}: on screen with low confidence: {text!r}")
+                    f"{rid}: on screen with {conf} confidence: {text!r}")
             if checked and args.max_age > 0:
                 age = (today - checked).days
                 if age > args.max_age:

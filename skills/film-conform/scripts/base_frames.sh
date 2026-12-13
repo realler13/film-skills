@@ -14,7 +14,7 @@ Write every frame of FILM into DIR as f00000.jpg, f00001.jpg, ... (film frame = 
 
   FILM            the delivered cut (the exact file later work is laid over)
   DIR             a new or empty folder, on disk (not a RAM-backed temp folder), outside
-                  the project (scratch, e.g. ~/.cache/<slug>-scratch/base-frames-v05)
+                  the project (scratch, e.g. $scratch/base-frames-v05)
 
 Options:
   -q N            JPEG quality for ffmpeg -q:v, 2 (best) to 31 (default 3)

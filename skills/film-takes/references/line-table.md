@@ -24,14 +24,18 @@ about one line in five landed within 0.1 s. Both halves are needed.
 
 ## 2. Build it
 
+Set `STEMS` to the folder containing `vocals.wav`. Omit `--fixes` on the first pass.
+Use `--offset` only once. It already shifts the saved onsets to the film clock.
+Leave `take_sync.py --song-offset` at zero for a shifted table.
+
 ```bash
-uv run --script scripts/word_times.py 01-song/out/stems/<stems>/vocals.wav 03-review/analysis/lyrics-lines.txt \
+python3 scripts/word_times.py "$STEMS/vocals.wav" 03-review/analysis/lyrics-lines.txt \
         03-review/analysis/words.json --fps 24 --fixes 03-review/analysis/line-fixes.json
 ```
 
 - `lyrics-lines.txt`: the words as meant (the sung lines of `01-song/lyrics.md`, no headings), one line per line. The sheet decides the words; the
   tool only finds them. (A JSON list of `{"text", "startSeconds", "endSeconds"}` also
-  works; line times narrow the matching.)
+  works. Line times narrow the matching.)
 - Output per line: `line` (from 1), `text`, `t0`, `t1` (from the stem's level), `got`
   ("7/7" words found), and `words[]`: `w`, `label_t` (recogniser), `onset` (the strongest
   onset of the stem within 0.12 s of the label), `end`, `strength`, `src` (`stem`, `fix`

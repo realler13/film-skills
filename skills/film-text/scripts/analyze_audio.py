@@ -1,4 +1,4 @@
-#!/usr/bin/env -S uv run --script
+#!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
 # dependencies = ["numpy", "scipy"]
@@ -6,7 +6,7 @@
 """Measure a soundtrack's beat grid and per-frame levels on the film clock, for graphics that move with the
 music (a beat stamp, a meter, words that land on a hit) and for edit decisions (a cut on a downbeat).
 
-    uv run --script analyze_audio.py SOUND.wav --fps 30 --outdir DIR [--start F] [--end F] [--bpm-min 110 --bpm-max 150]
+    python3 analyze_audio.py SOUND.wav --fps 30 --outdir DIR [--start F] [--end F] [--bpm-min 110 --bpm-max 150]
 
 SOUND.wav is the film's soundtrack as a WAV whose first sample is film frame 0 (or --offset frames in). Its
 sample rate must be a whole multiple of the frame rate (48000 Hz works for 24, 25, 30, 50 and 60 fps):
@@ -39,17 +39,14 @@ around the song's tempo: a wide range invites half- and double-time answers.
 Deterministic: the same WAV and options give the same bytes. Files are written beside their final names and
 renamed into place. Generalised from the audio analyser of the music video "Arch, by the Way" (film 1 in this
 skill's notes); the measuring code is unchanged, the film's own numbers became options.
+
+Needs numpy and scipy (or run it with `uv run`, which reads the header above).
 """
 import argparse
 import json
 import math
 import os
 import sys
-
-import numpy as np
-import scipy.io.wavfile as wavfile
-import scipy.ndimage as ndi
-import scipy.signal as sig
 
 # Set from the options in main().
 FPS = 30
@@ -340,6 +337,14 @@ def main():
     ap.add_argument('--cards', help='a cards file: counts which beat of the bar the lines start on')
     ap.add_argument('--debug', help='write analysis.npz here (a scratch folder outside the project)')
     a = ap.parse_args()
+    global np, wavfile, ndi, sig
+    try:
+        import numpy as np
+        import scipy.io.wavfile as wavfile
+        import scipy.ndimage as ndi
+        import scipy.signal as sig
+    except ImportError as exc:
+        ap.error(f"Install NumPy and SciPy to analyse audio ({exc})")
     if a.fps <= 0 or a.offset < 0:
         sys.exit('--fps must be positive and --offset 0 or more')
     FPS, LOW_HZ, BPM_MIN, BPM_MAX = a.fps, a.low_hz, a.bpm_min, a.bpm_max

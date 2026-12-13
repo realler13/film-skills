@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Read a Kdenlive project written by edl_to_kdenlive.py (and edited in Kdenlive) back into an EDL JSON.
+Needs python3 and ffprobe on PATH (source lengths).
 
   python3 kdenlive_to_edl.py 11-cut/rough-v18.kdenlive
       -> 11-cut/rough-v18-edit-NN.json (the first free NN; never overwrites)
@@ -21,6 +22,7 @@ import argparse
 import math
 import re
 import sys
+sys.dont_write_bytecode = True   # leave no __pycache__ inside the skill folder
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -150,10 +152,11 @@ def main():
     bsegs = base["segments"]
     for pos, n, i, pid in video[0][1]:
         src, sp = source_of(pid)
-        key = (src or None, sp if src else None)
+        # speeds are written with 6 decimals (edl_to_kdenlive num()), so match them at that precision
+        key = (src or None, round(float(sp), 6) if src else None)
 
         def bkey(b):
-            return (b["source"] or None, float(b.get("speed") or 1) if b["source"] else None)
+            return (b["source"] or None, round(float(b.get("speed") or 1), 6) if b["source"] else None)
         k = next((k for k in range(j, len(bsegs)) if bkey(bsegs[k]) == key), None)
         if k is None:
             near = next((b for b in bsegs if bkey(b) == key), None)

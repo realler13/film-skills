@@ -1,20 +1,20 @@
 {
-  "_about": "A worked example for build_book.py, with invented content. In a film it would be 09-takes/book-r2.json, built from the film root with --root . so every path is a film path in the folder standard of film-project (references/layout.md); the page goes to 09-takes/pages/book-r2.html. Shape: card.schema.json.",
+  "_about": "A worked example for build_book.py, with invented content. In a film it would be 09-takes/book-r2.json, built from the film root with --root . so every path is a film path in the folder standard of film-project (references/layout.md); the page goes to 09-takes/pages/book-r2.html. Shape: card.schema.json. Flow model checked 12 Dec 2026. Confirm current picker and costs.",
   "title": "The Ferry Year · round 2",
   "label": "Example documentary · working book",
-  "lead": "Four shots to make or remake in this round. Stills come first; a card turns to 'ready to run' when its still is on disk and to 'take in' when its take is.",
-  "question": "1. Which of the two takes of shot 03 do we keep? Default: the first.",
+  "lead": "Four shots to make or remake in this round. Stills come first; a card turns to 'ready to run' when all approved inputs are on disk and to 'take in' when its take is.",
+  "question": "Is this the right order for this round?",
   "fps": 24,
   "takesDir": "09-takes/flow/out",
   "budget": {
     "total": 20,
     "unit": "s",
-    "label": "Free seconds on the video site"
+    "label": "Illustrative first-pass length in seconds"
   },
   "howto": [
     "Filter 'Ready to run'. Work in film order.",
     "Open the first frame from the card, upload it, paste the video prompt, set the settings on the card.",
-    "Generate, check the take against the card's checks, download it into the takes folder under the name on the card.",
+    "Generate, check the take against the card's checks, download it into the raw folder with the supplier's file name; ingest files it in the takes folder under the card's name (film-takes section 1).",
     "Tick 'done'. The tick is remembered in this browser only; the status pill changes when the page is built again."
   ],
   "sheets": [
@@ -70,7 +70,7 @@
       "video": {
         "tool": "Flow",
         "mode": "Frames to Video",
-        "model": "Veo 3.1",
+        "model": "Omni Flash 1.2",
         "aspect": "16:9",
         "seconds": 8,
         "first": "08-frames/out/current/02-start.png",
@@ -110,7 +110,7 @@
           "name": "Reference mode with the real voice",
           "route": true,
           "seconds": 4,
-          "note": "Run by hand on the site; costs free seconds.",
+          "note": "Use the approved take plan for cost.",
           "prompt": "The soundtrack is the attached audio, copied exactly. She speaks the line once, lips closed before and after."
         }
       ],

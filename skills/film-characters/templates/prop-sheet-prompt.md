@@ -47,4 +47,5 @@ does, the two are never attached to the same job (`references/continuity-bible.m
 - [ ] no lettering, logo or border
 - [ ] saved under its bible id, with its proportions written into the entry
 
-Up to three tries; a sheet that fails is logged FAILED and the old reference stays in use.
+For retry limits see `film-stills/references/task-file.md`, “Return a decision”. Keep failed sheets in the log.
+Use an earlier pick only if it still matches the approved book.

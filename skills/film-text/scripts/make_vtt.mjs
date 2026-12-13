@@ -21,8 +21,8 @@ Inputs, both on the film clock (zero-based frames, out exclusive). At least one 
   --frames N        the film's length in frames, when no dialogue file gives "filmFrames"
 
 Options
-  --names voice     speakers as WebVTT voice tags, <v Name>line</v> (default). Most players, and the text track
-                    inside an MP4, drop the name.
+  --names voice     speakers as WebVTT voice tags, <v Name>line</v> (default). Players can omit the name.
+                    A November 2026 MP4 test showed only the text.
   --names text      speakers written into the cue text, "Name: line". Use it when the picture does not name the
                     speaker (an interview heard over other footage).
   --line 8%         add the cue setting line:8% to every cue, so captions sit at the top, clear of lower thirds
@@ -33,7 +33,7 @@ Options
 What it does
   - The file never overlaps. The timeline is cut at every in and out, and each stretch becomes one cue carrying
     everything heard during it: sound descriptions above speech above sung words. Players differ in how they
-    stack overlapping cues, and an MP4 text track cannot hold them at all.
+    stack overlapping cues. In the tested mov_text track a later cue cut the first short.
   - A frame's stamp is its start time with the fraction of a millisecond cut off, never rounded up: frame 20 at
     30 fps is at 0.66666 s, and a cue stamped 00:00.667 would come up on frame 21.
   - & < > are escaped. A blank line or "-->" inside a text is refused.
@@ -86,9 +86,13 @@ const checkSpan = (what, cue) => {
   if (!Number.isInteger(cue.in) || !Number.isInteger(cue.out)) fail(`${what}: in and out must be whole frames`);
   if (cue.in < 0 || cue.out > filmFrames || cue.in >= cue.out) fail(`${what}: [${cue.in}, ${cue.out}) is not inside the film (0 to ${filmFrames})`);
 };
-const checkText = (what, text) => {
-  // A blank line would end the cue early and "-->" would be read as a timing line.
-  if (typeof text !== 'string' || !text.trim() || /\n\s*\n/.test(text) || text.includes('-->')) fail(`${what}: bad caption text`);
+const checkText = (what, text, rows = false) => {
+  // A blank line would end the cue early and "-->" would be read as a timing line. A card's rows are the lines of
+  // one cue (validate_vtt.mjs reads them so); any other text is one line, since a line break inside it would make a
+  // second caption line the validator does not expect.
+  const lines = typeof text === 'string' ? text.split('\n') : [];
+  if (!lines.length || lines.some((l) => !l.trim() || /\r/.test(l)) || (!rows && lines.length > 1) || text.includes('-->'))
+    fail(`${what}: bad caption text (${rows ? 'no empty row' : 'one line'}, no "-->")`);
 };
 
 // One source cue per thing heard. `layer` decides the line order when several sound at once:
@@ -101,7 +105,7 @@ cards.forEach((card, i) => {
   const next = cards[i + 1];
   if (next && card.out > next.in) fail(`${what} runs into card ${next.id}; sung captions must not overlap`);
   const text = (card.rows ?? []).map((row) => row.map((word) => word.t).join(' ')).join('\n');
-  checkText(what, text);
+  checkText(what, text, true);
   sources.push({in: card.in, out: card.out, layer: 2, kind: 'lyric', text: escape(text)});
 });
 

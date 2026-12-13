@@ -7,8 +7,8 @@
 # date is added here. It refuses to write into a snapshot that already exists.
 # Files named .env (or .env.*) are never kept in a snapshot.
 #
-# Standard tools only: bash, cp, find, sha256sum (only with --hash). Tested with GNU
-# coreutils on Linux; --link needs GNU cp (cp -al), which macOS does not ship.
+# Standard tools only: bash, cp, find, mktemp, sha256sum (only with --hash). Tested with GNU
+# coreutils on Linux; --link needs GNU cp (cp -al) and --hash GNU sort -z and xargs -r, which macOS does not ship.
 set -euo pipefail
 
 usage() {
@@ -23,7 +23,7 @@ Snapshot PATHs (relative to the project) into checkpoints/NAME-YYYYMMDD/.
 
 Options:
   -C DIR          the project folder (default: the current folder)
-  --link          hard-link the files instead of copying them (cp -al, GNU cp only). Costs no space and
+  --link          hard-link the files instead of copying them (cp -al, GNU cp only). Shares file data and
                   suits large media, but protects only against writers that replace a file
                   by rename: a tool that writes into an existing path changes the snapshot too.
                   Use it for media that scripts replace by rename; copy data and source.
@@ -35,7 +35,7 @@ Options:
 Without --link the copy is 'cp -a': a full copy that keeps times, modes and the hard links
 between the copied files. Examples:
 
-  checkpoint.sh -C ~/films/my-film before-cut-v03 11-cut/edit-decisions.json 06-production src
+  checkpoint.sh -C . before-cut-v03 11-cut/edit-decisions.json 06-production src
   checkpoint.sh --link --hash before-regen-02 11-cut/out/plates 11-cut/out/my-film-cut-v02.mp4
 USAGE
 }
@@ -87,6 +87,7 @@ for p in "${paths[@]}"; do
     /*|..|../*|*/..|*/../*) echo "error: PATH must be relative and inside the project: $p" >&2; exit 2 ;;
   esac
   p="${p%/}"
+  while [[ "$p" == ./* ]]; do p="${p#./}"; done   # so ./checkpoints cannot slip past the guard below
   [ -e "$p" ] || { echo "error: no such path in the project: $p" >&2; exit 2; }
   case "$p/" in
     checkpoints/*) echo "error: a snapshot of checkpoints/ itself is not allowed: $p" >&2; exit 2 ;;
@@ -103,9 +104,7 @@ if [ "$dry" -eq 1 ]; then
 fi
 
 mkdir -p "checkpoints"
-tmp="${dest}.part"
-rm -rf -- "$tmp"
-mkdir "$tmp"
+tmp="$(mktemp -d -- "${dest}.part.XXXXXX")"
 trap 'rm -rf -- "$tmp"' EXIT
 
 for p in "${paths[@]}"; do

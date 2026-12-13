@@ -16,10 +16,10 @@ One row per placement of footage in the coded scene. Film 6 had 23. Fields used 
 | `screen` | the screen it plays on (`TV-A`) or `fullframe` |
 | `setup` | the shot of the generated material (the setup id in the stills and take plan) |
 | `masterInMs`, `masterOutMs` | where it plays on the master, in milliseconds |
-| `frameIn`, `frameOut` | the same on the film clock; the renderer checks `round(ms x 0.03)` equals them |
+| `frameIn`, `frameOut` | the same on the film clock; the renderer checks `round(ms × fps / 1000)` equals them |
 | `clipPath`, `take` | the chosen take and its number |
 | `takeInSeconds`, `speed`, `sourceFps` | where the take is entered, its speed, its native rate |
-| `stillPath` | the approved still: the fallback |
+| `stillPath` | approved fallback still or labelled code placeholder for an ingredient shot without a start |
 | `proofPath` | a labelled proof clip, if one exists |
 | `lipErrorMs` | for sung takes, the worst measured lip error after placement (`film-takes`) |
 | `rejectReason` | why the take is not used; the slot then shows a labelled placeholder |
@@ -34,12 +34,14 @@ One row per placement of footage in the coded scene. Film 6 had 23. Fields used 
 4. A proof clip exists: the proof, status "labelled proof".
 5. Otherwise: the still, status "labelled still".
 
-A labelled source carries a visible label in review renders, so nobody mistakes a stand-in for the pick.
+Label substitutes visibly in the working cut. A missing start on an ingredient shot is intentional.
+Use a placeholder from code if there is no approved fallback. Never substitute a rejected take.
 
-**Refuse to encode** a final version while a slot is unaccounted for, a lip decision is pending ("Awaiting lip
-decision"), or a sung take has no measured lip error within two frames or a speed outside 0.9 to 1.15 (film 6's
-rules for version 2 onward). The render report lists, per slot: status, source used, its SHA-256, take, in-point,
-speed and lip error.
+For final delivery stop on an unaccounted slot, any placeholder, proof or unintended still, or a pending
+lip decision. A deliberately frozen still must be approved. Film 6 required measured lip error within
+two frames and speed from 0.90 to 1.15. Apply the agreed thresholds (`film-takes` section 6).
+Report each status, selected path, SHA-256, take, in-point, speed and lip error. Keep rejects in the log.
+For review pages use `film-director` section 3.
 
 The slot file is data the piece reads, `src/pieces/<piece>/data/footage-slots.json`; the render report goes beside
 the render in `10-code/out/<piece>-vNN/`. Template:
@@ -54,7 +56,7 @@ the render in `10-code/out/<piece>-vNN/`. Template:
   `clock` line ("Master frame IN inclusive, OUT exclusive.
   Place file frame 0 at masterInFrame."), and one track per layer: id, screen, `masterInFrame`,
   `masterOutFrame`, frames, size, pixel format, file, the slots it carries with their status, and a fingerprint.
-  Each plate is validated with ffprobe: 30/1, exact size, exact frame count, start 0.
+  Check each plate with ffprobe for the project rate (film 6 used 30/1), size, exact count and start 0.
 - **A layer lives for its whole time on set**, not only its hero close-up: fixed screens can be seen through glass
   and in cutaways (film 6 kept plant and booth screens for their full on-set range).
 - **Live textures and plates share source frames.** Decode moving footage to numbered PNGs once and read those in
@@ -64,7 +66,7 @@ the render in `10-code/out/<piece>-vNN/`. Template:
 
 ## Audits that fail the render
 
-Rules that matter are checked by code on every frame, not written in the shot list:
+Check the following on every frame. Include the tested objects, worst values and offending frames.
 
 - **Sightlines.** Film 6: for every one of 5,443 frames, the angle between each screen's normal and the direction
   to the operator's eye; any value over 25 degrees throws ("faces N degrees away at frame F"). The report keeps the
@@ -72,6 +74,9 @@ Rules that matter are checked by code on every frame, not written in the shot li
 - **Collision envelopes.** Furniture and actors get solid envelopes and the render verifies them (film 6, after
   cameras turned out to sit inside a car shell, a head and outside a too-shallow room). Film 5 v8 tested 5,039,445
   pairs of parts across all six sets.
+- **Movement and handoffs.** Track visible poses and prop owners per frame. Flag motionless intervals
+  outside planned holds. Four background figures once stayed frozen, and a musician vanished on a change
+  of instrument. Check contact, occlusion and the transfer itself on both sides of each cut.
 - **Edit boundaries.** The render checks that the shot at every cut is the one the edit data names, and that every
   slot starts and stops on its frames (film 6: "All 71 edit boundaries and 5,443 geometry states passed").
 - **Coverage of the audit itself.** Film 5's v7 audit passed while all three of the director's notes on v7 were in
@@ -80,8 +85,8 @@ Rules that matter are checked by code on every frame, not written in the shot li
 
 ## Code inside a generated film
 
-- **The take plan says which shots are code** (`film-motion`, supplier `code`, with a render line). Their frames
-  (`10-code/out/<piece>-vNN/`) enter the cut as edit sources (`film-conform`) after the determinism gate.
+- **After proof**, frames
+  (`10-code/out/<piece>-vNN/`) enter the cut as edit sources (`film-conform`) under the approved version.
 - **Clocks.** A code piece cut into a film is rendered on the film clock: file frame 0 is the piece's film frame in,
   so the beat grid and lyric cues line up without offsets. Editorial clips rendered to order can carry handles:
   film 6's code clips had a 30-frame head handle and a 30-frame tail handle, the action starting at local frame 30,
@@ -92,14 +97,13 @@ Rules that matter are checked by code on every frame, not written in the shot li
   mirror-written and a hanging tag with reversed letters, both planes seen from behind.
 - **Count shots by what the viewer sees.** Several takes or renders of one gesture are one shot to an audience
   (film 6's note "even if it's different takes, too many times").
-- **Real people.** Research footage of real people placed in a slot follows
-  [real-people.md](real-people.md): nothing goes in the film until its rights are cleared, and film 6 marked every
-  such clip "Research reference only. Publication rights unverified."
+- **Research-only sources.** Film 6 labelled an interview “Research reference only”. Keep such clips
+  outside delivery slots until the director has reviewed the source record (`film-director` section 6).
 
 ## Photoreal sets in Three.js: a short checklist
 
-A coded set that cuts against generated takes has to read as the same world. None of our films has shipped a
-photoreal Three.js set yet (December 2026); these are the checks to run before the first review render. Idea
+A coded set that cuts against generated takes has to read as the same world. Use these checks before the first review render (trial notes, December 2026; none of our films has shipped a
+photoreal Three.js set yet). Idea
 from MengTo/Skills, written in our terms.
 
 1. **One known dimension.** Pick one real size in the set (a door 2.0 m high, a table 0.75 m) and build

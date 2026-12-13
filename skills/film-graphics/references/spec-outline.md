@@ -88,14 +88,9 @@ film always renders end to end.
 
 ## 5. Reading tiers (film 2)
 
-- **Tier A** strings must be read at normal speed: through the track they must project to at least a 16 px cap
-  height at delivery size, and they need a hold long enough to read. Check it by measurement, per frame, and quote
-  the smallest with its frame.
-- **Pause-only** gags are marked as such in the data.
-- A hold that is too short because the music fixes it is recorded as a **reviewed waiver** with its evidence, valid
-  only while the values it names are unchanged.
-- Check every drawn character against the shipped fonts (film 2 found a font with no triangle glyph).
-- Readability at phone size and in a 9:16 crop is a requirement, not an afterthought.
+Use `film-text` §§4-5 and the reading audit in SKILL.md §9. Film 2 required a 16 px projected
+cap height at delivery for normal-speed text. Record the smallest measured frame through each
+track and flag pause-only gags separately. Expire a waiver when its supporting values change.
 
 ## 6. Addenda
 

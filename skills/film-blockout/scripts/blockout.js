@@ -456,7 +456,8 @@ export function buildThree(s, opts = {}) {
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 1.9));
   const key = new THREE.DirectionalLight(0xffffff, 1.1);
   const k = s.light?.key || [0.3, 0.2, 1];
-  const c = s.light?.centre || [(s.rooms[0].x[0] + s.rooms[0].x[1]) / 2, (s.rooms[0].y[0] + s.rooms[0].y[1]) / 2, 0];
+  const r0 = (s.rooms || [])[0];   // an exterior may have no rooms (schema.md)
+  const c = s.light?.centre || (r0 ? [(r0.x[0] + r0.x[1]) / 2, (r0.y[0] + r0.y[1]) / 2, 0] : [0, 0, 0]);
   key.position.set(c[0] + k[0] * 10, c[1] + k[1] * 10, k[2] * 10);
   key.target.position.set(c[0], c[1], 0);
   key.castShadow = true;
@@ -551,7 +552,8 @@ export function layout(s, cam) {
   for (const p of s.people) {
     const h = p.h || 1.7;
     const top = p.pose === 'sit' ? (p.seat ?? 0.46) + h * 0.52 : p.pose === 'crouch' ? h * 0.75 : h;
-    const pts = [[p.feet[0] - 0.25, p.feet[1] - 0.25, 0], [p.feet[0] + 0.25, p.feet[1] + 0.25, top], [p.feet[0] - 0.25, p.feet[1] + 0.25, top], [p.feet[0] + 0.25, p.feet[1] - 0.25, 0]];
+    const z0 = p.z || 0;   // people stand on a raised floor as buildPerson places them
+    const pts = [[p.feet[0] - 0.25, p.feet[1] - 0.25, z0], [p.feet[0] + 0.25, p.feet[1] + 0.25, z0 + top], [p.feet[0] - 0.25, p.feet[1] + 0.25, z0 + top], [p.feet[0] + 0.25, p.feet[1] - 0.25, z0]];
     const bb = projectBox(cam, pts);
     const [fx, fy] = dirOf(p.facing || 0);
     const tx = cp.x - p.feet[0], ty = cp.y - p.feet[1];
@@ -565,8 +567,8 @@ export function layout(s, cam) {
     // which picture side the anatomical right hand is on: project shoulder points
     const rx = fy, ry = -fx; // anatomical right vector
     const sz = (p.pose === 'sit' ? (p.seat ?? 0.46) + h * 0.3 : h * 0.8);
-    const pr = new THREE.Vector3(p.feet[0] + rx * 0.25, p.feet[1] + ry * 0.25, sz).project(cam);
-    const pl = new THREE.Vector3(p.feet[0] - rx * 0.25, p.feet[1] - ry * 0.25, sz).project(cam);
+    const pr = new THREE.Vector3(p.feet[0] + rx * 0.25, p.feet[1] + ry * 0.25, z0 + sz).project(cam);
+    const pl = new THREE.Vector3(p.feet[0] - rx * 0.25, p.feet[1] - ry * 0.25, z0 + sz).project(cam);
     // In profile the hands are one behind the other: the few percent perspective puts between them is not a
     // picture side, so say which is nearer the camera instead.
     const rightSide = Math.abs(dot) <= 0.3 || Math.abs(pr.x - pl.x) < 0.01

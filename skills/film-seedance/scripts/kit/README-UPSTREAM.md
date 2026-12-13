@@ -1,19 +1,10 @@
 # claudia-kit
 
-A small toolkit for making a lip-synced music video of Claudia the way the films on claudia.gallery were made. It covers
-the parts where the method decides the result: scoring the lyric, timing every sung line from the song's own vocal
-stem, making the stills, writing the shot book and its prompts for Seedance 2.5, submitting the takes with a spending
-cap, placing each take on the song word by word, and cutting the film with review sheets for a fresh pair of eyes. It
-also runs a cheaper video model that takes a first frame only, Grok Imagine Video 1.5, with what that costs in lip sync
-([below](#with-a-cheaper-video-model-first-frame-only)).
-
-It is written for a coding agent (or a person) with a Suno song, its stems and a set of first frames. The method it
-runs is [the recipe](https://claudia.gallery/wiki/recipe/) (one page; read it first, it has the checkpoints where a person
-decides). Her reference sheets: [claudia-face-sheet.png](https://claudia.gallery/kit/claudia-face-sheet.png) (her face, for
-every take that shows it) and [claudia-reference-sheet.png](https://claudia.gallery/kit/claudia-reference-sheet.png) (face and
-body, for full-length shots). Every stage is a
-command that reads and writes plain JSON, so you can stop anywhere, look, change a file and go on. The films are
-directed by anabology; the kit is released under the MIT licence.
+Historical examples from the MIT Claudia kit, adapted for this copy. Model names, provider
+behaviour and rates are October and November 2026 observations, unverified today. Consult
+`ADAPTED.md` and `film-seedance/references/kit.md` for the current interface.
+The examples use synthetic inputs. Keep them in external scratch, outside a film project.
+The director supplies all generated images. This copy only inspects old still requests offline.
 
 ## The method, in order
 
@@ -21,32 +12,23 @@ directed by anabology; the kit is released under the MIT licence.
 2. **The lyric, scored.** `lyric score` puts every syllable on a 4/4 grid (spoken, sung or chanted) and reports two
    numbers per section: SCANSION (how well the lines sit on the beat) and ASSONANCE (how the line ends ring together).
    `lyric rewrite-loop` ranks rewrites from any LLM you use, round after round.
-3. **Suno takes, picked by ear.** Make several takes and listen. The director picks the take by ear, before anything
-   is spent on pictures; no measure in this kit replaces listening.
-4. **Stems.** From Suno, export the lead vocal and everything else (they line up with the song's WAV to the sample).
-   Without them, `songmap separate` runs demucs. A group answering the lead lives in the backing: separate its vocals
-   too, and name that file as the group stem.
+3. **Suno takes.** Follow `film-ideation` section 2. Keep the picked master unchanged.
+4. **Stems.** Measure the dry lead against the mix. Separate backing voices if a group answers.
+   If no export exists, `songmap separate` runs demucs.
 5. **The line table.** `songmap all` finds when every lyric line really starts and ends, from the lead stem's level. A
    transcription (faster-whisper or any other) only says which words are where: after a pause it puts the next word
    early, by up to 2 s, and a window cut on that time loses the first word. Read the table, check where lines touch with
    `songmap prof`, fix by hand what needs it.
-6. **References right.** Her face sheet: one large portrait, face-on and neutral, with her head from every side and a
-   row of expressions (upright belongs on the sheet, not in the performance);
-   one first frame per shot of the board, made by an image model from her sheet and her identity text (Midjourney is
-   good for the worlds and plates; in the recent films it did not hold her face); never the same first frame for two takes unless one continues the
-   other; a last frame made as an edit of the first (two frames made separately do not share a camera, and the model
-   joins them with a dissolve). `frames make` makes the stills the book's `stills` block describes with GPT Image 2.6
-   Sunburst on Replicate (about $0.13 a still at high quality), and `frames edit B --from A` makes B as an edit of A.
+6. **References.** Use a matching approved reference and a distinct first frame per shot
+   unless continuing a take. Separate end pictures once produced a dissolve. Have the director
+   edit the first frame for a matching camera.
 7. **The shot book and lint.** Shots name lines, never times, so a new take of the song re-times the whole book.
    `shotbook build` writes each shot's window, its gated vocal and its prompt; `shotbook lint` flags what has cost
    takes before; `shotbook board` puts the first frames, windows and lines on one sheet to look at before paying.
-8. **Takes.** `run --dry-run` first. Then one take per job, with `--max-usd` as the cap. Nothing is ever resubmitted
-   automatically. In the films every take that carried her face sheet ran on Higgsfield's API (`--provider higgsfield`),
-   and the takes with no person in them on Replicate (`--provider replicate`). A first-frame model runs on OpenRouter
-   (`--provider openrouter`) or Replicate (`--model xai/grok-imagine-video-1.5`).
+8. **Takes.** See `film-seedance/references/kit.md` under “run” before any submission.
 9. **Sync.** `sync align` maps song time to clip time for every take, along a path, not by one offset; `sync check`
    says which phrases were re-sung, drifted or paused where the song does not; `sync lips` checks her lips shut on
-   every b, m and p. A take from a model that never heard the song is placed by her lips, and `sync check` says how
+   sampled b, m and p words. A take from a model that never heard the song is placed by her lips, and `sync check` says how
    well they match.
 10. **The cut.** `cut render` lays every take on the song along its map, then lays the song over the picture with one
     plain gain toward -14 LUFS that never takes its peak past -1 dBFS (no compressor, no limiter); `cut audit` lists
@@ -60,8 +42,8 @@ directed by anabology; the kit is released under the MIT licence.
 Python 3.10 or newer, numpy and the ffmpeg command-line tools (ffmpeg and ffprobe on your PATH).
 
 ```sh
-pip install -r requirements.txt                 # numpy
-python3 -m claudia_kit lyric fetch-dict          # CMUdict into ~/.cache/claudia-kit (or pass --dict FILE)
+python3 -m pip install -r requirements.txt                 # numpy
+python3 -m claudia_kit lyric fetch-dict          # CMUdict into the dictionary cache (or pass --dict FILE)
 ```
 
 Optional, each imported only by the step that needs it, with a message if it is missing:
@@ -78,11 +60,8 @@ Optional, each imported only by the step that needs it, with a message if it is 
 MediaPipe needs its face landmarker model: download `face_landmarker.task` from the Face Landmarker page of Google's
 MediaPipe documentation (Google AI Edge) and pass it as `--face-model`.
 
-Keys come from the environment only, and are never printed: `REPLICATE_API_TOKEN` (`frames`, and `run` on Replicate),
-`HIGGSFIELD_API_KEY` as `id:secret`, `OPENROUTER_API_KEY` (`run` on OpenRouter).
-
-Run every stage as `python3 -m claudia_kit <stage> ...` from this folder (or put it on PYTHONPATH; `python` where that is
-your Python 3). Each stage has `--help`.
+Run `python3 -m claudia_kit` from this folder or put the folder on `PYTHONPATH`.
+Use `--help` on each stage. Only the video adapters use external credentials.
 
 ## A 20-minute walkthrough
 
@@ -116,9 +95,9 @@ What to look at:
   table comes from the level alone (`check by ear`). With your own song, run `songmap words` first.
 - **`shotbook build`** prints each window: `A1 sung w0 31.70 5 s show 32.10-35.40 voice 0.70-3.67 s, timeline
   0.70-3.66 s`. The voice must start in silence 0.5 to 1.0 s into the window.
-- **The stills' dry run** leaves `S1` alone (`frames/S1.png exists: left as it is`: the demo's card is there) and shows
-  the request for `Q1-end`, a last frame for Q1 made as an edit of its first: `<upload frames/Q1.png>` goes first, $0.13.
-- **The dry run** prints exactly what would be sent and its list price, and stops at the shot that would pass the cap:
+- **The offline still check** leaves the existing `S1` fixture alone and lists `frames/Q1.png` first for
+  `Q1-end`. The November 2026 calculation rounds to $0.13. No still is submitted.
+- **The video dry run** prints a preview and its historical price, then stops at the first shot over the cap.
   `S2: $6.47 would take the ledger from $6.47 past the cap of $10.00; nothing sent`.
 - **`sync check`** finds what the stand-in takes did: `cost 0.05 rate 1.04 offsets +0.14 +0.22 +0.27`: a clean copy
   (cost under 0.2), sung 4% slow, starting 0.14 s late and drifting later along the line. The cut follows that path.
@@ -126,26 +105,18 @@ What to look at:
 
 ## With your own song
 
-1. Make a folder with `audio/` (song, lead and rest stems, and the group stem if there is one), `lyric.txt` (every
-   line as sung, repeats written out), `frames/`, `refs/sheet.png` and a `book.json` copied from the example.
-2. `songmap words`, then `songmap all`. Read the table. Where two lines touch or a line looks wrong, look at
-   `songmap prof A B` and add `"line_fixes": {"L14": [null, 65.56]}` to the book (null keeps the measured edge).
-3. Write the shots: which lines each sings, what she does in each, the first frame, the camera. One line per take for
-   anything sung fast; two lines in 9-10 s for verses. Write a still for each first frame in `stills` and make them
-   (`frames make --dry-run`, then with a cap; a low-quality draft first if you like). Build, lint and board until lint
-   is clean and the board looks right.
-4. Run a dry run, then the takes with a cap. Sync, check, and look at every flagged phrase.
-5. Cut, audit, sheets, flash. Fix only what the review flagged: a new take (`picks`), a nudge, or hand knots.
+Use the project folder and order of work in `film-seedance/references/kit.md`. Keep one line
+per fast phrase and write out repeats. A missing line shifts every later window.
 
-## With a cheaper video model (first frame only)
+## First-frame video trial
 
-Grok Imagine Video 1.5 costs about a third of Seedance 2.5 on Higgsfield's API at 720p, and its Lite version less again.
+In the November 2026 comparison, Grok Imagine Video 1.5 cost about a third of Seedance 2.5 on Higgsfield's API at 720p, and its Lite version less again.
 It takes a first frame and a prompt, and nothing else: no reference sheet, and no audio, so it cannot hear the song.
 Set the book's `"video_model"` to `"grok-imagine-video-1.5"` (or `"grok-imagine-video-1.5-lite"`; any name without
 "seedance" gets the same form) and the kit changes in four places:
 
 - **Stills do all the identity work.** The take knows her only from its first frame, so make each first frame from her
-  sheet and her identity text (`frames make`), check it against the sheet, and give each take its own.
+  approved sheet and identity text through the director’s Flow cards, check it against the sheet, and give each take its own.
 - **The prompts are short plain prose** (`shotbook build`, `shotbook show`): the goal, one whole-second step a line,
   the words she sings in quotes so her mouth moves to them, a smile in her eyes while she sings, the camera in one
   line, her look as in the first frame, natural anatomy, one of her, no on-screen text. About 80-150 words: these
@@ -180,12 +151,11 @@ audit` says so; a `crop` in the book decides instead).
 | Grok Imagine Video 1.5 | Replicate | assumed as OpenRouter's | as OpenRouter's | none |
 | Seedance 2.5, for comparison | Higgsfield's API / Replicate | $0.21 / $0.10 | $0.46 / $0.23 | $1.14 / none |
 
-OpenRouter adds $0.01 for each input image. A still from GPT Image 2.6 Sunburst on Replicate costs $0.05 at low quality,
+The November 2026 list added $0.01 for each OpenRouter input image. The old Replicate still price for GPT Image 2.6 Sunburst was $0.05 at low quality,
 $0.09 medium, $0.128 high, $0.25 xhigh and $0.50 max. List prices from November 2026 (Seedance's from October);
 providers change them.
 
-The demo runs the same way, free (nothing is sent anywhere but a request for OpenRouter's public price list, and
-without a connection the kit uses its own). Its stand-in takes carry a sound of their own and a stand-in mouth measure,
+This variant reads OpenRouter’s model list online, falling back to the dated local prices if unavailable. Its stand-in takes carry a sound of their own and a stand-in mouth measure,
 since a colour card has no face to measure:
 
 ```sh
@@ -211,7 +181,7 @@ One answer in the call and answer: she answers the radio. Her manner is warm and
 4-5s: her lips closed; she sits back with a closed-lip smile.
 While she sings there is a smile in her eyes, never a grin.
 Camera: Locked close shot as in the first frame; no cuts.
-Claudia looks as in the first frame, wearing a heavy navy wool coat over a cream fisherman's jumper, dark trousers and black boots; natural anatomy, five fingers on each hand. Only one Claudia appears. No on-screen text.
+Mara looks as in the first frame, wearing a heavy navy wool coat over a cream fisherman's jumper, dark trousers and black boots; natural anatomy, five fingers on each hand. Only one Mara appears. No on-screen text.
 ```
 
 Lint warns about A2's crane up and back; the dry run sends each first frame as `<JPEG data URL of frames/S1.png at
@@ -223,7 +193,7 @@ real take reads lower, and the b, m and p need word times from `songmap words`).
 
 The prompts follow the structure the films used for Seedance 2.5 (Audio Policy, Generation Goal, Reference Asset
 Roles, Subject, World, Performance Timeline in whole seconds, Camera, Core Requirements), with what was learned since
-(the first-frame form [above](#with-a-cheaper-video-model-first-frame-only) keeps the same lessons in fewer words):
+(the first-frame form [above](#first-frame-video-trial) keeps the same lessons in fewer words):
 
 - **The model takes every word literally.** Define precisely only what matters: the words she sings, their seconds,
   the key action. Leave the rest to the reference images, which carry her identity.
@@ -252,11 +222,12 @@ comments. A `pron.json` beside it adds pronunciations: `{"claudia": "K L AO1 D I
 | Key | What |
 |---|---|
 | `lyric`, `build`, `audio` | the lyric file, the output folder, and `song`, `lead`, `rest`, `group`, `words` |
-| `character`, `subject`, `sheet` | her name in the prompts, her identity text from the canon, word for word (drop the headset clause when the look has none), her face-on sheet |
+| `takes`, `ledger` | the takes folder and the spend ledger; the paths below are the defaults without them, and a film sets both (`references/kit.md`, “The project folder”) |
+| `character`, `subject`, `sheet` | a descriptive role in prompts, her identity text from the canon, word for word (drop the headset clause when the look has none), her face-on sheet |
 | `looks`, `world`, `manner` | named outfits (every garment that can show), the world in one paragraph, her default register |
 | `video_model` | `seedance-2.5` (the default: her sheet and the vocal go with each take) or a first-frame model such as `grok-imagine-video-1.5` (a short plain prompt, the first frame alone) |
 | `defaults` | `lead_in` (0.7 s), `resolution`, `aspect_ratio`, `sound` |
-| `stills` | `{"S1": {"prompt", "images", "aspect", "quality", "from"}}`: what `frames` makes, into `frames/<id>.png` |
+| `stills` | `{"S1": {"prompt", "images", "aspect", "quality", "from"}}`: legacy inspection data |
 | `lint` | `names`: real names and brands to flag; `allow`: names that are fine |
 | `line_fixes` | `{"L14": [t0, t1]}` by hand; null keeps the measured edge |
 | `picks`, `nudge`, `knots`, `crop`, `sections` | the edit: the take per shot, seconds added to its clip time, a hand map, a crop in take pixels, render sections |
@@ -295,9 +266,9 @@ a take without its soundtrack or from a model that never heard the song), `w0` (
 time - w0 before any map), `show`, `lines`, `segments` (the whole-second timeline) and `phrases` (her sung phrases in
 window time). `build/windows/<id>.wav` is the gated vocal, exactly `duration` seconds.
 
-**`frames/<id>.png`** and **`frames/<id>.json`**: a still and what was sent for it (prompt, images, aspect, quality,
-`from`), the prediction's id, status and numbers, and its list price. A still made again with `--again` keeps the old
-one as `frames/<id>.<n>.png`.
+**`frames/<id>.png`** holds the director's downloaded still. Older `frames/<id>.json` records
+may list the prompt, inputs, prediction id, quality and cost. Preserve those records and version
+the downloads. The local `frames` command only prepares and checks requests.
 
 **`takes/<id>/`**: `take-N.mp4` (N never reused), `requests.json` (each submit: provider, model, id, status, file, and
 `usd` where the provider reports what it cost), `take-N.sync.json` (`method`: sound, lips or none; `phrases` with `cost`
@@ -318,12 +289,12 @@ when the connection failed mid-submit. `run --ledger` adds it up.
 - A take whose map bends hard under a camera move can surge; `blend` hides the judder of repeated frames, not the
   surge. Keep bends small, or re-take.
 - Prices are list prices recorded in October (Seedance) and November 2026 (stills, Grok Imagine); providers change
-  them (`--rate` overrides a video price; OpenRouter's are read at run time). Replicate publishes no price for Grok
+  them (`--rate` overrides a video price; OpenRouter's are read at run time). The November notes had no Replicate price for Grok
   Imagine: the kit assumes OpenRouter's.
 - A take from a model that never heard the song is placed by her lips alone: approximate, best hidden by framing (see
-  [above](#with-a-cheaper-video-model-first-frame-only)).
-- Seedance 2.5 on Replicate or Higgsfield, first-frame models on OpenRouter or Replicate, stills on Replicate: only
-  through their HTTP APIs.
+  [above](#first-frame-video-trial)).
+- Seedance 2.5 on Replicate or Higgsfield, first-frame models on OpenRouter or Replicate, legacy stills on Replicate were accessed
+  through HTTP APIs. Live image requests are disabled here.
 - The cut renders frame by frame through Pillow: render a long film in `sections` and `join` them.
 
 ## Licence and thanks

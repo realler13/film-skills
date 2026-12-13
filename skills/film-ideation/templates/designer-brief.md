@@ -2,11 +2,11 @@
 
 <!-- Fill the <...> fields. Send the same CONTEXT block to every designer and to the judge, then one ANGLE each.
      Designers work independently and never see each other's work. Each writes one file in its own folder.
-     Agent plumbing (parallel calls, result shapes, resume): see the film-workflows skill. -->
+     For assignments and handoff use film-workflows/references/patterns.md, pattern B. -->
 
 ## CONTEXT (shared, word for word)
 
-Project: "<TITLE>", a <music video | documentary | short> at <project>/. Read <project>/CLAUDE.md first.
+Project: "<TITLE>", a <music video | documentary | short> at <project>/. Read <project>/AGENTS.md and the stage instructions first.
 The story, its jokes and its taboos are in <brief file>, <character rules file>. The words with their times are
 <line table>; the sections and bars are <beat map>.
 
@@ -16,7 +16,7 @@ The picture: <N> shots, <fps> fps, <F> frames (<S> s), <plate size> plates, deli
 surface the design must sit on; say which shots a beat depends on.
 
 How it will be built: <for graphics: drawn in code over the finished picture, deterministic, fonts shipped as
-files, no generated text inside the footage | for a board: stills from an image model, takes from a video model,
+files, no generated text inside the footage | for a board: director's Flow stills, planned takes,
 code moves on real photographs>. The level of precision expected is <a reference spec to read, if there is one>.
 Do not copy that reference's look.
 
@@ -27,16 +27,16 @@ The inventory every designer works from: <inventory file> (each beat: frames [in
 instrumental moment, the shots on screen, what the viewer must understand, every joke or fact that belongs
 there, whether it must sit on a surface in the picture or can be an overlay, the hits to land on).
 
-Rules: <no real brand, channel name, logo or person unless the director cleared it; every real-world statement
-needs a primary source or carries no figure; real people only with consent; what must never be covered (faces,
-the sung line)>.
+Apply `film-ideation/references/real-people.md`, “The four rules”, and `film-ideation/references/screen-copy.md` section 3.
+Keep <faces, the sung line> visible.
 
-Write nothing in the project. Your working folder is <scratch>/design/<angle>/.
+Write text in <scratch>/<angle>/ and media in <scratch>/<angle>/out/ (the lead files what is kept).
 
 ## YOUR ANGLE
 
 You are one of <three> designers working independently. Your angle: **<NAME>.** <Two to four sentences that
-commit to one way of carrying the film, with its consequence for every beat.>
+commit to one way of carrying the film, with its consequence for every beat.> Push this angle all the way: a
+hedged design gives the judge nothing to graft.
 
 <!-- Angles must differ in kind. Worked example (film 2's graphics):
      INTERFACE AS THE WORLD: the recurring object escalates from a small prompt to a planetary console.
@@ -58,7 +58,7 @@ A complete treatment at build precision, from your angle:
 8. The escalation across the film, and the ending.
 
 Every item of the inventory is placed, or dropped with a reason. It must read at phone size and in a 9:16
-crop. Look at the frames with your image-reading tool before you place anything on them; where you can, draw
-your design onto <the base frames> at <key frames> and save the mock-ups in your folder.
+crop. Inspect available frames before placing overlays. Where possible, draw the design in code
+over <the base frames> at <key frames> and save the mock-ups. Use timed rows for a board without pictures.
 
-Write `<scratch>/design/<angle>/treatment.md` and return the whole file as your final text.
+Write `<scratch>/<angle>/treatment.md` and return its path and a one-line recommendation.

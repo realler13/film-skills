@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # photo_move.sh: a code-made camera move on a still (push, pull or pan), as a clip of exact length.
-# Every output pixel comes from the input picture; nothing is invented. ffmpeg only.
+# Every output pixel comes from the input picture; nothing is invented. ffmpeg and ffprobe only.
 set -euo pipefail
 
 usage() {
 cat <<'USAGE'
-photo_move.sh: a code-made camera move on a still image, as a silent clip of exact length.
+photo_move.sh: a code-made camera move on a still image, as a silent clip of exact length. Needs ffmpeg and ffprobe.
 
   photo_move.sh IMAGE OUT.mp4 --move MOVE --frames N [options]
 
@@ -119,7 +119,7 @@ case "$MOVE" in
 esac
 case "$MOVE" in pan-*) awk -v z="$ZOOM" 'BEGIN{exit !(z>1)}' || die "--zoom must be greater than 1 for a pan (there is nothing to travel over at 1)";; esac
 
-DIR=$(dirname -- "$OUT"); BASE=$(basename -- "$OUT")
+DIR=$(dirname -- "$OUT"); BASE=$(basename -- "$OUT"); mkdir -p -- "$DIR"
 PART="$DIR/.${BASE%.*}.part.${BASE##*.}"
 trap 'rm -f -- "$PART"' EXIT
 ffmpeg -nostdin -v error -y -loop 1 -i "$IMG" \

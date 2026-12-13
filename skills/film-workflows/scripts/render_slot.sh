@@ -8,10 +8,11 @@
 # out of memory or take three times as long. Every heavy render (a Remotion render, a whole-film encode, an
 # upscale check) takes a slot; whoever comes second waits.
 #
-#   --slot N      which slot (default 1). Use slot 2 only when memory allows (about 6 GB or more free after slot 1).
+#   --slot N      which slot (default 1). Reserve slot 1 for browser jobs. Slot 2 is for non-browser work
+#                 with at least about 6 GB free after slot 1.
 #   --mem SIZE    memory cap for the command (default 8G), with no swap. Where systemd-run is missing the command
 #                 runs uncapped and this script says so.
-#   --lock-dir    where the lock files live (default ~/.cache/film-render-slots). All projects on the machine must
+#   --lock-dir    where the lock files live (default $FILM_RENDER_LOCK_DIR, else film-render-slots in the user cache). All projects on the machine must
 #                 use the same folder, or the lock protects nothing.
 #   --no-wait     exit 75 at once if the slot is taken, instead of waiting.
 #   --status      say which slots are held, and exit.
@@ -24,7 +25,7 @@
 # The command runs niced (nice 10). Exit status is the command's own. Needs bash and flock (util-linux).
 set -euo pipefail
 
-SLOT=1; MEM=8G; DIR="${FILM_RENDER_LOCK_DIR:-$HOME/.cache/film-render-slots}"; WAIT=1; STATUS=0
+SLOT=1; MEM=8G; DIR="${FILM_RENDER_LOCK_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/film-render-slots}"; WAIT=1; STATUS=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --slot) SLOT="$2"; shift ;;
@@ -32,7 +33,7 @@ while [ $# -gt 0 ]; do
     --lock-dir) DIR="$2"; shift ;;
     --no-wait) WAIT=0 ;;
     --status) STATUS=1 ;;
-    -h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     --) shift; break ;;
     *) echo "render_slot.sh: unknown option $1 (see --help)" >&2; exit 2 ;;
   esac

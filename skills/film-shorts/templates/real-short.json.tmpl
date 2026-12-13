@@ -1,5 +1,5 @@
 {
-  "note": "One real-footage Short (Branch C): the edit as data. Hand-kept by Claude from the director's picks. Times are seconds of the recording, frame 0 = sample 0; scripts/punch_in.py rounds them to frames. ranges are in play order; in and out come from scripts/cut_on_silence.py (waveform pauses plus padding), never from transcript times alone. A key holds from 'at' (seconds into its range) to the next key. zoom 1.0 is the widest crop of the output's shape; nothing may exceed punchInMax. This file is also the 'source time ranges' record: kept as 14-shorts/<id>.edit.json while the export goes to 14-shorts/out/. Paths are relative to the repository root (run punch_in.py's commands from there); the recordings sit in 14-shorts/media/ and are never changed.",
+  "note": "One real-footage Short (Branch C): the edit as data. Hand-kept from the director's picks. Times are seconds of the recording, frame 0 = sample 0; scripts/punch_in.py rounds them to frames. ranges are in play order; in and out come from scripts/cut_on_silence.py (waveform pauses plus padding), never from transcript times alone. A key holds from 'at' (seconds into its range) to the next key. zoom 1.0 is the widest crop of the output's shape; nothing may exceed punchInMax. This file is also the 'source time ranges' record: kept as 14-shorts/<id>.edit.json while the export goes to 14-shorts/out/. Paths are relative to the repository root (run punch_in.py's commands from there); the recordings sit in 14-shorts/media/ and are never changed.",
   "id": "rf-01-slug",
   "source": "real",
   "format": "talking-head-punch-in",
@@ -41,6 +41,13 @@
       "keys": [
         { "at": 0.0, "zoom": 1.05, "cx": 0.5, "cy": 0.42 }
       ]
+    },
+    {
+      "rec": "cam",
+      "in": 102.5,
+      "out": 111.0,
+      "why": "the close",
+      "keys": [{"at": 0.0, "zoom": 1.0, "cx": 0.5, "cy": 0.45}]
     }
   ],
   "captions": "none | speech-timed, off faces (a choice per format, recorded in FORMATS.md)",
