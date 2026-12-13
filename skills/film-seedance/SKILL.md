@@ -10,11 +10,14 @@ description: "Plan and check Seedance video takes that follow a sung or spoken l
 Use `film-motion` sections 1 and 2 to choose the shot and record the take plan. Two existing
 takes already landed within four frames of the song. Recheck usable material before a new job.
 
-- For a visible mouth that must match the recording, use Seedance reference mode with the real
+- Routing (director, 13 Dec 2026: "only lipsync on LTX for close ups"): silent picture is Flow Omni; a
+  lip-sync close-up is LTX-2.5 on RunPod (locked camera and an end frame, background motion in the prompt, a
+  hard stop on the pod; `film-motion/references/suppliers.md`); Seedance only when the credits allow.
+- When Seedance is approved for a visible mouth, use reference mode with the real
   vocal window. Earlier generated hooks ran too slowly twice. A film may instead keep every
   mouth closed, or use cutaways and timed graphics. Ask the director before changing the design.
 - For other generated video use `film-flow` section 1. Flow uses Omni (Flash 1.2 or the picker).
-  LTX 2.5 lip sync on RunPod is an open test. These studio routes were checked 12 Dec 2026.
+  Omni beat LTX-2.5 and Wan 2.2 on all four silent shots of a bake-off (13 Dec 2026).
 - A difficult face may benefit from a matching sheet. A full-length face with a 38 px eye span
   drifted at 720p. Mid-thigh framing gave about 75 px and held. See `film-characters` section 9.
 - For real material use `film-director` section 6. Generating motion can invent evidence.

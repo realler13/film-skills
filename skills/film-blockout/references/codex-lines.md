@@ -25,7 +25,8 @@ regenerate the guide and its words. Hand edits can put the old camera back in th
    toward (`wallViews` in the catalog, as in film-project, can override the path; the older `wallSheets` is still read), or the set sheet for a straight-down view.
    For the normal guide order put the clean `<ID>-guide.png` second and
    use the exact `GUIDE_SENTENCE` from `scripts/blockout_data.py`. A labelled card can
-   put labels in the picture. For review-only guides omit the file and its ordinal sentence.
+   put labels in the picture. The guide is required on every still card of a shot in a built set
+   (director, 13 Dec 2026); only the director waives it (`"guideWaived"` on the row).
 3. Check visible cast, separate looks and props against `film-project/scripts/attachments.py`.
    The block lists candidates. Resolve missing, forbidden, replaced or duplicate sheets
    in the catalog before publishing. Exclude measuring sheets and faulty earlier attempts.
@@ -45,8 +46,9 @@ A `right` mark on the old view does not transfer.
 
 ## 3. Video ingredients
 
-For `take.approach: "elements"` with no start, keep the blockout for comparison.
-Specify framing, movement and left and right in the card text. Omit the guide and its
-sentence from the video inputs. Compare each return with the plan and record any drift.
+For `take.approach: "elements"` with no start, attach the guide render last in `take.inputs`, named in
+words with the composition-only sentence of `film-flow/references/card-guide.md` section 2 (director,
+13 Dec 2026: the first Omni takes made without it lost perspective and scale). Still specify framing,
+movement and left and right in the card text. Compare each return with the plan and record any drift.
 See `film-motion/references/suppliers.md`, “Flow video”, and `film-takes` section 1.
 For an edit to a still use `film-stills/references/edits.md` section 1.

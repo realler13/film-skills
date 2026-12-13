@@ -22,6 +22,9 @@
 # (bursts of GPU renders ended a whole desktop session; see references/operations.md, "GPU safety").
 #
 # Light ffmpeg-only jobs (a mux, a concat, a stream copy) do not need a slot: run them with capped.sh instead.
+# Nesting: a command already inside a slot (its script calls render_slot.sh again, as an npm render script that
+# takes slot 1 itself) runs at once in the slot it is in, under the outer cap, instead of waiting for a lock its own
+# parent holds (a 9.5 h deadlock, 13 Dec 2026). Never wrap such a script; this only stops the hang.
 # The command runs niced (nice 10). Exit status is the command's own. Needs bash and flock (util-linux).
 set -euo pipefail
 
@@ -33,7 +36,7 @@ while [ $# -gt 0 ]; do
     --lock-dir) DIR="$2"; shift ;;
     --no-wait) WAIT=0 ;;
     --status) STATUS=1 ;;
-    -h|--help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     --) shift; break ;;
     *) echo "render_slot.sh: unknown option $1 (see --help)" >&2; exit 2 ;;
   esac
@@ -54,6 +57,12 @@ fi
 case "$SLOT" in ''|*[!0-9]*) echo "render_slot.sh: --slot takes a number" >&2; exit 2 ;; esac
 LOCK="$DIR/slot-$SLOT.lock"
 
+# Already inside a slot of this lock folder: run here, without a second lock or scope (see Nesting above).
+if [ -n "${FILM_RENDER_SLOT_HELD:-}" ] && [ "${FILM_RENDER_SLOT_HELD%/slot-*}" = "$DIR" ]; then
+  echo "render_slot.sh: already inside $(basename "$FILM_RENDER_SLOT_HELD" .lock); running in it, not waiting for slot $SLOT" >&2
+  exec nice -n 10 "$@"
+fi
+
 if command -v systemd-run >/dev/null && systemd-run --user --scope -q true 2>/dev/null; then
   RUN=(systemd-run --user --scope -q -p "MemoryMax=$MEM" -p MemorySwapMax=0 nice -n 10 "$@")
 else
@@ -69,7 +78,7 @@ else
 fi
 printf '%s pid %s: %s\n' "$(date +%H:%M:%S)" "$$" "$(basename "$1")" > "$LOCK.who"
 set +e
-"${RUN[@]}" 9>&-
+FILM_RENDER_SLOT_HELD="$LOCK" "${RUN[@]}" 9>&-
 rc=$?
 set -e
 rm -f "$LOCK.who"

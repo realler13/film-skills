@@ -554,7 +554,7 @@ class Page:
             ub.append("<div class='ucard wide'>" + kit.choice(
                 "premiere", "Schedule the film as a YouTube Premiere?", ["Premiere", "Plain scheduled upload"],
                 "Premiere" if U.get("premiere", True) else "Plain scheduled upload",
-                context="Your default for every long film (12 Dec 2026). Shorts are never Premieres.") + "</div>")
+                context="Your default for every long film (12 Dec 2026), set up a week before release (13 Dec 2026). Shorts are never Premieres.") + "</div>")
             pc = self.path(U.get("pinnedComment") or "youtube/PINNED-COMMENT.txt")
             if pc.is_file():
                 ub.append("<div class='ucard wide'><h3>Pinned comment</h3><p class=mut>Post it on the watch page once the "

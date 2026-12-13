@@ -23,6 +23,10 @@ its model, length and cost. One approval covers one job, including on cashback. 
 individual submissions. For Seedance plan 720p by default, 1080p only on cashback. Check both balances
 before and after, and stop if paid credits move unexpectedly. A plan perk may be unavailable on another route.
 
+**RunPod (LTX-2.5 lip-sync close-ups, 13 Dec 2026)** bills by the GPU hour while a pod runs, idle or not. The yes
+names the GPU, its hourly price read that day, the shots and a hard stop (`pod.hardStopMinutes`). Stop the pod when
+the batch ends and check the balance after. Seedance runs only when the credits allow.
+
 ## Quote before the run
 
 1. Ask for a target and cap per supplier and how it treats uploads, including training. Resolve unknown

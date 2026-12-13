@@ -31,6 +31,9 @@ with `$SKILLS` set to the directory containing the skill folders.
   batches and C6. Keep stage logs and picks according to “Register the files” there.
 - Use `references/task-file.md` to turn the frozen round plan into runnable cards. Each card needs
   its order, original attachments in order, a copyable prompt and a unique save-as name.
+- A first frame of a shot in a built set attaches its blockout guide render (`film-blockout`: the measured set and
+  the approved camera), second after the place sheet (director, 13 Dec 2026: "check the perspective and scales").
+  `check_gates.py . --before-frames <IDs>` fails a card that does not name it; only the director waives it.
 - For a new composition use `references/prompt-shape.md`. For a last frame, an edit of a wide,
   a one-change repair or an exact continuation use `references/edits.md`.
 

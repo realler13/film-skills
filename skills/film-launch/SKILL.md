@@ -23,7 +23,9 @@ X encodes and carousel files in `13-final/launch/out/`. Always edit source copy 
 
 Use [the YouTube pack](references/youtube-pack.md) and `templates/TITLE.txt`, `templates/DESCRIPTION.txt`,
 `templates/TAGS.txt`, `templates/UPLOAD.txt` and `templates/PINNED-COMMENT.txt`: every long film is a Premiere with a
-pinned comment, Shorts neither ([Premiere and the pinned comment](references/youtube-pack.md#premiere-and-the-pinned-comment-director-12-dec-2026)). Take captions from `film-text`, section 7. The description
+pinned comment, set up a week before release, Shorts neither ([Premiere and the pinned comment](references/youtube-pack.md#premiere-and-the-pinned-comment-director-12-dec-2026)).
+Titles name the character series or the film alone, never the channel; a teaser only for a film the director
+approved one for ([Titles](references/youtube-pack.md#titles), [Teasers](references/youtube-pack.md#teasers-per-film-only-with-approval)). Take captions from `film-text`, section 7. The description
 records the film. Put the maker's personal voice in the posts. Check identities and tool credits against the
 final record in every file, including Shorts and upload notes. A copied credit can misidentify the maker.
 

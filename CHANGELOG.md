@@ -1,5 +1,34 @@
 # Changelog
 
+## 2026-12-13: READMEs for every agent; film-festivals keeps building past an unconfirmed entry
+
+- `README.md` rewritten: twenty-two Agent Skills for Claude Code, Codex and Gemini CLI or Antigravity, the method as
+  it stands, one install section for every agent, the film links checked. The film-festivals README gains what the
+  skill did for film 7 and how to run it.
+- `film-festivals`: one entry recorded as submitted without a confirmation no longer stops the whole build; it
+  warns once and `check_entry.py` fails that entry (found by a dry run on film 7's data).
+
+## 2026-12-13: silent picture on Omni, lip-sync close-ups on LTX-2.5
+
+- `film-motion`: the routing rule, a new `ltx-runpod` / `ltx-lipsync` route (start and end frame from a locked
+  camera, the vocal window, background motion in the prompt, `pod.hardStopMinutes`) checked by
+  `check_take_plan.py`; Seedance rows warn that they run only when the credits allow. `film-seedance` and the
+  spending reference follow.
+
+## 2026-12-13: the blockout guide on every card in a built set; nested render slots
+
+- `film-blockout`: `check_cameras.py --cards` checks that each card of a shot in a built set attaches its guide
+  render; every such shot, Omni ingredients included, needs an approved camera and a fresh guide; `guideWaived`
+  on the row is the director's waiver. `film-flow` (`make_flow_cards.py`, the card guide), `film-stills` and
+  `film-project` (G7 and `--before-frames`) use it.
+- `film-workflows`: `render_slot.sh` run inside a slot no longer waits for the lock its own parent holds.
+
+## 2026-12-13: titles name the characters, Premieres a week ahead, teasers per film
+
+- `film-launch`: titles start with the character series or are the film's name alone, never the channel name
+  (the pack check fails one); the Premiere is set up a week before release; a teaser only for a film the director
+  approved one for (also in `film-shorts`).
+
 ## 2026-12-13: all 22 skills made leaner and brought up to date
 
 - Every skill rewritten shorter (SKILL.md and references about 38% fewer lines), facts checked to 12 Dec 2026, and

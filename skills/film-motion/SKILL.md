@@ -34,7 +34,9 @@ Match the method to the visible action. A singing close-up needs a timing test e
 
 ### 2a. Supplier and approach
 
-Choose the [approach and inputs](references/suppliers.md) before commissioning any frames.
+Choose the [approach and inputs](references/suppliers.md) before commissioning any frames. The routing rule
+(director, 13 Dec 2026): silent picture is Flow Omni, a lip-sync close-up is LTX-2.5 on RunPod, Seedance only when
+the credits allow.
 
 ### 2b. The take plan
 

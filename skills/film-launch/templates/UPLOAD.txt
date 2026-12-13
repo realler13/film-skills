@@ -9,12 +9,14 @@ ALTERED OR SYNTHETIC CONTENT   <Yes | No> (<what is AI-made; what is real footag
 AUDIENCE    <Confirm audience with the director>
 LANGUAGE    <English>
 NOTIFY      <Notify subscribers: yes | no>
-SCHEDULE    Premiere (the default for every long film), public at the release slot from the posts calendar: <Day DD Mon HH:MM, time zone> (film-publish reads it)
+SCHEDULE    Premiere (the default for every long film), set up by <release minus 7 days>, public at the release slot from the posts calendar: <Day DD Mon HH:MM, time zone> (film-publish reads it)
 PINNED      PINNED-COMMENT.txt: post it as the first comment on the watch page once the Premiere is live, then pin it
 ROUTE       <director uploads in Studio by default | Buffer draft (regularVideo) only if requested>
 END SCREEN  <the last N s are a dark end card with the credits rolling in the middle third: put the end-screen elements at the left and right; add them once processing is done>
 
 CHECK BEFORE POSTING
+- [ ] The Premiere is set up a week before release (<date>): file, title, thumbnail and description final.
+- [ ] No title starts with "Slop Tape |": the character series or the film's name alone.
 - [ ] check_upload.py passed on the file named above (size, frame rate, frame count, BT.709, SHA-256).
 - [ ] <A credit that is true only of one file (for example the upscale): delete it if another file is uploaded.>
 - [ ] Rights: <the director's stated basis, in his words; never "cleared">. Every real clip is linked in the description.

@@ -32,14 +32,20 @@ Adding a picture mid-conversation can change the scene. Record the files actuall
 3. Use one kind of prop per picture. For a hero insert put the prop first. A mixed sheet made
    a cloth band into a watch. Specify its width, weave and overlap and exclude the misleading features.
    If a sheet shows two views, say it shows one object twice. Add “Every object keeps its own shape from start to end.”
-4. Attach the window's view last. Ask where it leads if unclear. Fill the glass edge to edge with
+4. Attach the window's view after the props. Ask where it leads if unclear. Fill the glass edge to edge with
    people in front of it. Blank windows keyed in post made the sky swim. **Screens** stay blank for
    tracked inserts (`film-graphics` section 5). A flashing display invented digits.
 
 Use the fewest references that establish the shot. Above five explain the need on the card.
 More pictures produced tiny faces and ignored props. See [observations](flow-facts.md#unverified-observations).
-Keep layout mocks and blockouts for inspection. If a picture contradicts the words, replace or drop it.
-The picture usually wins.
+5. **The blockout guide render goes last** for every shot in a built set (director, 13 Dec 2026):
+   `06-production/blockouts/out/<L##>/<ID>-guide.png` from `film-blockout`, made from the current scene with the
+   camera the director approved. Name it in words, not with an `@` tag, in one sentence: "The last image is the camera and layout guide, for composition only: take from it the framing, the camera height and where each person and object stands, nothing else. Never copy its grey shapes, its colours or its drawing, and draw no object from it." Check the return
+   against it: framing, camera height, the scale of people to furniture, perspective lines. Without it the first Omni
+   takes of one film came back with wrong perspective and scale. A row without a built set says nothing; only the
+   director waives a guide (`"guideWaived"` on the row, his words and the date). Worked example: the film whose Omni cards first carried them (12 Dec 2026) kept one grey guide per card in `06-production/blockouts/out/<batch>/<ID>-guide-rNN.png`, attached last, with one sentence and one check each, and listed in its `DECISIONS.md`.
+
+If a picture contradicts the words, replace or drop it. The picture usually wins.
 
 ## 3. Write the action
 
@@ -73,6 +79,9 @@ available for post and the generated soundtrack out of the performance.
 
 - [ ] The settings, price, run count, intended names and fallback agree with the plan.
 - [ ] Each full-size picture is current, has one job and appears in order. The board stays separate.
+- [ ] A shot in a built set has its guide render last, fresh and from the approved camera, with the
+      composition-only sentence. `make_flow_cards.py` runs `film-blockout/scripts/check_cameras.py --cards` and
+      fails the card otherwise.
 - [ ] Count, identity, sides, camera, hands, contact, end state, screens and view match the shot.
 - [ ] Only attached or in-place props are named; screens and papers blank; the window's view attached, never white.
 - [ ] “Young” and “teeth” fail the lint check (they drift a face younger and draw teeth). Review the words

@@ -63,13 +63,16 @@ python3 "$SKILLS/film-project/scripts/check_gates.py" . --require G5
 python3 "$SKILLS/film-project/scripts/check_gates.py" . --before-frames S070 S080
 ```
 
-Use the actual IDs before **every** first-frame batch, including repairs. Record the result in the task.
+Use the actual IDs before **every** first-frame batch, including repairs, after the cards are written. Record the
+result in the task. Every first-frame card of a shot in a built set attaches its blockout guide render
+(`film-blockout/references/codex-lines.md` section 2); the gate fails a card that does not name it, unless the
+director waived it (director, 13 Dec 2026).
 A camera failure holds that shot. Check the remaining batch again. No partial batch bypasses G5.
 
 - Read the shot plan. Where `stillPlanned` is false, do not invent a first frame. For an ingredients-only
   sequence, make only the references, empty rooms and clean plates the shots actually need. Prioritise the
-  plates used by the most cards. Keep camera and left/right directions in words. A video ingredient list
-  is a separate decision from a still's layout guide (`film-flow` section 1).
+  plates used by the most cards. Keep camera and left/right directions in words. The video card of an
+  ingredients-only shot in a built set attaches the guide render last (`film-flow` section 1).
 - Group planned starts in batches of about 12 (`b01`, `b02`). Follow the approved “Make after” order.
   Review each start before making an end. After a replacement start, make its end again. Two bad starts
   once gave the same fault to both ends.

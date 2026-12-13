@@ -86,14 +86,17 @@ python3 "$SKILLS/film-project/scripts/check_gates.py" . --before-frames H010 H02
 
 It exits 1 unless G0 to G5 pass and film-blockout's `check_cameras.py --ids <those shots>` passes: every shot whose
 set has a blockout has a camera with verdict `right` whose `cameraApproved` equals the camera in the file, its
-question answered, a guide render made from the current scene, no `sameCameraAs` that differs. G6 runs the same
-check over every shot. `check_gates.py` finds the script in `project.json` `blockout.scripts`, then
+question answered, a guide render made from the current scene, no `sameCameraAs` that differs, and (`--cards`) a
+still card that names the guide render. G6 runs the camera check over every shot. G7 runs it with `--cards` over
+every shot before any video take: an Omni ingredients card lists the guide last in `take.inputs` (director, 13 Dec
+2026: "check the perspective and scales, seems that those lack the mockups"). Only the director waives a guide, with
+`"guideWaived": "<his words, date>"` on the row. `check_gates.py` finds the script in `project.json` `blockout.scripts`, then
 `src/blockouts/`, then the film-blockout skill installed beside film-project; a film with blockouts and no script
 fails the gate. Record the pass in the batch task.
 
 Review `06-production/reviews/BOOK-REVIEW.md` for contradictions and omissions before sheets.
 If the director chooses ingredients only, set `stillPlanned: false` for those shots. At G6
-document the approved exception in a frame review and retain camera checks. Do not invent
+document the approved exception in a frame review and retain camera checks; the guide then goes on the video card. Do not invent
 a first frame to satisfy a file check. Inspect wall views, all dimensions and picks manually.
 
 ## Spending at the gates

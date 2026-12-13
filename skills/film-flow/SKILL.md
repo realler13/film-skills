@@ -21,8 +21,13 @@ Record the exact model and quote using [Flow facts](references/flow-facts.md).
 Use 720p from the start. Lower resolution hid face and prop errors.
 
 - Default to Ingredients with no first frame (`elements`). Set `stillPlanned: false` on the shot.
-  Three tests kept the intended references. A blockout attached as a guide risked copying its dummy
-  shapes into the take. Keep it beside the board for comparison only.
+  Three tests kept the intended references.
+- **A shot in a built set attaches its blockout guide render** (`film-blockout`: the measured set and the shot's
+  approved camera), in every mode (director, 13 Dec 2026: "check the perspective and scales, seems that those lack
+  the mockups we used with great success"). Ingredients: the guide is the last picture, with the composition-only
+  sentence of [the card guide](references/card-guide.md) section 2, so its grey shapes are not copied. Frames: the
+  first frame was made with it (`film-stills`). `make_flow_cards.py` fails a card without it; only the director
+  waives it (`"guideWaived": "<his words, date>"` on the row).
 - For precise geometry, count or expression use Frames to Video. Choose `start-frame`, `start-end`
   or `continue` in [Modes](references/omni-modes.md). For a generated still or repair follow
   `film-stills`, “Run the stills stages”.

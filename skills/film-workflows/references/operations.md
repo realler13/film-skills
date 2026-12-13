@@ -31,7 +31,7 @@ in memory plus a job holding 25 GB of frames took down the session.
 
 ```bash
 bash "$WF/scripts/capped.sh" --require --max 8G -- nice -n 10 ffmpeg -i "$video" -i "$audio" -c copy "$new_mux"
-bash "$WF/scripts/render_slot.sh" --status
+bash "$WF/scripts/render_slot.sh" --status   # a script that takes a slot itself is never wrapped in another
 bash "$WF/scripts/render_slot.sh" --slot 1 --mem 8G -- "$exporter" "$version"
 # Lead only, with the project's installed Remotion command
 bash "$WF/scripts/render_slot.sh" -- "$remotion" render "$entry" "$composition" "$output" --gl=swangle

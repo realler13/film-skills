@@ -1,6 +1,6 @@
-1. <Series or lead> | <The hook line.>
+1. <Character series (for example Claudia) or none> | <The hook line.>
    <n>/100 · recommended: <why>
-2. <Series or lead> | <The song's or film's own title>
+2. <Character series or none> | <The song's or film's own title>
    <n>/100 · <why>
-3. <Series or lead> | <A line that says what the film is about>
+3. <Character series or none> | <A line that says what the film is about>
    <n>/100 · <why>

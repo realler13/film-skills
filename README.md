@@ -1,73 +1,95 @@
 # Film skills
 
-Twenty-one Claude skills (Agent Skills, for Claude Code and claude.ai) for making a film,
-music video or documentary with AI tools, from the first idea to the launch post. They hold a method, not a
-product: a full pre-production package before any picture is generated, stable characters, props and sets,
-every way to create motion, hand-run video takes with a budget, code-made video, strict review, sync by
-measurement, an edit that is data, code-drawn graphics, words on screen, a 4K finish, HTML working pages,
-multi-agent workflows, a launch kit, Shorts and a release page.
+Twenty-two Agent Skills for making a film, music video or documentary with AI tools, from the first idea to the
+festival entry. They are plain folders (a `SKILL.md`, references, scripts, templates) in the open Agent Skills
+format, so they work in **Claude Code, Codex and Gemini CLI or Antigravity (`agy`)** alike; the films below were
+made with all three. They hold a method, not a product: a full pre-production package before any picture is
+generated, stable characters, props and measured sets, hand-run video takes with a budget, code-made video, strict
+review, sync by measurement, an edit that is data, code-drawn graphics, words on screen, a 4K finish, decision
+pages for the director, multi-agent workflows, a launch kit, Shorts, a release page and festival entries.
 
-They follow one director's process of 30 November 2026, in thirteen steps from lyrics to posting, and were written
-from seven AI music videos made or begun in November 2026 by that director working with Claude Code, and
-from the published Claudia method (parts adapted from the Claudia kit, MIT, claudia.gallery). The films and the
-character are **worked examples**: every rule is written for any character and any film, and each one names the
-mistake that taught it.
+The method is one director's, in thirteen stages with twelve checkpoints, written from the films below and from
+the published Claudia method (parts adapted from the Claudia kit, MIT, claudia.gallery). The films and the
+characters are **worked examples**: every rule is written for any film, and each one names the mistake that
+taught it. Nothing in a skill spends money, posts, uploads or submits without the person's explicit yes.
+
+## The films
 
 | | Film | What it taught | Watch |
 |---|---|---|---|
-| film 1 | "Arch, by the Way" | a code-drawn graphics pass over a finished picture, tracked marks, an upscale, vertical promos | https://youtu.be/bft6GLKJH40 |
-| film 2 | "Please Approve" | rebuilding a cut over five regeneration rounds; lip sync from the real vocal; reviewers and a cross-checker | https://youtu.be/kqX1u7MDRsU |
-| film 3 | "Five Percent (Still Mine)" | a treatment reviewed before any picture; real news footage on the screens of a generated world; fixing in the edit first; a 1080p master and a launch kit | https://youtu.be/rnPHds4tPw8 |
-| film 4 | "Stop Slop (Never)" | a continuity bible, one reference sheet per prop, hands and props checked strictly, a regeneration list that drives what is generated next, a 4K upload file, a Shorts calendar | https://youtu.be/WPT4pFGKBc8 |
-| film 5 | "A Pint or Two (Dating Models)" | a film made entirely in code (Three.js), built by Codex from a written brief; determinism checks by frame hash; a native 3840x2160 master | https://youtu.be/mTrRoJYQk4Y |
-| film 6 | "Six Inches (Software Factory)" | mixed media: about 82% code with generated band takes on screens; takes matched to stills by measurement; lip fit by measured speed | https://youtu.be/lxLgcX9W9b8 |
-| film 7 | (title when released) | the template film: the whole pre-production package (treatment, research, shot list, character, location and prop bibles, a model book, a take plan with a budget) written and reviewed before any take | in production |
-| film 8 | "We Need to Get Post-Quantum Now" | a song that did not hook, measured against film 2, rethought by a panel and given a cheap test (`film-hook`, added 4 Dec 2026) | https://youtu.be/k-sHJXL3m1k |
+| film 1 | Claudia, "Arch, by the Way" | a code-drawn graphics pass over a finished picture, tracked marks, an upscale, vertical promos | https://youtu.be/bft6GLKJH40 |
+| film 2 | Claudia, "Please Approve" | rebuilding a cut over five regeneration rounds; lip sync from the real vocal; reviewers and a cross-checker | https://youtu.be/kqX1u7MDRsU |
+| film 3 | Claudia, "Five Percent (Still Mine)" | a treatment reviewed before any picture; real news footage on the screens of a generated world; fixing in the edit first | https://youtu.be/rnPHds4tPw8 |
+| film 4 | Claudia, "Stop Slop (Never)" | a continuity bible, one sheet per prop, hands and props checked strictly, a regeneration list, a 4K upload file, a Shorts calendar | https://youtu.be/WPT4pFGKBc8 |
+| film 5 | "A Pint or Two (Dating Models)" | a film made entirely in code (Three.js), built by Codex from a written brief; determinism by frame hash; a native 4K master | https://youtu.be/mTrRoJYQk4Y |
+| film 6 | "Six Inches (Software Factory)", feat. Claudia | mixed media: about 82% code with generated band takes on screens; takes matched to stills by measurement | https://youtu.be/lxLgcX9W9b8 |
+| film 7 | (title when released) | the template film: the whole pre-production package reviewed before any take; the first festival run (below) | out 17 Dec 2026 |
+| film 8 | Claudia, "We Need to Get Post-Quantum Now" | a song that did not hook, measured against film 2, rethought by a panel and given a cheap test (`film-hook`) | https://youtu.be/k-sHJXL3m1k |
 
-Prices, model names, quotas and platform rules in the skills carry the date they were last checked, next to
-each fact ("checked 12 Dec 2026"; facts not re-checked in that pass keep their older month). They change
-often: re-check any of them before spending or publishing.
+Links checked 13 Dec 2026: all seven open on YouTube. Four more films are uploaded or in production for December
+2026 and January 2027; they join the table when they are public.
 
-New to skills? A skill is a folder of instructions, scripts and templates that Claude loads when a task calls for
-it. Anthropic's overview: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview. Using skills
-in claude.ai: https://support.claude.com/en/articles/12512180-use-skills-in-claude.
+Prices, model names, quotas and platform rules carry the date they were last checked, next to each fact ("checked
+12 Dec 2026"). They change often: re-check any of them before spending or publishing.
 
 ## The skills
 
-Start with `film-director`: it holds the thirteen steps in order, the twelve director checkpoints and the spending
-rules, and sends you to the others. A new project then goes to `film-project`, whose gate (G4) must pass before
-any image or video credit is spent.
+Start with `film-director`: it holds the thirteen stages, the twelve director checkpoints (C1 to C12) and the
+spending rules, and sends you to the others. A new project then goes to `film-project`, whose gate G4 must pass
+before any image or video credit is spent.
 
 | Skill | Use it to |
 |---|---|
-| `film-director` | Run a film from idea to export: the thirteen-step pipeline, the twelve director checkpoints (C1 to C12), spending (every yes before the spend), routing notes by kind, the final record, the rules for real people and real material. Routes to every other skill. |
-| `film-project` | Create a project: the full pre-production package (song, treatment, research, cues, shot list, cast and props, bibles, catalog, model book, shot inputs, pages), the folder standard every agent works under (numbered-v1, checked by `check_layout.py`), naming, stage gates G0 to G13 and the gate checker. Generating tools call it with `--require G4`; each first-frame batch with `--before-frames` (the camera gate). |
-| `film-ideation` | Steps 1 to 3: Codex drafts the lyrics and first treatment, Suno through its MCP and the ear pick, the WAV handed over untouched, the scenario with a shortlist, research in one checked format, and the shot list. |
-| `film-hook` | Rescue a song that does not hook: measure the sung melody against a reference hit (where verse and chorus sit, the chorus lift), read the lyric and the Suno request for what flattens it, study what hooked before, run a panel into three new directions, and test them cheaply on the director's yes. |
-| `film-characters` | Write the books at depth: a bible per role and per set, a scale sheet, a props bible, the continuity bible, face, look and prop sheets, drift checks, consent records for real people. The book wins by default. |
-| `film-blockout` | Build each location as a measured three.js grey box before any still: one geometry file and one cameras file per location, an interactive page where the director moves and approves every shot's camera, a script that applies his export, per-shot prompt lines with the guide render and coordinates, and a gate that blocks stills until the camera is approved. |
-| `film-stills` | Sheet rounds (cast, props, sets with four wall views), the review document, Codex fix rounds and the action pass, then first frames in batches, the strict hands-and-props check, and a file check on every round. |
-| `film-motion` | Choose the motion for each shot, cheapest and most honest first, and one supplier and approach per shot; the take plan with a budget per supplier, checked before any credit. |
-| `film-flow` | Run image-to-video takes by hand in Google Flow: cards and budget lines built from the take plan, prompt rules, the Omni modes, regeneration rounds, known failures. |
-| `film-seedance` | Make takes with Seedance, above all sung takes lip-synced to the real voice: rows from the take plan, audio windows, prompts, web upload packs, untested modes kept behind a one-clip trial. |
-| `film-takes` | Take intake by measurement, an independent strict review, verdicts as data with clean seconds, the regeneration loop, stems and word timings, the lip check table. |
-| `film-code` | Video made in code, as a whole film or as pieces of a mixed one: Three.js, Remotion, Blender on a second machine, HyperFrames (untested); the determinism contract, safe rendering, footage slots, native 4K. |
-| `film-conform` | Turn takes and code pieces into a picture: 720p first, the rough cut as data, a labelled cut, version names, the notes loop as data, frozen revisions, verifying an export by what changed. |
-| `film-graphics` | The motion pass after the rough cut, with Remotion: the spec, layers, tracking, screen fill-ins, CGI layers from code, bleep and bar, checks inside the build loop, overlay export. |
-| `film-text` | Put words on screen and in caption files: the lyric score before Suno, sung lyrics timed to the voice, reading floors, labels, the credits crawl, the caption track; owns the credits wording for the tools. |
-| `film-books` | Build the pages a director decides from: the shot list page, the production page, spaces, the model book, generate-now, the cut review page with frame, take, shot and iterations, a page check. |
-| `film-finish` | Finish a film once the cut is final: the lock and the final record, Topaz for generated picture and native renders for code, the frame check, the 4K master and upload file, the recipe, the production journal and the world book. |
-| `film-launch` | The 4K publication package and post nothing: the video platform pack with a checker, thumbnails from 4K frames, the X post, the long post with a PDF carousel, the film as Buffer drafts. |
-| `film-shorts` | Run the Shorts after the 4K master and post nothing: from the film, newly generated or the director's own footage (cuts on silences, punch-ins), two aspects, the plan as data, texts, schedule, drafts in a scheduling tool. |
-| `film-publish` | Build one release page per film from a data file: status, a timeline read from the posts calendar, one release a week, the finish and Buffer state, the upload settings as cards, a checklist that keeps its ticks. |
-| `film-workflows` | Run film work with several agents and keep long sessions safe: patterns, which model builds and which checks (dated), hand-offs to Codex, format capture, render slots, a second machine, resume notes. |
+| `film-director` | Plan or resume a film from the brief to the 4K release: stages, checkpoints, spending, consent and provenance, routing notes, the final record. |
+| `film-project` | Create the numbered project layout, the pre-production package and the decision record; map shots to skills; check gates G0 to G13. |
+| `film-ideation` | Stages 1 to 3: pitch, lyrics, treatment review, music auditions picked by ear, the scenario, research, a storyboard and the shot list. |
+| `film-hook` | Diagnose a flat song against a reference, rewrite a weak chorus, test three directions cheaply. |
+| `film-characters` | Cast, props and places kept consistent: bibles, scale sheets, continuity, reference sheet prompts, drift checks, consent records. |
+| `film-blockout` | Measured 3D grey-box locations, one camera per shot approved by the director, guide renders for every card in a built set. |
+| `film-stills` | Image cards for the director and the review of what comes back: sheets, walls, first and last frames, fix rounds, file checks. |
+| `film-motion` | How each shot moves, one supplier and approach per shot, the take plan with a budget, joins and loops, motion review. |
+| `film-flow` | Google Flow Omni video cards from the take plan: ingredients, frames, continuations, prompt and attachment checks, the generate-now list. |
+| `film-seedance` | Seedance takes that follow a sung or spoken line, when the credits allow: vocal windows, reference prompts, upload packs. |
+| `film-takes` | Take intake by measurement, independent review, usable windows, regeneration lists, stems, word times and lip checks. |
+| `film-code` | Video made in code (Three.js, Blender, Remotion): build briefs, deterministic renders, frame hashes, native 4K. |
+| `film-conform` | A frame-accurate cut against the master recording: sung takes placed, edit lists, review copies, notes, export checks. |
+| `film-graphics` | The motion graphics pass over the rough cut with Remotion: layers, screen replacements, tracking, mattes, overlay export. |
+| `film-text` | Words on screen and in caption files: singable lyrics, timing to the voice, reading time, labels, credits, captions. |
+| `film-books` | The director's decision pages with one page kit: shot list, production book, storyboard, generate-now, picks, cut review. |
+| `film-finish` | Lock the cut, upscale or render native 4K, verify the master and upload file, write the recipe, production journal and world book. |
+| `film-launch` | The release package, posting nothing: the YouTube pack with a checker, thumbnails, the pinned comment, X and LinkedIn copy, a carousel. |
+| `film-shorts` | The Shorts after the master: excerpts, punch-ins, two aspects, copy, calendar slots, drafts. Never publishes. |
+| `film-publish` | One local release page per film from data: calendar, files, credits, upload settings, checklist. Posts nothing. |
+| `film-workflows` | Film work with several agents: reviewers and cross-checkers, panels, hand-offs, render slots, resuming a stopped build. |
+| `film-festivals` | Festival entries, submitting nothing: official calls, eligibility, fees, AI rules, forms, packages, upload folders. Also in its own repository, [film-festivals](https://github.com/realler13/film-festivals). |
 
-Each skill is a folder under `skills/`: `SKILL.md` (what to do and when), `references/` (detail, read when
-needed), `scripts/` (standalone tools, each with `--help`) and `templates/` (prompts, data files, pages). `SHARE-DESCRIPTION.txt` is the
-short description (at most 200 characters) that the zips in `dist/` carry for the Claude app, which caps it there.
+Each skill is a folder under `skills/`: `SKILL.md` (what to do and when), `references/` (read when needed),
+`scripts/` (standalone tools, each with `--help`) and `templates/`. The skills link to others that may already be
+installed and do not repeat them (`claudia`, `archive-footage`, `transcript`, `shotfinder`); they work without them.
 
-The skills link to others that may already be installed and do not repeat them: `claudia`, `archive-footage`,
-`transcript`, `shotfinder`, `higgsfield-soul-id`, `higgsfield-generate`. They work without those.
+## The method as it stands (13 Dec 2026)
+
+These are standing rules the director set; each skill carries them where they apply.
+
+- **One folder layout.** Every film uses the numbered layout `00-brief` to `15-buffer` (below); every agent works
+  inside it, and `check_layout.py` runs at every gate.
+- **One page format for decisions.** Every review or generate-now page is built with the shared page kit
+  (`film-books`): each decision sits beside its picture or clip and starts pre-ticked with a marked default; the
+  answers are saved as a JSON file in that stage's `reviews/` folder; every page shows "built YYYY-MM-DD HH:MM PT",
+  printed too on documents that leave the studio.
+- **Plan before pixels.** The storyboard is drawn from the start and checked at G4; a world book is started at G0 for
+  every new film; the setup asks which services the director uses; agents search the project before asking him for
+  a file.
+- **Measured sets.** A shot in a built set gets a camera the director approved on the blockout page, and its guide
+  render is attached to every card, Omni ingredients included; only the director waives one.
+- **Routing.** Silent picture is Google Flow Omni (it beat LTX-2.5 and Wan 2.2 on all four silent shots of a
+  13 Dec 2026 bake-off). Lip-sync close-ups only go to LTX-2.5 on a rented RunPod GPU: locked camera with an end
+  frame, the background motion in the prompt, and a hard stop on the pod, which bills while it runs. Seedance only
+  when the credits allow. The director runs the image and video cards himself.
+- **Real people.** No generated likeness without written consent (`shared/real-people.md`).
+- **Release.** Every long film is a YouTube Premiere, set up about a week ahead, with a pinned comment; titles name
+  the character series ("Claudia | ...") or the film alone; teasers only for a film the director approved one for.
+  Direct posting is the default; a scheduling tool only when the director has it and asks.
 
 ### Four lessons, if you read nothing else
 
@@ -76,10 +98,7 @@ The skills link to others that may already be installed and do not repeat them: 
 3. **Hands and props are never "fine for video".** A fault in the first frame is in every frame of the take.
 4. **Fix it in the edit first.** When the edit is data, a note is a changed number and a rebuild.
 
-And one from the day these were packed for release: **render on the software renderer, a few at a time.** Several
-agents firing GPU renders at once took the whole desktop session down (`film-graphics`, `film-workflows`).
-
-### Real people
+## Real people
 
 Every skill follows the same rules, in `shared/real-people.md`: no likeness of a real person without their
 consent; generated or reconstructed material is labelled on screen or in the credits; nothing generated is
@@ -125,21 +144,22 @@ November 2026 every skill uses the numbered paths in its text, templates and scr
 opens with a "Folders:" line naming where that skill writes; old flat names appear only as the history of a named
 film. What is still open is in sections 11 and 18 of `layout.md`.
 
-## Install in Claude Code
+## Install
 
 ```bash
 git clone https://github.com/realler13/film-skills.git && cd film-skills
-./install.sh              # copies every skill to ~/.claude/skills/<name>/
+./install.sh              # Claude Code: copies every skill to ~/.claude/skills/<name>/
+./install.sh --agents     # Codex, Gemini CLI, Antigravity: ~/.agents/skills/<name>/
 ./install.sh --dry-run    # shows what would happen
 ./install.sh --only film-flow --dest <project>/.claude/skills    # one skill, into one project
 ./install.sh --uninstall  # removes only what this script installed
 ```
 
-Each installed folder carries a marker file, `.film-skills`. A later run replaces a folder that has the marker
-and refuses to touch a folder of the same name that does not (the script then exits 1 after doing the rest).
-New skills are picked up by the next Claude Code session. The installer needs only bash.
+Each installed folder carries a marker file, `.film-skills`. A later run replaces a folder that has the marker and
+refuses to touch a folder of the same name that does not. New skills are picked up by the agent's next session.
+The installer needs only bash.
 
-## Install in other agents
+### Where each agent looks
 
 The skills are plain folders: a `SKILL.md` with the standard frontmatter (`name`, `description`), Markdown
 references, and scripts that run with `python3` or `bash`. Any agent that reads Agent Skills can use them.
@@ -203,19 +223,19 @@ still work there; the tools that need video software or a paid service do not.
 ## Layout
 
 ```
-skills/<name>/     the twenty-one skills (the source)
+skills/<name>/     the twenty-two skills (the source)
 shared/            text carried by several skills (real-people.md)
 tools/package.py   sync, checks and zips
 tools/public_tree.py   a clean copy of what ships, scanned for private text
 tools/build-review-page.py   the private release review page (release/index.html)
 dist/<name>.zip    for claude.ai
-install.sh         for Claude Code
+install.sh         for Claude Code (default) and the ~/.agents/skills agents (--agents)
 CHANGELOG.md       what changed, by skill
 ```
 
 ## Credits and licence
 
-Made by Denis Petrochenkov (realler13) with Claude, working in Claude Code.
+Made by Denis Petrochenkov (realler13) with AI agents: Claude Code, Codex and Antigravity.
 
 Parts of the method, and the code under `skills/film-seedance/scripts/kit/` and
 `skills/film-text/scripts/claudia_kit_lyric.py`, are adapted from the Claudia kit (MIT, claudia.gallery);
@@ -225,6 +245,6 @@ here only as a worked example.
 The films are fan work, not affiliated with or endorsed by any person, publisher or tool they show or name. The
 skills name tools only to say how they behaved on a given date.
 
-Festival submissions are a separate skill, `film-festivals`, in its own repository.
+`film-festivals` also ships on its own at https://github.com/realler13/film-festivals.
 
 Everything in this repository (the skills' text, the references, the templates, the scripts and tools) is under the MIT licence: see `LICENSE`.

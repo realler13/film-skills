@@ -12,8 +12,10 @@ Use [the examples](../templates/take-plan.json.tmpl) as partial rows. Replace al
 | `supplier`, `approach`, `model` | Use the [supplier table](suppliers.md) and the actual model shown on the day for generated video. |
 | `batch` | Number the first group 1 and subsequent groups 2, 3 and so on. |
 | `inputs` | Project-relative paths. Use `still`, `endStill`, `references` and `stem` as the approach requires. For `continue` give the extracted still and name the source take and frame in `fromTake`. |
+| `lockedCamera`, `pod` | `ltx-lipsync` only: `lockedCamera: true`, and `pod.hardStopMinutes` (1 to 240) set before the RunPod pod starts. Rate: the GPU's hourly price read on the day, per output. |
 | `stillSha256` | Hash of the input still at prompt time. A replacement makes the old card stale. Inspect it at full size and rewrite the prompt before updating the hash. Omit for ingredients. |
 | `stillVerdict` | On the shot or take for a start image. GO, PASS, APPROVE or APPROVED can proceed. For ingredients mark `stillPlanned: false` on the shot and review the sheets directly. |
+| `guideWaived` | On the shot or take, only with the director's words and date: this shot in a built set goes without its blockout guide render. Otherwise every card of a shot in a built set attaches `06-production/blockouts/out/<L##>/<ID>-guide.png` (ingredients: last in `inputs.references`; director, 13 Dec 2026). |
 | `promptFile` | Final paste text under `09-takes/<supplier>/prompts/`. Write it from the actual inputs. |
 | `outputs`, `retries`, `perGeneration` | First-pass count and extra outputs for misses. See `film-flow/references/omni-modes.md`, “Plan the run”. Count every output per click. Seedance: `outputs` 1, one take per job. |
 | `secondsPerOutput` | Generated length. See `film-flow/references/flow-facts.md`, “Modes” (checked 12 Dec 2026). For Seedance use `film-seedance/references/windows.md`, “The recipe”. The November 2026 kit used whole seconds from 4 to 15. |

@@ -70,17 +70,20 @@ checking the batch. Default apply without these flags can launch a browser.
 
 ```bash
 python3 scripts/check_cameras.py . --ids S010 --json
-python3 "$SKILLS/film-project/scripts/check_gates.py" . --before-frames S010
 python3 scripts/codex_lines.py . S010 --write
+python3 "$SKILLS/film-project/scripts/check_gates.py" . --before-frames S010
 ```
 
-Replace S010 with the batch ids. The second command must pass G0 through G5 and
-the batch camera check. Record the pass in the task. At G6 the camera check covers
+Replace S010 with the batch ids. The last command must pass G0 through G5 and
+the batch camera check with `--cards`: the still card names the guide render. Record the pass in the task. At G6 the camera check covers
 all shots on the generated route. A shot without a blockout warns unless `--require-all`
 is set. `--no-renders` is diagnostic only.
 
-A covered shot needs a camera. For a planned first frame it also needs a current
-`right` verdict, an answer or note for each question and a fresh guide. Duplicate
+A covered shot needs a camera, a current `right` verdict, an answer or note for each question and a fresh
+guide, whether it gets a first frame or Omni ingredients, and with `--cards` its card attaches the guide
+(director, 13 Dec 2026). At G7 `check_gates.py` runs it with `--cards` over every shot, and film-flow's
+`make_flow_cards.py` over every paid card. Only the director waives a guide: `"guideWaived": "<his words,
+date>"` on the row. Duplicate
 ids and mismatched shared cameras block the batch. A still made without an approved camera is not
 reviewed. The layout words come from `layout.json`, never retyped or restated from memory. Rendering is
 deterministic, so a guide that differs is stale, not noise: render again. For `stillPlanned: false` the gate

@@ -29,7 +29,11 @@ Blockouts (film-blockout). At G4 every active catalog set with shots is listed b
 06-production/blockouts/<L##>/<L##>.json, or carries "noBlockout": "<reason>" (a one-shot insert with no room
 around it), and once any location exists the camera review page 06-production/pages/locations.html exists. At G6,
 and before every first-frame batch (--before-frames), film-blockout's check_cameras.py must pass: no still of a
-shot whose place has a blockout without a camera the director approved on that page and a fresh guide render. The
+shot whose place has a blockout without a camera the director approved on that page and a fresh guide render, and
+(--before-frames) the still's card names that guide render. At G7, before any video take, the same gate runs with
+--cards over every shot: a shot in a built set, Omni ingredients included, has its approved camera, a fresh guide
+render and the guide attached to its card, unless the row carries "guideWaived": "<the director's words, date>"
+(director, 13 Dec 2026). The
 script is found in project.json "blockout.scripts", then src/blockouts/, then the film-blockout skill installed
 beside this one.
 
@@ -647,9 +651,10 @@ def find_check_cameras(ctx):
     return next((c for c in cands if c.is_file()), None)
 
 
-def c_cameras(ctx, ids=None):
-    """The camera gate: film-blockout's check_cameras.py, run as a separate process."""
-    key = tuple(ids or ())
+def c_cameras(ctx, ids=None, cards=False):
+    """The camera gate: film-blockout's check_cameras.py, run as a separate process (cards: --cards, the guide
+    render attached to each card)."""
+    key = (tuple(ids or ()), cards)
     cache = ctx.__dict__.setdefault("_cameras", {})
     if key in cache:
         return cache[key]
@@ -666,7 +671,8 @@ def c_cameras(ctx, ids=None):
         probs = ["blockouts exist but film-blockout's check_cameras.py was not found (install film-blockout, "
                  "or set project.json blockout.scripts)"]
     else:
-        cmd = [sys.executable, str(script), str(ctx.root), "--json"] + (["--ids", *ids] if ids else [])
+        cmd = ([sys.executable, str(script), str(ctx.root), "--json"] + (["--cards"] if cards else [])
+               + (["--ids", *ids] if ids else []))
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
         try:
             data = json.loads(r.stdout) if r.returncode in (0, 1) else None
@@ -740,7 +746,7 @@ def gates_for(ctx):
     elif v == "generated" or ctx.pj.get("generatedShots"):
         g["G5"] = ([k("sheetReviews") + "/SHEETS*.md"], [c_sheets])
         g["G6"] = ([k("frameReviews") + "/FRAMES*.md"], [c_frames, c_cameras])
-        g["G7"] = ([k("shotInputs")], [c_takes])
+        g["G7"] = ([k("shotInputs")], [c_takes, lambda c: c_cameras(c, cards=True)])
     g["G8"] = ([k("editDecisions"), k("roughCuts")], [c_code])
     g["G9"] = ([k("iterations")], [])
     g["G10"] = ([], [c_master])
@@ -841,7 +847,7 @@ def main():
         if a.before_frames:
             early = [r["gate"] for r in results[:6] if r["status"] not in ("pass", "not needed")]
             doc["beforeFrames"] = {"shots": a.before_frames, "openGates": early,
-                                   "cameraProblems": c_cameras(ctx, a.before_frames)}
+                                   "cameraProblems": c_cameras(ctx, a.before_frames, cards=True)}
         print(json.dumps(doc, indent=2, ensure_ascii=False))
     else:
         print(f"{ctx.pj.get('title', '?')} · variant {ctx.variant} · kind {ctx.kind}\n")
@@ -884,7 +890,7 @@ def main():
             print(f"recorded pass dates in project.json ({today})", file=sys.stderr)
     if a.before_frames:
         early = [r for r in results[:6] if r["status"] not in ("pass", "not needed")]
-        cams = c_cameras(ctx, a.before_frames)
+        cams = c_cameras(ctx, a.before_frames, cards=True)
         sys.stdout.flush()
         print(f"\nBefore frames ({' '.join(a.before_frames)}): "
               f"{'G0 to G5 pass' if not early else 'open: ' + ', '.join(r['gate'] for r in early)}; "

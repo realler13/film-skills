@@ -21,7 +21,9 @@ The book includes local, code and reuse rows, but only actionable Flow rows go i
 Without a cap, hold all Flow work. Waiting cards stay in waiting. Existing clips of other suppliers are preserved.
 --regen selects exactly its clips (even when empty). The cap then applies to that round,
 including waits, using its takes, length, startOnly and added prompt clause.
-A failed check leaves the book and list unchanged. No script here submits a generation.
+A paid card of a shot in a built set must attach its blockout guide render (film-blockout check_cameras.py
+--cards; director, 13 Dec 2026): last in the ingredients, or on the still's card for frame modes, unless the row
+carries "guideWaived". A failed check leaves the book and list unchanged. No script here submits a generation.
 
 Exit status: 0 ok, 1 a check failed, 2 usage or input error. Standard library only.
 """
@@ -156,6 +158,49 @@ def normalise(t):
         r = t["render"]
         t["render"] = ", ".join(f"{k} {r[k]}" for k in ("engine", "frames", "machine") if r.get(k))
     return t
+
+
+def find_project(start):
+    """The film root: the nearest folder at or above start holding project.json (None for a standalone file)."""
+    for d in [Path(start).resolve(), *Path(start).resolve().parents][:4]:
+        if (d / "project.json").is_file():
+            return d
+    return None
+
+
+def guide_problems(start, ids):
+    """The blockout guide rule (director, 13 Dec 2026): every paid card of a shot in a built set attaches its
+    guide render (ingredients: last in inputs; frames: the still's card), unless the row says guideWaived.
+    Runs film-blockout's check_cameras.py --cards, found as check_gates.py finds it."""
+    proj = find_project(start)
+    if not proj or not ids:
+        return []
+    try:
+        pj = json.loads((proj / "project.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        pj = {}
+    paths = pj.get("paths") or {}
+    bdir = proj / paths.get("blockouts", "06-production/blockouts")
+    if not bdir.is_dir() or not any((d / f"{d.name}.json").is_file() for d in bdir.iterdir() if d.is_dir()):
+        return []
+    cands = []
+    if (pj.get("blockout") or {}).get("scripts"):
+        cands.append(proj / pj["blockout"]["scripts"] / "check_cameras.py")
+    cands += [proj / paths.get("src", "src") / "blockouts" / "check_cameras.py",
+              HERE.parents[1] / "film-blockout" / "scripts" / "check_cameras.py"]
+    script = next((c for c in cands if c.is_file()), None)
+    if not script:
+        return ["blockouts exist but film-blockout's check_cameras.py was not found: the guide renders cannot be checked"]
+    import subprocess
+    r = subprocess.run([sys.executable, str(script), str(proj), "--cards", "--json", "--ids", *ids],
+                       capture_output=True, text=True, timeout=900)
+    try:
+        data = json.loads(r.stdout) if r.returncode in (0, 1) else None
+    except ValueError:
+        data = None
+    if data is None:
+        return [f"check_cameras.py failed to run (exit {r.returncode}): {(r.stderr or r.stdout).strip()[:300]}"]
+    return [f"{p.get('shot') or '-'}: blockout {p.get('kind')}: {p.get('why')}" for p in data.get("problems") or []]
 
 
 def take_of(row):
@@ -328,7 +373,8 @@ def main():
         if not ingredients and paid and refs:
             fails.append(f"{sid}: choose ingredients or frames, never both")
         tags = list(dict.fromkeys(checker.ASSET.findall(prompt)))
-        if ingredients and paid and len(tags) != len(refs):
+        tagged = [p for p in refs if not re.search(r"-guide(-r\d+)?\.(png|jpe?g|webp)$", p)]   # the guide is named in words, not tagged
+        if ingredients and paid and len(tags) != len(tagged):
             warns.append(f"{sid}: match each ingredient to one @asset tag in attach order")
         if ingredients and len(refs) > 5:
             warns.append(f"{sid}: explain the extra references on the card. Check for drift")
@@ -529,6 +575,8 @@ def main():
             tot["out" + suffix] = sum(c["outputs"] for c in now)
             tot["sec" + suffix] = sum(c["seconds"] * c["outputs"] for c in now)
             tot["cr" + suffix] = sum(c["ceiling"] for c in now)
+    guide_ids = [c["id"] for c in now] if a.regen else [c["id"] for c in cards if c["paid"]]
+    fails += guide_problems(root, guide_ids)
     if a.budget is not None and tot["crN"] > a.budget + 1e-6:
         fails.append(f"budget: {tot['crN']:g} credits is over the cap of {a.budget:g}")
 

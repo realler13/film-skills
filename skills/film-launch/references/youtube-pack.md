@@ -35,14 +35,18 @@ Shorts are excluded from that test. Keep the studio opening-frame rule even wher
 Three options, numbered, each followed by its count and a reason:
 
 ```text
-1. <Series or lead> | <The hook line.>
+1. <Character series> | <The hook line.>
    35/100 · recommended: the shape of the earlier films' titles
-2. <Series or lead> | <The song's title as its service has it>
+2. <Character series> | <The song's title as its service has it>
    35/100 · the song's own title
-3. <Series or lead> | <A line that says what the film is about>
+3. <Character series> | <A line that says what the film is about>
    66/100 · says what happens
 ```
 
+- Name the series by its characters, never by the channel or label (director, 13 Dec 2026: "we will not be using
+  Slop Tape in the name of videos ... Slop Tape is not a series or a character"). A title starts with the character
+  series (`Claudia | ...`, or another character series) or is the film's name alone; never `Slop Tape | ...`. Post text that
+  quotes a title quotes it in this form. `check_youtube_pack.py` fails a title that starts with `Slop Tape`.
 - The platform allows 100 characters. Keep studio titles under 100 and put the hook in the first 50 to 60 for small screens.
 - Keep one shape across a series, so the films read as a set.
 - The recommendation is first; the director picks.
@@ -122,6 +126,17 @@ film's subjects. Count one comma between tags and two extra quotation marks for 
 
 "yes, premiere and pinned comment for all": every long film is scheduled as a YouTube Premiere (`UPLOAD.txt` and
 film-publish's upload page pre-tick it) and gets a pinned comment. Shorts get neither.
+
+The Premiere is set up about a week ahead (director, 13 Dec 2026: "for premieres, we'll need to set them roughly a
+week before the premiere moving on"): "Set the Premiere" goes on the director's list at release minus 7 days, with
+the upload file, title, thumbnail and description final by then.
+
+## Teasers: per film, only with approval
+
+A teaser (a Short before the film is out, `film-shorts`) is planned only for a film the director has said yes to
+(director, 13 Dec 2026: "for the teasers we'll do that on a basis of the video ... the others would only on my
+approval basis"). Without that yes, plan no teaser and no teaser slot; ask at C11 if one would help. Record the
+yes, with its date, in the film's `DECISIONS.md`.
 
 `PINNED-COMMENT.txt` (from `templates/PINNED-COMMENT.txt`) holds only the words to post, about 600 to 1,000
 characters: one or two lines on how the film was made that are not in the description (a fact from `FINAL.md` or

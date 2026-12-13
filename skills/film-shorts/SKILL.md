@@ -32,7 +32,7 @@ Run examples at the film root with `SHORTS` set to this skill directory.
   | pause-here detail | something in the frame worth a second look | say where to look in the description |
   | character canon | who the character is, her marks and rules | the canon's words, not a paraphrase |
   | rules or series | a rule of the method, one of a numbered set | a series runs in its order |
-  | teaser | before the film is out: curiosity without the reveal | no link that does not work yet; a hidden word gets a bleep and a bar |
+  | teaser | before the film is out: curiosity without the reveal; only for a film the director approved a teaser for (`film-launch`, Teasers) | no link that does not work yet; a hidden word gets a bleep and a bar |
   | sting | the shared end card alone, or a very short hook | an extra, never one of the requested set |
   | tips from screen recordings | a real tip shown on the director's own machine (film 1) | checked against the manual and on that machine |
   | to camera | the director talking about the film or the method (Branch C) | his own consented recording; **untested (Nov 2026)** |

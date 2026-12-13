@@ -5,6 +5,11 @@ Use project.json paths.shotInputs or --file for an older layout. Read a JSON lis
 or {"shots": [...]}. Check inputs, prompt, start hash, length, retries and ceilings.
 Totals include every row. Filters only narrow the shortlist for the card builders.
 See references/take-plan.md for the approval steps. Exit 1 on failed checks, 2 on bad input.
+
+Routing (director, 13 Dec 2026, after Omni beat LTX-2.5 and Wan 2.2 on all four silent shots: "only lipsync on
+LTX for close ups"): silent picture is Flow Omni; a lip-sync close-up is approach ltx-lipsync on supplier
+ltx-runpod (inputs.still, inputs.endStill from the same locked camera, inputs.stem, lockedCamera true, the
+background motion in the prompt, pod.hardStopMinutes); Seedance only when credits allow (a warning asks).
 """
 import argparse
 import hashlib
@@ -14,7 +19,7 @@ import re
 import sys
 from pathlib import Path
 
-PAID = {"flow", "seedance"}
+PAID = {"flow", "seedance", "ltx-runpod"}
 APPROACHES = {
     # approach: supplier it belongs to
     "start-frame": "flow",
@@ -24,6 +29,7 @@ APPROACHES = {
     "seedance-reference": "seedance",
     "seedance-elements": "seedance",
     "seedance-start-end": "seedance",
+    "ltx-lipsync": "ltx-runpod",
     "code": "code",
     "still-code-move": "code",
     "local-edit": "local",
@@ -402,6 +408,27 @@ def main():
                 fails.append(f"{sid}: seedance-reference takes one reference sheet; more is the untested elements trial")
             if approach == "seedance-reference" and inputs.get("stem") and not refs:
                 fails.append(f"{sid}: a vocal window needs its reference sheet in inputs.references")
+            if supplier == "ltx-runpod":
+                if not inputs.get("endStill"):
+                    fails.append(f"{sid}: ltx-lipsync needs inputs.endStill from the same locked camera")
+                if not inputs.get("stem"):
+                    fails.append(f"{sid}: ltx-lipsync needs inputs.stem, the gated vocal window")
+                if take.get("lockedCamera") is not True:
+                    fails.append(f"{sid}: ltx-lipsync is a locked camera: set lockedCamera: true and move only the background")
+                pod = take.get("pod") if isinstance(take.get("pod"), dict) else {}
+                stop = pod.get("hardStopMinutes")
+                if isinstance(stop, bool) or not isinstance(stop, (int, float)) or not 0 < stop <= 240:
+                    fails.append(f"{sid}: the RunPod pod needs a hard stop: pod.hardStopMinutes (1 to 240)")
+                if row.get("closeUp") is False:
+                    fails.append(f"{sid}: LTX is only for lip-sync close-ups (director, 13 Dec 2026); a wider or silent shot goes to Flow Omni")
+                pf = root / prompt_file if prompt_file else None
+                if pf and pf.is_file() and not re.search(r"\bbackground\b", pf.read_text(encoding="utf-8", errors="replace"), re.I):
+                    warns.append(f"{sid}: say what moves in the background in the LTX prompt (the camera stays locked)")
+            if supplier == "seedance":
+                warns.append(f"{sid}: Seedance only when credits allow (director, 13 Dec 2026): a lip-sync close-up goes to "
+                             f"ltx-runpod, silent picture to Flow Omni; keep this row only with budget.seedance approved")
+                if take.get("silent"):
+                    warns.append(f"{sid}: a silent Seedance row: silent picture goes to Flow Omni unless the director chose otherwise")
             if approach == "continue" and not inputs.get("fromTake"):
                 fails.append(f"{sid}: continue needs inputs.fromTake (the earlier take and its frame)")
             if not args.skip_files:

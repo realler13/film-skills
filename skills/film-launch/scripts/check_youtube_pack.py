@@ -10,7 +10,8 @@ layout it is 13-final/launch/youtube/, the caption file 13-final/master/out/<slu
 04-archive/sources.csv and the required wording 13-final/launch/wording.txt.
 
 Checks (YouTube fields checked 12 Dec 2026; pass --title-limit, --description-limit, --tags-limit to change them):
-  titles      TITLE.txt has --titles options written "1. Title"; each is under the title limit (100).
+  titles      TITLE.txt has --titles options written "1. Title"; each is under the title limit (100) and none
+              starts with "Slop Tape" (the character series or the film's name alone; director, 13 Dec 2026).
   length      DESCRIPTION.txt is at most the description limit (5,000) and contains no angle bracket.
   hashtags    the last line is exactly --hashtags words, each starting with #.
   chapters    lines "m:ss Text": at least three, the first 00:00, in order, each at least 10 s. With
@@ -106,6 +107,8 @@ def main():
     need(len(titles) == a.titles, f"titles: {len(titles)} option(s) found, {a.titles} wanted")
     for t in titles:
         need(t and not re.search(r"[<>]", t), "titles: empty or contains an angle bracket")
+        need(not re.match(r"\s*slop\s*tape\b", t, re.I),
+             f"titles: names the channel, not a series (director, 13 Dec 2026): {t}")
         need(len(t) < a.title_limit, f"titles: {len(t)} characters (limit under {a.title_limit}): {t}")
 
     desc = (pack / "DESCRIPTION.txt").read_text(encoding="utf-8").rstrip("\n")
